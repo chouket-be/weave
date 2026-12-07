@@ -102,18 +102,19 @@ export async function readApiReference() {
           });
           continue;
         }
+        const star = /^export \* from ["']([^"']+)["'];$/.exec(signature);
+        if (star) {
+          for (const [name, entry] of await readModule(file, star[1]))
+            if (!entries.has(name)) entries.set(name, entry);
+          continue;
+        }
         const alias =
           /^export (?:type )?\{([^}]+)\} from ["']([^"']+)["'];$/.exec(
             signature,
           );
         if (!alias)
           throw Error(`Unrecognized export in ${file}: ${signature}`);
-        const target = resolve(dirname(file), alias[2].replace(/\.tsx?$/, ""));
-        const direct = target + ".d.ts";
-        const declarations = await readExports(direct).catch((error) => {
-          if (error.code !== "ENOENT") throw error;
-          return readExports(join(target, "index.d.ts"));
-        });
+        const declarations = await readModule(file, alias[2]);
         for (const specifier of alias[1]
           .split(",")
           .map((name) => name.trim())
@@ -125,6 +126,17 @@ export async function readApiReference() {
         }
       }
       return entries;
+    }
+
+    // Reads the declarations of a module that a declaration file re-exports.
+    function readModule(file, specifier) {
+      if (specifier.endsWith(".mjs"))
+        return readExports(resolve(dirname(file), specifier.replace(/\.mjs$/, ".d.mts")));
+      const target = resolve(dirname(file), specifier.replace(/\.tsx?$/, ""));
+      return readExports(target + ".d.ts").catch((error) => {
+        if (error.code !== "ENOENT") throw error;
+        return readExports(join(target, "index.d.ts"));
+      });
     }
 
     const reference = [];
