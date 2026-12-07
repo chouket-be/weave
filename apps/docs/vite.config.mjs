@@ -5,6 +5,8 @@ import { workspaceAliases } from "../../scripts/workspace-sources.mjs";
 
 export default defineConfig({
   root: fileURLToPath(new URL(".", import.meta.url)),
+  // Served under https://weave.chouket.be/docs/; keep equal to docsBase in paths.ts.
+  base: "/docs/",
   publicDir: false,
   plugins: [
     {
@@ -20,7 +22,7 @@ export default defineConfig({
     },
   ],
   build: {
-    outDir: "../../dist-docs",
+    outDir: "../../dist-site/docs",
     emptyOutDir: true,
     rollupOptions: {
       input: Object.fromEntries(

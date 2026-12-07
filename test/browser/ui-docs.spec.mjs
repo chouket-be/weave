@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
 
-const guide = "/components/ui.html";
+const guide = "/docs/components/ui.html";
 
 test("the guide finds a component and shows its generated type", async ({
   page,

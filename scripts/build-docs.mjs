@@ -1,4 +1,4 @@
-import { cp, mkdir, readFile, writeFile } from "node:fs/promises";
+import { cp, mkdir, readFile, rm, writeFile } from "node:fs/promises";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { build, createServer } from "vite";
@@ -6,10 +6,13 @@ import { build, createServer } from "vite";
 const configFile = fileURLToPath(
   new URL("../apps/docs/vite.config.mjs", import.meta.url),
 );
-const outDir = fileURLToPath(new URL("../dist-docs/", import.meta.url));
-// Canonical links and the sitemap need the deployment address.
-const origin = process.env.WEAVE_DOCS_URL?.replace(/\/$/, "");
+// The site root holds the redirects and robots.txt; the documentation lives in docs/.
+const siteDir = fileURLToPath(new URL("../dist-site/", import.meta.url));
+const outDir = join(siteDir, "docs");
+// Page addresses already start with /docs/ (apps/docs/paths.ts).
+const origin = "https://weave.chouket.be";
 
+await rm(siteDir, { recursive: true, force: true });
 await build({ configFile, mode: "production" });
 const template = await readFile(join(outDir, "index.html"), "utf8");
 const server = await createServer({
@@ -22,15 +25,13 @@ try {
   const { pages, renderPage } = await server.ssrLoadModule("/prerender.tsx");
   for (const { slug, title, href } of pages) {
     const output = join(
-      outDir,
+      siteDir,
       href.endsWith("/") ? `${href}index.html` : href,
     );
     const publicGuide = slug !== "404" && slug !== "search";
     const metadata = !publicGuide
       ? '<meta name="robots" content="noindex" />'
-      : origin
-        ? `<link rel="canonical" href="${origin}${href}" />`
-        : "";
+      : `<link rel="canonical" href="${origin}${href}" />`;
     const escapedTitle = title
       .replaceAll("&", "&amp;")
       .replaceAll("<", "&lt;")
@@ -48,15 +49,13 @@ try {
     await mkdir(dirname(output), { recursive: true });
     await writeFile(output, html);
   }
-  if (origin) {
-    const urls = pages
-      .filter(({ slug }) => slug !== "404" && slug !== "search")
-      .map(({ href }) => `  <url><loc>${origin}${href}</loc></url>`);
-    await writeFile(
-      join(outDir, "sitemap.xml"),
-      `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.join("\n")}\n</urlset>\n`,
-    );
-  }
+  const urls = pages
+    .filter(({ slug }) => slug !== "404" && slug !== "search")
+    .map(({ href }) => `  <url><loc>${origin}${href}</loc></url>`);
+  await writeFile(
+    join(outDir, "sitemap.xml"),
+    `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.join("\n")}\n</urlset>\n`,
+  );
 } finally {
   await server.close();
 }
@@ -80,3 +79,10 @@ for (const name of ["instrument-sans.OFL", "newsreader.OFL"]) {
     join(outDir, "assets", name),
   );
 }
+
+// Site root: redirects to /docs/, robots.txt, and the documentation's 404 page
+// for addresses outside /docs/ (its links are absolute, so it works there too).
+await cp(new URL("../apps/docs/public-root/", import.meta.url), siteDir, {
+  recursive: true,
+});
+await cp(join(outDir, "404.html"), join(siteDir, "404.html"));

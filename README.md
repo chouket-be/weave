@@ -62,7 +62,7 @@ Version 3 adds named block compositions, placements that reference their definit
 
 ## Documentation
 
-Run `npm run build:docs` to build the documentation and the component guide in `dist-docs/`. Set `WEAVE_DOCS_URL` to the deployment address to add canonical links and a sitemap. The component guide is served under `/components/ui.html`.
+Run `npm run build:docs` to build the documentation site in `dist-site/`. The documentation and the component guide live in `dist-site/docs/` and are served at `https://weave.chouket.be/docs/`; the site root only redirects there. The component guide is served under `/docs/components/ui.html`.
 
 ## Verification
 

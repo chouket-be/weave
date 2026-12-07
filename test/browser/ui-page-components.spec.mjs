@@ -8,7 +8,7 @@ for (const [mode, width] of [
   test(`page patterns at ${width}px`, async ({ page }, testInfo) => {
     await page.emulateMedia({ colorScheme: mode, reducedMotion: "reduce" });
     await page.setViewportSize({ width, height: 900 });
-    await page.goto("/components/ui-primitives.html");
+    await page.goto("/docs/components/ui-primitives.html");
     const region = page.getByRole("region", { name: "Header and actions" });
     await expect(
       region.getByRole("link", { name: "New stay" }),

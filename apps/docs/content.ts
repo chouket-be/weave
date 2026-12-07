@@ -9,6 +9,7 @@ import components from "../../docs/component-patterns.md?raw";
 import tokens from "../../docs/tokens.md?raw";
 import accessibility from "../../docs/accessibility.md?raw";
 import migration from "../../docs/migration.md?raw";
+import { docsPath } from "./paths";
 
 export const guides = [
   { slug: "index", label: "Home", source: home },
@@ -84,7 +85,7 @@ export const guides = [
     slug,
     label,
     description,
-    href: slug === "index" ? "/" : `/${slug}/`,
+    href: docsPath(slug === "index" ? "/" : `/${slug}/`),
     title: heading.replace(/^# /, ""),
     markdown,
     sections: Array.from(prose.matchAll(/^## (.+)$/gm), ([, label]) => ({
@@ -95,10 +96,11 @@ export const guides = [
 });
 
 export function resolveDocumentationHref(href: string) {
-  if (href.startsWith("screenshots/")) return `/${href}`;
+  if (href.startsWith("screenshots/")) return docsPath(`/${href}`);
   if (href.startsWith("../packages/brand/weave/")) {
-    return href.replace("../packages/brand/weave/", "/assets/brand/weave/");
+    return docsPath(href.replace("../packages/brand/weave/", "/assets/brand/weave/"));
   }
+  if (href.startsWith("/")) return docsPath(href);
   const [path, fragment] = href.split("#", 2);
   const guide = guides.find(({ slug }) => `${slug}.md` === path);
   return guide ? guide.href + (fragment ? `#${fragment}` : "") : href;

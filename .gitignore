@@ -1,6 +1,6 @@
 node_modules/
 dist/
-dist-docs/
+dist-site/
 .site/
 .env
 artifacts/
@@ -8,3 +8,4 @@ core
 !packages/tokens/dist/
 test-results/
 playwright-report/
+.wrangler/

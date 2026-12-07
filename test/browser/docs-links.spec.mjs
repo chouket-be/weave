@@ -2,12 +2,12 @@ import { expect, test } from "@playwright/test";
 
 // Every guide of the documentation site links only to files that the built site serves.
 test("documentation pages link only to served files", async ({ page, request, baseURL }) => {
-  await page.goto("/");
+  await page.goto("/docs/");
   const guides = await page
-    .locator("a[href^='/']")
+    .locator("a[href^='/docs/']")
     .evaluateAll((links) => [...new Set(links.map((link) => new URL(link.href).pathname))]);
   const broken = [];
-  for (const guide of ["/", ...guides]) {
+  for (const guide of ["/docs/", ...guides]) {
     await page.goto(guide);
     const targets = await page
       .locator("main a[href], main img[src]")

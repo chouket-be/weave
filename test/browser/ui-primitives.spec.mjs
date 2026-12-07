@@ -4,7 +4,7 @@ import AxeBuilder from "@axe-core/playwright";
 test("Studio primitives use native keyboard interactions and pass Axe in both modes", async ({
   page,
 }, testInfo) => {
-  await page.goto("/components/ui-primitives.html");
+  await page.goto("/docs/components/ui-primitives.html");
   const interactions = page.getByRole("button", {
     name: "Interactions",
     exact: true,
@@ -41,7 +41,7 @@ for (const [mode, width] of [["light", 1440], ["dark", 390]]) {
   }, testInfo) => {
     await page.emulateMedia({ colorScheme: mode });
     await page.setViewportSize({ width, height: 900 });
-    await page.goto("/components/ui-primitives.html");
+    await page.goto("/docs/components/ui-primitives.html");
     const detailsTrigger = page.getByRole("button", { name: "View draft" });
     await detailsTrigger.focus();
     await page.keyboard.press("Enter");

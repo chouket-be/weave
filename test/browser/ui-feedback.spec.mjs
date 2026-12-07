@@ -5,7 +5,7 @@ for (const [mode, width] of [["light", 1440], ["dark", 390]]) {
   test(`navigation and feedback in ${mode} mode`, async ({ page }, testInfo) => {
     await page.emulateMedia({ colorScheme: mode, reducedMotion: "reduce" });
     await page.setViewportSize({ width, height: 900 });
-    await page.goto("/components/ui-primitives.html");
+    await page.goto("/docs/components/ui-primitives.html");
     const region = page.getByRole("region", { name: "Navigation and progress" });
     const tabs = region.getByRole("navigation", { name: "Contact views" });
     await expect(tabs.getByRole("link", { name: "Requests" })).toHaveAttribute("aria-current", "page");
