@@ -56,6 +56,7 @@ Reason: Build and verify the desktop and web delivery with a reproducible toolch
 - @changesets/cli 3.1.0 records release notes and versions the four packages together, added 2026-12-07.
 - @changesets/changelog-github 2.0.1 writes the changelogs with links to the pull requests of chouket-be/weave, added 2026-12-07.
 - wrangler 4.171.1 deploys the documentation site (`dist-site/`) to the Cloudflare Pages project `weave` from the release workflow, added 2026-12-07.
+- The install scripts of esbuild and workerd stay blocked (`allowScripts` in `package.json`), decided 2026-12-07: esbuild gets its binary from its platform package, and workerd only serves `wrangler pages dev`, which neither the checks nor the deployment use. Fewer scripts run at install.
 
 ## D6 · Trust for local project code · accepted 2026-12-04
 
