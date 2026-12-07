@@ -39,7 +39,7 @@
     "en": "Reveal optional content without leaving the page. Give the summary a label that describes the content."
   },
   "DocumentLayout": {
-    "en": "Compose a reference page with a header, controls, responsive navigation and a skip link. Give brand.markDark when the mark needs another version on a dark background."
+    "en": "Compose a reference page with a header, controls, responsive navigation and a skip link. Give brand.markDark when the mark needs another version on a dark background. Use status for the version shown once beside the brand, and aside for a column beside the content from 1200 px, such as a table of contents; repeat it in the content for narrower screens."
   },
   "EmptyState": {
     "en": "Explain an empty list, a first visit or a search with no results. Offer the action people need at that point."

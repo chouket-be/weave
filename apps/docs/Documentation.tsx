@@ -155,17 +155,45 @@ function GuideDirectory() {
   );
 }
 
+type Guide = (typeof guides)[number];
+
+function GuideContents({ guide }: { guide: Guide }) {
+  return (
+    <ContentList
+      items={guide.sections.map(({ id, label }) => (
+        <Link key={id} href={`#${id}`}>
+          {label}
+        </Link>
+      ))}
+    />
+  );
+}
+
 export function Documentation({ page }: { page: string }) {
   const isHome = page === "index";
   const guide = guides.find(({ slug }) => slug === page);
   const title =
     guide?.title ?? (page === "search" ? "Search" : "Page not found");
+  const contents = guide && guide.sections.length > 0;
 
   return (
     <DocumentLayout
       brand={{ name: "Weave", mark, markDark }}
       navigationLabel="Documentation"
       skipLabel="Skip to content"
+      status={
+        <>
+          {`Version ${version}`} <StatusPill tone="warning">Alpha</StatusPill>
+        </>
+      }
+      aside={
+        contents && (
+          <nav className="weave-documentation-contents" aria-label="In this guide">
+            <p className="ck-ui-eyebrow">In this guide</p>
+            <GuideContents guide={guide} />
+          </nav>
+        )
+      }
       links={guides.map(({ slug, label, href }) => ({
         href,
         label,
@@ -184,25 +212,21 @@ export function Documentation({ page }: { page: string }) {
         </DocumentationSearch>
       }
     >
-      <div className="ck-ui-section" id={headingId(title)}>
-        <PageHead title={title} />
-        <Text>
-          {`Version ${version}`} <StatusPill tone="warning">Alpha</StatusPill>
-        </Text>
+      <div
+        className="ck-ui-section weave-documentation-head"
+        id={headingId(title)}
+      >
+        <PageHead title={title} lead={guide?.description} />
+        {contents && (
+          <div className="weave-documentation-contents-disclosure">
+            <Disclosure summary="In this guide">
+              <GuideContents guide={guide} />
+            </Disclosure>
+          </div>
+        )}
       </div>
       {guide ? (
         <DocumentationArticle aria-label={title}>
-          {guide.sections.length > 0 && (
-            <Disclosure summary="In this guide">
-              <ContentList
-                items={guide.sections.map(({ id, label }) => (
-                  <Link key={id} href={`#${id}`}>
-                    {label}
-                  </Link>
-                ))}
-              />
-            </Disclosure>
-          )}
           <Markdown components={markdownComponents} remarkPlugins={[remarkGfm]}>
             {guide.markdown}
           </Markdown>

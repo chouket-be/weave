@@ -1485,25 +1485,34 @@ export function FileField({
 
 export function DocumentLayout({
   brand,
+  status,
   tools,
   navigationLabel,
   links,
   skipLabel,
   mainId = "content",
+  aside,
   children,
 }: {
   /** `markDark` replaces `mark` in the dark theme. */
   brand: { name: string; mark?: string; markDark?: string };
+  /** Shown once beside the brand, such as the version and its release status. */
+  status?: ReactNode;
   tools?: ReactNode;
   navigationLabel: string;
   links: readonly { label: string; href: string; current?: boolean }[];
   skipLabel: string;
   mainId?: string;
+  /**
+   * A column beside the content from 1200 px, such as the page's table of contents. It is hidden on narrower
+   * screens: repeat what matters in the content, for example in a `Disclosure` under the lead.
+   */
+  aside?: ReactNode;
   children: ReactNode;
 }) {
   const id = useId();
   return (
-    <div className="ck-ui ck-ui-document">
+    <div className="ck-ui ck-ui-document" data-aside={aside ? "" : undefined}>
       <a className="ck-ui-document__skip" href={"#" + mainId}>
         {skipLabel}
       </a>
@@ -1529,6 +1538,9 @@ export function DocumentLayout({
               />
             )}
             {brand.name}
+            {status && (
+              <span className="ck-ui-document__status">{status}</span>
+            )}
           </div>
           {tools}
         </div>
@@ -1564,6 +1576,7 @@ export function DocumentLayout({
         <main className="ck-ui-document__main" id={mainId} tabIndex={-1}>
           {children}
         </main>
+        {aside && <div className="ck-ui-document__aside">{aside}</div>}
       </div>
     </div>
   );
