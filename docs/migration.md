@@ -21,9 +21,9 @@ Import only what you need, before your project’s own CSS:
 import "@chouket/weave-tokens/tokens.css";
 ```
 
-To adopt the editorial fonts, also import `@chouket/weave-ui/fonts.css` and use `var(--ck-font-sans)` or `var(--ck-font-serif)`. To opt in to the full foundation, import `@chouket/weave-ui/styles/index.css`. It loads tokens, fonts, primitives and brand styles in order, including baseline styles for `body`, headings, links and focus. Don’t add it just to get tokens. JavaScript and TypeScript consumers import token data from `@chouket/weave-tokens`.
+To adopt the editorial fonts, import `@chouket/weave-ui/styles.css` and use `var(--ck-font-sans)` or `var(--ck-font-serif)`. To opt in to the full foundation, import `@chouket/weave-ui/foundation.css`. It loads tokens, fonts, primitives and brand styles in order, including baseline styles for `body`, headings, links and focus. Don’t add it just to get tokens. JavaScript and TypeScript consumers import token data from `@chouket/weave-tokens`.
 
-React applications import the components from `@chouket/weave-ui/components` and their styles from `@chouket/weave-ui/components.css`, inside a surface with the `ck-ui` class. The project must be able to compile the package's TSX sources.
+React applications import the components from `@chouket/weave-ui/components` and their styles from `@chouket/weave-ui/styles.css`, inside a surface with the `ck-ui` class. The project must be able to compile the package's TSX sources.
 
 ## Static websites
 

@@ -17,9 +17,7 @@ import { copy, type Copy, type Language } from "./ui-docs-copy";
 import { Authoring } from "./ui-authoring";
 import { Patterns } from "./ui-docs-patterns";
 import { Reference } from "./ui-reference";
-import "@chouket/weave-tokens/tokens.css";
-import "@chouket/weave-ui/fonts.css";
-import "@chouket/weave-ui/components.css";
+import "@chouket/weave-ui/styles.css";
 
 type Theme = "system" | "light" | "dark";
 
@@ -37,9 +35,7 @@ npm install "$ui_archives"/chouket-weave-*.tgz`}</CodeBlock>
         <Text tone="muted">{text.installHelp}</Text>
       </Disclosure>
       <Text>{text.setup}</Text>
-      <CodeBlock>{`import "@chouket/weave-tokens/tokens.css";
-import "@chouket/weave-ui/fonts.css";
-import "@chouket/weave-ui/components.css";
+      <CodeBlock>{`import "@chouket/weave-ui/styles.css";
 import { Button } from "@chouket/weave-ui/components";
 
 export function App() {

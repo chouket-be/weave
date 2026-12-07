@@ -1,6 +1,7 @@
 import { fileURLToPath } from "node:url";
 import { defineConfig } from "vite";
 import { readApiReference } from "../../scripts/docs-api.mjs";
+import { workspaceAliases } from "../../scripts/workspace-sources.mjs";
 
 export default defineConfig({
   root: fileURLToPath(new URL(".", import.meta.url)),
@@ -34,5 +35,8 @@ export default defineConfig({
       ),
     },
   },
-  resolve: { dedupe: ["react", "react-dom"] },
+  resolve: {
+    alias: workspaceAliases(fileURLToPath(new URL("../..", import.meta.url))),
+    dedupe: ["react", "react-dom"],
+  },
 });

@@ -16,10 +16,10 @@
     "./components": "./components.tsx",
     "./studio": "./StudioWorkspace.tsx",
     "./documentation": "./DocumentationArticle.tsx",
-    "./theme.css": "./theme.css",
-    "./components.css": "./components.css",
-    "./fonts.css": "./styles/fonts.css",
-    "./styles/*": "./styles/*",
+    "./styles.css": "./theme.css",
+    "./foundation.css": "./styles/index.css",
+    "./studio.css": "./studio.css",
+    "./documentation.css": "./documentation.css",
     "./icons.svg": "./icons.svg"
   },
   "dependencies": {

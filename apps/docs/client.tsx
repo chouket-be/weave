@@ -1,5 +1,5 @@
 import { createRoot, hydrateRoot } from "react-dom/client";
-import "@chouket/weave-ui/theme.css";
+import "@chouket/weave-ui/styles.css";
 import { Documentation } from "./Documentation";
 
 const root = document.getElementById("documentation");
