@@ -1,24 +1,49 @@
 {
   "name": "@chouket/weave-brand",
   "version": "0.0.0",
-  "private": true,
+  "description": "Alpha — Chouket and Weave identity: logos, app icons and approved master artworks (trademarks, see TRADEMARKS.md).",
+  "keywords": [
+    "weave",
+    "chouket",
+    "brand",
+    "logo"
+  ],
+  "homepage": "https://weave.chouket.be/docs/",
+  "bugs": {
+    "url": "https://github.com/chouket-be/weave/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/chouket-be/weave.git",
+    "directory": "packages/brand"
+  },
   "license": "SEE LICENSE IN TRADEMARKS.md",
+  "author": "Chouket",
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
   "files": [
     "vector",
     "raster",
     "weave",
     "masters",
-    "TRADEMARKS.md"
+    "README.md",
+    "TRADEMARKS.md",
+    "NOTICE",
+    "CHANGELOG.md"
   ],
-  "description": "Chouket and Weave identity: logos, app icons and approved master artworks.",
-  "scripts": {
-    "test": "node --test test/"
-  },
   "exports": {
     "./vector/*": "./vector/*",
     "./raster/*": "./raster/*",
     "./weave/*": "./weave/*",
     "./masters/*": "./masters/*"
   },
-  "type": "module"
+  "scripts": {
+    "test": "node --test test/"
+  },
+  "publishConfig": {
+    "access": "public",
+    "provenance": true
+  }
 }

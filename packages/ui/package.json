@@ -1,15 +1,39 @@
 {
   "name": "@chouket/weave-ui",
   "version": "0.0.0",
-  "private": true,
-  "type": "module",
+  "description": "Alpha — Weave UI: accessible React components, the page renderer and self-contained styles.",
+  "keywords": [
+    "weave",
+    "react",
+    "components",
+    "design-system",
+    "accessibility"
+  ],
+  "homepage": "https://weave.chouket.be/docs/",
+  "bugs": {
+    "url": "https://github.com/chouket-be/weave/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/chouket-be/weave.git",
+    "directory": "packages/ui"
+  },
   "license": "Apache-2.0",
+  "author": "Chouket",
+  "type": "module",
+  "sideEffects": [
+    "**/*.css"
+  ],
+  "engines": {
+    "node": ">=22"
+  },
   "files": [
-    "*.tsx",
-    "*.css",
-    "icons.svg",
-    "styles",
-    "fonts"
+    "dist",
+    "README.md",
+    "LICENSE",
+    "NOTICE",
+    "TRADEMARKS.md",
+    "CHANGELOG.md"
   ],
   "exports": {
     ".": {
@@ -35,6 +59,9 @@
     "./icons.svg": "./dist/assets/icons.svg",
     "./package.json": "./package.json"
   },
+  "scripts": {
+    "build": "node ../../scripts/build-package.mjs ui"
+  },
   "dependencies": {
     "@chouket/weave": "0.0.0",
     "@chouket/weave-brand": "0.0.0",
@@ -44,10 +71,8 @@
     "react": "^19.0.0",
     "react-dom": "^19.0.0"
   },
-  "sideEffects": [
-    "**/*.css"
-  ],
-  "scripts": {
-    "build": "node ../../scripts/build-package.mjs ui"
+  "publishConfig": {
+    "access": "public",
+    "provenance": true
   }
 }

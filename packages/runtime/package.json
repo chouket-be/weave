@@ -1,12 +1,35 @@
 {
   "name": "@chouket/weave",
   "version": "0.0.0",
-  "private": true,
-  "type": "module",
+  "description": "Alpha — The Weave engine: validate weave.json projects, run their interactions, and read or save them on Node.",
+  "keywords": [
+    "weave",
+    "low-code",
+    "forms",
+    "engine"
+  ],
+  "homepage": "https://weave.chouket.be/docs/",
+  "bugs": {
+    "url": "https://github.com/chouket-be/weave/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/chouket-be/weave.git",
+    "directory": "packages/runtime"
+  },
   "license": "Apache-2.0",
+  "author": "Chouket",
+  "type": "module",
+  "sideEffects": false,
+  "engines": {
+    "node": ">=22"
+  },
   "files": [
-    "*.ts",
-    "*.mjs"
+    "dist",
+    "README.md",
+    "LICENSE",
+    "NOTICE",
+    "CHANGELOG.md"
   ],
   "exports": {
     ".": {
@@ -19,6 +42,9 @@
     },
     "./package.json": "./package.json"
   },
+  "scripts": {
+    "build": "node ../../scripts/build-package.mjs runtime"
+  },
   "peerDependencies": {
     "vite": "^8.0.0"
   },
@@ -27,8 +53,8 @@
       "optional": true
     }
   },
-  "sideEffects": false,
-  "scripts": {
-    "build": "node ../../scripts/build-package.mjs runtime"
+  "publishConfig": {
+    "access": "public",
+    "provenance": true
   }
 }
