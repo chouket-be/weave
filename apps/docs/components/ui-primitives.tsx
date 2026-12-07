@@ -15,6 +15,7 @@ import {
   Textarea,
   ViewSwitcher,
 } from "@chouket/weave-ui/components";
+import "@chouket/weave-ui/foundation.css";
 import "@chouket/weave-ui/styles.css";
 import "./ui-primitives.css";
 import { FeedbackSpecimens } from "./ui-feedback";

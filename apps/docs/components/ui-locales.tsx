@@ -16,6 +16,7 @@ import {
   SuggestionField,
   Switch,
 } from "@chouket/weave-ui/components";
+import "@chouket/weave-ui/foundation.css";
 import "@chouket/weave-ui/styles.css";
 import "@chouket/weave-ui/documentation.css";
 import "./ui-primitives.css";

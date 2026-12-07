@@ -2,6 +2,7 @@
 import { createRoot } from "react-dom/client";
 import { DocumentHeader } from "@chouket/weave-ui/components";
 import { SiteTools, siteBrand, siteStatus } from "../site";
+import "@chouket/weave-ui/foundation.css";
 import "@chouket/weave-ui/styles.css";
 import "@chouket/weave-ui/documentation.css";
 

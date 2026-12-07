@@ -9,7 +9,7 @@ Find the components, functions, types and values exported by Weave. The signatur
 | `@chouket/weave` | Validate `weave.json`, check the connections before publication, walk the blocks of a page and run an interaction. |
 | `@chouket/weave/node` | Node only. Read and save projects and JSON, and compile the TypeScript entries of components. `readProject` and `saveProject` validate the project. `readJson` and `saveJson` handle general JSON data. |
 | `@chouket/weave-ui` | Render a project in React with `Page`. The application supplies the asynchronous function `submit(action, data, blockId)` and, if needed, its labels. |
-| `@chouket/weave-ui/styles.css` | Load the tokens, the fonts, the components and the styles of the rendered blocks. |
+| `@chouket/weave-ui/styles.css` | Load the components and the styles of the rendered blocks. It needs `foundation.css` (or `tokens.css` and the fonts) loaded first. |
 | `@chouket/weave-ui/foundation.css` | Load the full foundation of a static site: tokens, fonts, primitives, brand styles and baseline styles for `body`. |
 | `@chouket/weave-ui/studio.css`, `@chouket/weave-ui/documentation.css` | Add the styles of the Studio workspace or of the documentation, after `styles.css`. |
 | `@chouket/weave-ui/studio` | Compose the Studio workspace with an action bar, a section list, central content and an inspector. |

@@ -6,6 +6,7 @@ import { Page } from "@chouket/weave-ui";
 import { Button, Disclosure, Field, Input, Stack, Text } from "@chouket/weave-ui/components";
 import { tokens } from "@chouket/weave-tokens";
 import logo from "@chouket/weave-brand/vector/chouket-mark.svg";
+import "@chouket/weave-ui/foundation.css";
 import "@chouket/weave-ui/styles.css";
 
 const project = validatePublication(

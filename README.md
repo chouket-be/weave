@@ -22,6 +22,7 @@ npm install @chouket/weave-ui
 `@chouket/weave-ui` brings `@chouket/weave`, `@chouket/weave-tokens` and `@chouket/weave-brand` with it. Load the styles once, then place the components inside a surface with the `ck-ui` class:
 
 ```tsx
+import "@chouket/weave-ui/foundation.css";
 import "@chouket/weave-ui/styles.css";
 import { Button } from "@chouket/weave-ui/components";
 

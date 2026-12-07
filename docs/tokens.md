@@ -1,6 +1,6 @@
 # Tokens
 
-Weave's design tokens are CSS custom properties that switch with the light and dark themes. In an application, load them with `@chouket/weave-ui/styles.css`, which also brings the fonts and the components, or alone with `@chouket/weave-tokens/tokens.css`. To read the token data from JavaScript, import `@chouket/weave-tokens`.
+Weave's design tokens are CSS custom properties that switch with the light and dark themes. In an application, load them with `@chouket/weave-ui/foundation.css`, which also brings the fonts and the primitives, or alone with `@chouket/weave-tokens/tokens.css`. To read the token data from JavaScript, import `@chouket/weave-tokens`.
 
 Style your interface with the semantic roles below rather than with palette values.
 
@@ -40,7 +40,7 @@ The orange of `--ck-series-out` is under 3:1 on the page, so a chart always show
 | `--ck-duration-disclosure` | Opening of a disclosure | `details` content |
 | `--ck-layout-tap` | Minimum height of a control on a phone (44 px) | Button, menu item |
 
-`@chouket/weave-ui/styles.css` loads the font faces. Gate every animation with the `prefers-reduced-motion` media query.
+`@chouket/weave-ui/foundation.css` loads the font faces. Gate every animation with the `prefers-reduced-motion` media query.
 
 ## Older names
 

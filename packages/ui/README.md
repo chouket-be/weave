@@ -13,6 +13,7 @@ npm install @chouket/weave-ui react react-dom
 Load the styles once, then wrap the interface in a `ck-ui` surface:
 
 ```tsx
+import "@chouket/weave-ui/foundation.css";
 import "@chouket/weave-ui/styles.css";
 import { Button } from "@chouket/weave-ui/components";
 
@@ -31,8 +32,8 @@ export function App() {
 | `@chouket/weave-ui/components` | The components. Interactive ones are marked `'use client'`; static ones (`PageHead`, `ListRowStatic`, `StatusPill`, `EmptyState`, `DetailList`, `StatTile`…) can be imported from a React Server Component. |
 | `@chouket/weave-ui/studio` | The Studio workspace layout. Load `studio.css` after `styles.css`. |
 | `@chouket/weave-ui/documentation` | Documentation articles, tables and search. Load `documentation.css` after `styles.css`. |
-| `@chouket/weave-ui/styles.css` | Tokens, fonts, components and page styles. |
-| `@chouket/weave-ui/foundation.css` | The full foundation of a static site, with baseline styles for `body`. |
+| `@chouket/weave-ui/styles.css` | Components and page styles only. Load `foundation.css` first. |
+| `@chouket/weave-ui/foundation.css` | Tokens, fonts, primitives, brand styles and the baseline of `body`. Load it before `styles.css`. |
 
 Weave UI renders no fixed visible text: every label comes from your application or from a property with an English default.
 
