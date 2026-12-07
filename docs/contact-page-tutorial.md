@@ -1,4 +1,4 @@
-# Create and publish a contact page with Weave
+# Create a contact page
 
 You will open the **Contact page** template in Studio, change the form's connections, test both outcomes of a submission and publish the page in Site.
 

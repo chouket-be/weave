@@ -78,8 +78,52 @@
   gap: var(--ck-space-2);
 }
 
-.ck-ui .weave-documentation-article > .ck-ui-stack {
+/* Every block of a guide, from its head to its tables, shares one reading width and one right edge. */
+.ck-ui :is(.weave-documentation-head, .weave-documentation-article) {
   max-inline-size: var(--ck-layout-reading);
+}
+
+.ck-ui .weave-documentation-article .ck-ui-text {
+  max-inline-size: none;
+}
+
+.ck-ui .weave-documentation-head {
+  display: grid;
+  gap: var(--ck-space-4);
+}
+
+/* The lead summarizes the guide, so it stays on phones. */
+.ck-ui .weave-documentation-head .ck-ui-head__lead {
+  display: block;
+  margin-block-start: var(--ck-space-2);
+  font-size: var(--ck-font-size-md);
+}
+
+.ck-ui .weave-documentation-contents {
+  display: grid;
+  gap: var(--ck-space-2);
+  padding-inline-start: var(--ck-space-4);
+  border-inline-start: 1px solid var(--ck-border);
+}
+
+.ck-ui .weave-documentation-contents .ck-ui-content-list {
+  padding-inline-start: 0;
+  list-style: none;
+}
+
+.ck-ui .weave-documentation-contents .ck-ui-link {
+  text-decoration: none;
+}
+
+.ck-ui .weave-documentation-contents .ck-ui-link:hover {
+  text-decoration: underline;
+}
+
+/* From 1200 px the table of contents is open in the aside column, so the disclosure gives way. */
+@media (min-width: 1200px) {
+  .ck-ui .weave-documentation-contents-disclosure {
+    display: none;
+  }
 }
 
 .ck-ui .weave-documentation-article .ck-ui-card .ck-ui-link {

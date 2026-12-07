@@ -1424,6 +1424,40 @@
   transform: none;
 }
 
+.ck-ui .ck-ui-document__status {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--ck-space-2);
+  color: var(--ck-text-muted);
+  font-size: var(--ck-font-size-sm);
+  font-weight: 500;
+}
+
+/* The aside column only exists beside the content on wide screens. */
+.ck-ui .ck-ui-document__aside {
+  display: none;
+}
+
+@media (min-width: 1200px) {
+  .ck-ui.ck-ui-document[data-aside] :is(.ck-ui-document__bar, .ck-ui-document__layout) {
+    max-inline-size: calc(var(--ck-layout-content) + var(--ck-layout-menu-inline));
+  }
+
+  .ck-ui.ck-ui-document[data-aside] .ck-ui-document__layout {
+    grid-template-columns:
+      var(--ck-layout-menu-inline) minmax(0, 1fr) var(--ck-layout-menu-inline);
+  }
+
+  .ck-ui .ck-ui-document__aside {
+    display: block;
+    position: sticky;
+    inset-block-start: var(--ck-space-24);
+    align-self: start;
+    max-block-size: calc(100dvh - var(--ck-space-32));
+    overflow-y: auto;
+  }
+}
+
 .ck-ui .ck-ui-head[data-editorial] {
   padding-block-end: var(--ck-space-5);
   border-block-end: 1px solid var(--ck-border);

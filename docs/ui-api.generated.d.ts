@@ -402,13 +402,15 @@ export declare function FileField({ label, chooseLabel, id, className, form, onC
     chooseLabel: string;
     className?: string;
 } & Pick<ComponentProps<"input">, "id" | "accept" | "multiple" | "name" | "form" | "required" | "disabled" | "aria-describedby" | "aria-invalid" | "onChange">): React.JSX.Element;
-export declare function DocumentLayout({ brand, tools, navigationLabel, links, skipLabel, mainId, children, }: {
+export declare function DocumentLayout({ brand, status, tools, navigationLabel, links, skipLabel, mainId, aside, children, }: {
     /** `markDark` replaces `mark` in the dark theme. */
     brand: {
         name: string;
         mark?: string;
         markDark?: string;
     };
+    /** Shown once beside the brand, such as the version and its release status. */
+    status?: ReactNode;
     tools?: ReactNode;
     navigationLabel: string;
     links: readonly {
@@ -418,6 +420,12 @@ export declare function DocumentLayout({ brand, tools, navigationLabel, links, s
     }[];
     skipLabel: string;
     mainId?: string;
+    /**
+     * A column beside the content from 1200 px, such as the page's table of contents. It is hidden on narrower
+     * screens: repeat what matters in the content, for example in a `Disclosure` under the lead. Pass `null` on pages
+     * of the same site that have nothing to show there, so every page keeps the same columns.
+     */
+    aside?: ReactNode;
     children: ReactNode;
 }): React.JSX.Element;
 export declare function Section({ id, title, description, level, children, ref, }: {
