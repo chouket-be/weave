@@ -17,7 +17,8 @@
     "build:tokens": "npm run build -w @chouket/weave-tokens",
     "check": "npm run build:packages && tsc --noEmit && node scripts/ui-docs.mjs && node --test \"test/*.test.mjs\" \"packages/*/test/*.test.mjs\" && npm run build && git diff --exit-code -- packages/tokens/dist && npm test -w @chouket/weave-tokens",
     "build:packages": "npm run build -w @chouket/weave-tokens -w @chouket/weave -w @chouket/weave-ui",
-    "pack:check": "node scripts/pack-check.mjs"
+    "pack:check": "node scripts/pack-check.mjs",
+    "release:preflight": "node scripts/release-preflight.mjs"
   },
   "dependencies": {
     "react": "19.3.1",

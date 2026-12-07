@@ -59,7 +59,7 @@ export async function packPackages(destination) {
   }));
 }
 
-async function extract(archive, into) {
+export async function extract(archive, into) {
   await mkdir(into, { recursive: true });
   await exec("tar", ["-xzf", archive, "-C", into]);
   return join(into, "package");
