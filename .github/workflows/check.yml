@@ -18,6 +18,8 @@ jobs:
       - run: npm run build:docs
       - run: npx playwright install chromium
       - run: npm run test:browser
+      - run: npm run pack:check
+        if: runner.os == 'Linux'
       - run: xvfb-run -a node scripts/verify.mjs
         if: runner.os == 'Linux'
       - run: node scripts/verify.mjs

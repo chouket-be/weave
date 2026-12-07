@@ -94,7 +94,12 @@ async function fixDeclarations(outDir) {
     const source = await readFile(file, "utf8");
     const fixed = source
       .replace(/^import\s+["'][^"']+\.css["'];\n/gm, "")
-      .replace(/(["'])(\.{1,2}\/[^"']+?)\.(?:tsx?|mjs)\1/g, "$1$2.js$1");
+      // Node resolves only full file names: "./x.ts" and "./x" both become "./x.js".
+      .replace(/(\bfrom\s*|\bimport\s*\(\s*)(["'])(\.{1,2}\/[^"']+?)\2/g, (_, before, quote, path) => {
+        const last = path.split("/").pop();
+        const published = /\.(?:tsx?|mjs)$/.test(last) ? path.replace(/\.(?:tsx?|mjs)$/, ".js") : last.includes(".") ? path : path + ".js";
+        return before + quote + published + quote;
+      });
     const target = file.replace(/\.d\.mts$/, ".d.ts");
     await writeFile(target, fixed);
     if (target !== file) await rm(file);
