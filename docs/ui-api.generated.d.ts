@@ -403,9 +403,11 @@ export declare function FileField({ label, chooseLabel, id, className, form, onC
     className?: string;
 } & Pick<ComponentProps<"input">, "id" | "accept" | "multiple" | "name" | "form" | "required" | "disabled" | "aria-describedby" | "aria-invalid" | "onChange">): React.JSX.Element;
 export declare function DocumentLayout({ brand, tools, navigationLabel, links, skipLabel, mainId, children, }: {
+    /** `markDark` replaces `mark` in the dark theme. */
     brand: {
         name: string;
         mark?: string;
+        markDark?: string;
     };
     tools?: ReactNode;
     navigationLabel: string;

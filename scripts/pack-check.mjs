@@ -1,8 +1,7 @@
 // Checks the four packages as npm would publish them, then uses them like an outside developer:
-// build, pack, lint each archive, refuse unexpected files, compare the brand masters and run a
+// build, pack, lint each archive, refuse unexpected files and run a
 // fresh React + Vite application against the archives in Chromium.
 import { execFile, spawn } from "node:child_process";
-import { createHash } from "node:crypto";
 import { cp, mkdir, mkdtemp, readFile, readdir, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join, relative } from "node:path";
@@ -84,16 +83,6 @@ async function lint(archive) {
     ]);
   } catch (error) {
     throw Error(`attw rejected ${archive.name}:\n${error.stdout}`);
-  }
-}
-
-async function checkMasters(archive) {
-  const sums = await readFile(join(root, "packages/brand/masters/SHA256SUMS.txt"), "utf8");
-  for (const line of sums.split(/\r?\n/).filter(Boolean)) {
-    const [hash, name] = line.trim().split(/\s+\*?/);
-    const bytes = await readFile(join(archive.dir, "masters", name));
-    const actual = createHash("sha256").update(bytes).digest("hex");
-    if (actual !== hash) throw Error(`masters/${name} changed in the archive (${actual})`);
   }
 }
 
@@ -200,7 +189,6 @@ async function main() {
         const forbidden = archive.files.filter(forbiddenFile);
         if (forbidden.length) throw Error(`forbidden files in ${archive.name}: ${forbidden.join(", ")}`);
         await lint(archive);
-        if (archive.name === "@chouket/weave-brand") await checkMasters(archive);
       });
     }
     await step("smoke test: a fresh React + Vite application installs and renders the archives", () =>

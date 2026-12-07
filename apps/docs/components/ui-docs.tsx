@@ -12,7 +12,8 @@ import {
   Select,
   Text,
 } from "@chouket/weave-ui/components";
-import mark from "@chouket/weave-brand/vector/logo-outline.svg?url";
+import mark from "@chouket/weave-brand/vector/chouket-mark.svg?url";
+import markDark from "@chouket/weave-brand/vector/chouket-mark-dark.svg?url";
 import { copy, type Copy, type Language } from "./ui-docs-copy";
 import { Authoring } from "./ui-authoring";
 import { Patterns } from "./ui-docs-patterns";
@@ -75,7 +76,7 @@ function Guide() {
 
   return (
     <DocumentLayout
-      brand={{ name: "Chouket UI", mark }}
+      brand={{ name: "Chouket UI", mark, markDark }}
       navigationLabel={text.navigation}
       skipLabel={text.skip}
       links={links}

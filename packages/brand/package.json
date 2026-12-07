@@ -1,7 +1,7 @@
 {
   "name": "@chouket/weave-brand",
   "version": "0.1.0",
-  "description": "Alpha — Chouket and Weave identity: logos, app icons and approved master artworks (trademarks, see TRADEMARKS.md).",
+  "description": "Alpha — Chouket and Weave identity: logos and app icons (trademarks, see TRADEMARKS.md).",
   "keywords": [
     "weave",
     "chouket",
@@ -27,7 +27,6 @@
     "vector",
     "raster",
     "weave",
-    "masters",
     "README.md",
     "TRADEMARKS.md",
     "NOTICE",
@@ -36,11 +35,10 @@
   "exports": {
     "./vector/*": "./vector/*",
     "./raster/*": "./raster/*",
-    "./weave/*": "./weave/*",
-    "./masters/*": "./masters/*"
+    "./weave/*": "./weave/*"
   },
   "scripts": {
-    "test": "node --test test/"
+    "test": "node --test"
   },
   "publishConfig": {
     "access": "public",

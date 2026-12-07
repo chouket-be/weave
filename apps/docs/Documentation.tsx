@@ -30,7 +30,8 @@ import {
   DocumentationSearch,
   DocumentationTable,
 } from "@chouket/weave-ui/documentation";
-import mark from "@chouket/weave-brand/vector/logo-outline.svg?inline";
+import mark from "@chouket/weave-brand/weave/weave-mark.svg?inline";
+import markDark from "@chouket/weave-brand/weave/weave-mark-dark.svg?inline";
 import { ApiReference, normalizeSearch, searchApi } from "./ApiReference";
 import { guides, headingId, resolveDocumentationHref } from "./content";
 import { docsPath } from "./paths";
@@ -162,7 +163,7 @@ export function Documentation({ page }: { page: string }) {
 
   return (
     <DocumentLayout
-      brand={{ name: "Weave", mark }}
+      brand={{ name: "Weave", mark, markDark }}
       navigationLabel="Documentation"
       skipLabel="Skip to content"
       links={guides.map(({ slug, label, href }) => ({
