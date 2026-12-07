@@ -158,3 +158,26 @@
     inline-size: var(--ck-layout-menu-wide);
   }
 }
+
+/* Search results: each guide with the sentence that holds the searched words. */
+.ck-ui .weave-documentation-results {
+  display: grid;
+  gap: var(--ck-space-4);
+  max-inline-size: var(--ck-layout-reading);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ck-ui .weave-documentation-results > li {
+  display: grid;
+  gap: var(--ck-space-1);
+}
+
+.ck-ui .weave-documentation-results .ck-ui-link {
+  font-weight: 650;
+}
+
+.ck-ui .weave-documentation-results strong {
+  color: var(--ck-text);
+}

@@ -8,7 +8,7 @@ const site = "Weave documentation";
 
 export const pages = [
   ...guides.map(({ slug, title, href }) => ({ slug, title, href })),
-  { slug: "search", title: "Search", href: docsPath("/search/") },
+  { slug: "search", title: "Search results", href: docsPath("/search/") },
   { slug: "404", title: "Page not found", href: docsPath("/404.html") },
 ].map((page) => ({
   ...page,

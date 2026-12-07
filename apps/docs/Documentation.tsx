@@ -36,6 +36,7 @@ import markDark from "@chouket/weave-brand/weave/weave-mark-dark.svg?inline";
 import { ApiReference, normalizeSearch, searchApi } from "./ApiReference";
 import { guides, headingId, resolveDocumentationHref } from "./content";
 import { docsPath } from "./paths";
+import { guideExcerpt } from "./search";
 import { version } from "../../packages/ui/package.json";
 
 function headingText(children: ReactNode): string {
@@ -89,11 +90,13 @@ const markdownComponents: Components = {
   table: ({ node: _node, ...props }) => <DocumentationTable {...props} />,
 };
 
+function searchQuery() {
+  return new URLSearchParams(location.search).get("q")?.trim() ?? "";
+}
+
 function SearchResults() {
   const [query, setQuery] = useState("");
-  useEffect(() => {
-    setQuery(new URLSearchParams(location.search).get("q")?.trim() ?? "");
-  }, []);
+  useEffect(() => setQuery(searchQuery()), []);
 
   if (!query)
     return <Text>Enter a word or a phrase to find a guide.</Text>;
@@ -118,22 +121,31 @@ function SearchResults() {
           : `No result for “${query}”`}
       </Status>
       {results.length > 0 && (
-        <ContentList
-          items={results.map(({ href, title }) => (
-            <Link key={href} href={href}>
-              {title}
-            </Link>
-          ))}
-        />
+        <Section title="Guides">
+          <ul className="weave-documentation-results">
+            {results.map(({ href, title, markdown }) => (
+              <li key={href}>
+                <Link href={href}>{title}</Link>
+                <Text tone="muted">
+                  {guideExcerpt(markdown, terms).map(({ text, match }, index) =>
+                    match ? <strong key={index}>{text}</strong> : text,
+                  )}
+                </Text>
+              </li>
+            ))}
+          </ul>
+        </Section>
       )}
       {matches.length > 0 && (
-        <ContentList
-          items={matches.map(({ id, name, path }) => (
-            <Link key={id} href={docsPath(`/api-reference/#${id}`)}>
-              <code>{name}</code> · {path}
-            </Link>
-          ))}
-        />
+        <Section title="API">
+          <ContentList
+            items={matches.map(({ id, name, path }) => (
+              <Link key={id} href={docsPath(`/api-reference/#${id}`)}>
+                <code>{name}</code> · {path}
+              </Link>
+            ))}
+          />
+        </Section>
       )}
     </Stack>
   );
@@ -174,8 +186,13 @@ export function Documentation({ page }: { page: string }) {
   const isHome = page === "index";
   const guide = guides.find(({ slug }) => slug === page);
   const title =
-    guide?.title ?? (page === "search" ? "Search" : "Page not found");
+    guide?.title ?? (page === "search" ? "Search results" : "Page not found");
   const contents = guide && guide.sections.length > 0;
+  // The header field shows the query of the search page, which only the browser knows.
+  const [query, setQuery] = useState("");
+  useEffect(() => {
+    if (page === "search") setQuery(searchQuery());
+  }, [page]);
 
   return (
     <DocumentLayout
@@ -205,6 +222,8 @@ export function Documentation({ page }: { page: string }) {
         <div className="weave-documentation-tools">
           <DocumentationSearch action={docsPath("/search/")}>
             <Input
+              key={query}
+              defaultValue={query}
               type="search"
               name="q"
               aria-label="Search the guides"
