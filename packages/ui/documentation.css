@@ -1,7 +1,15 @@
+/* Guides are read at length: body size of the tokens, with a reading line height. */
 .ck-ui .weave-documentation-article {
   display: grid;
   min-inline-size: 0;
   gap: var(--ck-space-4);
+  font-size: var(--ck-font-size-md);
+  line-height: 1.6;
+}
+
+/* Inline code sits at the size of the words around it. */
+.ck-ui .weave-documentation-article :not(pre) > code {
+  font-size: 0.9em;
 }
 
 .ck-ui .weave-documentation-article > :is(h2, h3, h4, h5, h6) {
@@ -25,6 +33,12 @@
   block-size: auto;
   border: 1px solid var(--ck-border);
   border-radius: var(--ck-radius-sm);
+}
+
+/* Tables and code blocks stay compact, like reference material. */
+.ck-ui :is(.weave-documentation-table, .weave-documentation-article .ck-ui-code-block) {
+  font-size: var(--ck-font-size-sm);
+  line-height: 1.5;
 }
 
 .ck-ui .weave-documentation-table {

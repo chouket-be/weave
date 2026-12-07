@@ -287,3 +287,14 @@ References: D25, `RELEASING.md`
 - **`@chouket/weave/node`.** The engine's main entry runs in the browser; reading and saving project files and compiling TypeScript entries live in the separate `@chouket/weave/node` entry.
 - **Documentation at `weave.chouket.be/docs`.** The documentation and the component guide are served under `/docs/` from the Cloudflare Pages project `weave`; the site root redirects there for now. It is deployed only after a successful publish, or by a manual run of the workflow for a documentation fix.
 - **Pinned actions.** Every GitHub action is pinned by commit SHA, with its version in a comment. `changesets/action` v2.1.2 offers no input for the pull request body, so the pre-merge checklist lives in `RELEASING.md`.
+
+## D27 · Reading size of the documentation · accepted 2026-12-07
+
+Status: accepted
+Scope: `packages/ui/documentation.css`, `apps/docs/`
+Reason: Guides are read at length; the 14 px product body size and the display title made them hard to read.
+References: issue #9
+
+- **Reading size.** `.weave-documentation-article` sets its prose to `--ck-font-size-md` with a 1.6 line height. The `--ck-font-size-sm` token stays the body size of product screens; only the documentation article overrides it.
+- **Compact reference material.** Documentation tables and code blocks keep `--ck-font-size-sm`, and inline code is set at `0.9em` so it matches the words around it.
+- **Landmark titles.** Every documentation page, the home page included, uses the regular `PageHead` title (`--ck-font-size-3xl`) instead of the editorial display size, which stays for showcase pages.
