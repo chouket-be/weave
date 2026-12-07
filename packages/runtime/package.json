@@ -9,8 +9,15 @@
     "*.mjs"
   ],
   "exports": {
-    ".": "./index.ts",
-    "./node": "./node.mjs"
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./node": {
+      "types": "./dist/node.d.ts",
+      "import": "./dist/node.js"
+    },
+    "./package.json": "./package.json"
   },
   "peerDependencies": {
     "vite": "^8.0.0"
@@ -19,5 +26,9 @@
     "vite": {
       "optional": true
     }
+  },
+  "sideEffects": false,
+  "scripts": {
+    "build": "node ../../scripts/build-package.mjs runtime"
   }
 }

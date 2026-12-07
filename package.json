@@ -15,7 +15,8 @@
     "test:browser": "playwright test",
     "check:public": "node scripts/check-public.mjs",
     "build:tokens": "npm run build -w @chouket/weave-tokens",
-    "check": "tsc --noEmit && node scripts/ui-docs.mjs && node --test \"test/*.test.mjs\" \"packages/*/test/*.test.mjs\" && npm run build && npm run build:tokens && git diff --exit-code -- packages/tokens/dist && npm test -w @chouket/weave-tokens"
+    "check": "npm run build:packages && tsc --noEmit && node scripts/ui-docs.mjs && node --test \"test/*.test.mjs\" \"packages/*/test/*.test.mjs\" && npm run build && git diff --exit-code -- packages/tokens/dist && npm test -w @chouket/weave-tokens",
+    "build:packages": "npm run build -w @chouket/weave-tokens -w @chouket/weave -w @chouket/weave-ui"
   },
   "dependencies": {
     "react": "19.3.1",

@@ -12,15 +12,28 @@
     "fonts"
   ],
   "exports": {
-    ".": "./Page.tsx",
-    "./components": "./components.tsx",
-    "./studio": "./StudioWorkspace.tsx",
-    "./documentation": "./DocumentationArticle.tsx",
-    "./styles.css": "./theme.css",
-    "./foundation.css": "./styles/index.css",
-    "./studio.css": "./studio.css",
-    "./documentation.css": "./documentation.css",
-    "./icons.svg": "./icons.svg"
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./components": {
+      "types": "./dist/components.d.ts",
+      "import": "./dist/components.js"
+    },
+    "./studio": {
+      "types": "./dist/studio.d.ts",
+      "import": "./dist/studio.js"
+    },
+    "./documentation": {
+      "types": "./dist/documentation.d.ts",
+      "import": "./dist/documentation.js"
+    },
+    "./styles.css": "./dist/styles.css",
+    "./foundation.css": "./dist/foundation.css",
+    "./studio.css": "./dist/studio.css",
+    "./documentation.css": "./dist/documentation.css",
+    "./icons.svg": "./dist/assets/icons.svg",
+    "./package.json": "./package.json"
   },
   "dependencies": {
     "@chouket/weave": "0.0.0",
@@ -30,5 +43,11 @@
   "peerDependencies": {
     "react": "^19.0.0",
     "react-dom": "^19.0.0"
+  },
+  "sideEffects": [
+    "**/*.css"
+  ],
+  "scripts": {
+    "build": "node ../../scripts/build-package.mjs ui"
   }
 }
