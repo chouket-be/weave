@@ -28,6 +28,20 @@ test("on a wide screen, a guide shows its head and contents without scrolling", 
   }
 });
 
+test("pages with and without a table of contents keep the same columns", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  const positions = [];
+  for (const path of ["/docs/", "/docs/tokens/", "/docs/first-code-project/"]) {
+    await page.goto(path);
+    const [brand, main] = await Promise.all([
+      page.locator(".ck-ui-document__brand").boundingBox(),
+      page.locator("main").boundingBox(),
+    ]);
+    positions.push([Math.round(brand.x), Math.round(main.x)]);
+  }
+  expect(new Set(positions.map(String)).size).toBe(1);
+});
+
 test("on a phone, the table of contents stays closed under the summary", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   for (const path of guides) {

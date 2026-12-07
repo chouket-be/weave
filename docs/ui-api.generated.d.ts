@@ -422,7 +422,8 @@ export declare function DocumentLayout({ brand, status, tools, navigationLabel, 
     mainId?: string;
     /**
      * A column beside the content from 1200 px, such as the page's table of contents. It is hidden on narrower
-     * screens: repeat what matters in the content, for example in a `Disclosure` under the lead.
+     * screens: repeat what matters in the content, for example in a `Disclosure` under the lead. Pass `null` on pages
+     * of the same site that have nothing to show there, so every page keeps the same columns.
      */
     aside?: ReactNode;
     children: ReactNode;

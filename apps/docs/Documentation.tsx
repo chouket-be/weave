@@ -187,12 +187,12 @@ export function Documentation({ page }: { page: string }) {
         </>
       }
       aside={
-        contents && (
+        contents ? (
           <nav className="weave-documentation-contents" aria-label="In this guide">
             <p className="ck-ui-eyebrow">In this guide</p>
             <GuideContents guide={guide} />
           </nav>
-        )
+        ) : null
       }
       links={guides.map(({ slug, label, href }) => ({
         href,
