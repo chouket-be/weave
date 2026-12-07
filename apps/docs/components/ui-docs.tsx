@@ -5,18 +5,19 @@ import {
   ContentList,
   Disclosure,
   DocumentLayout,
+  Link,
   PageHead,
   Section,
   Text,
-  ThemeSelect,
 } from "@chouket/weave-ui/components";
-import mark from "@chouket/weave-brand/vector/chouket-mark.svg?url";
-import markDark from "@chouket/weave-brand/vector/chouket-mark-dark.svg?url";
+import { docsPath } from "../paths";
+import { SiteTools, siteBrand, siteLinks, siteStatus } from "../site";
 import { copy, type Copy, type Language } from "./ui-docs-copy";
 import { Authoring } from "./ui-authoring";
 import { Patterns } from "./ui-docs-patterns";
 import { Reference } from "./ui-reference";
 import "@chouket/weave-ui/styles.css";
+import "@chouket/weave-ui/documentation.css";
 
 function GettingStarted({ text }: { text: Copy }) {
   return (
@@ -40,7 +41,7 @@ function Guide() {
   const language: Language = "en";
   const [fragment, setFragment] = useState(() => location.hash);
   const text = copy[language];
-  const links = [
+  const sections = [
     ["#start", text.start],
     ["#build", text.build],
     ["#components", text.components],
@@ -60,24 +61,41 @@ function Guide() {
     return () => window.removeEventListener("hashchange", sync);
   }, []);
 
+  const contents = (
+    <ContentList
+      items={sections.map(({ href, label, current }) => (
+        <Link
+          key={href}
+          href={href}
+          aria-current={current ? "location" : undefined}
+        >
+          {label}
+        </Link>
+      ))}
+    />
+  );
+
   return (
     <DocumentLayout
-      brand={{ name: "Chouket UI", mark, markDark }}
+      brand={siteBrand}
+      status={siteStatus}
       navigationLabel={text.navigation}
       skipLabel={text.skip}
-      links={links}
-      tools={
-        <ThemeSelect
-          label={text.theme}
-          choices={{
-            system: text.modes[0],
-            light: text.modes[1],
-            dark: text.modes[2],
-          }}
-        />
+      links={siteLinks(docsPath("/components/ui.html"))}
+      tools={<SiteTools />}
+      aside={
+        <nav className="weave-documentation-contents" aria-label={text.onThisPage}>
+          <p className="ck-ui-eyebrow">{text.onThisPage}</p>
+          {contents}
+        </nav>
       }
     >
-      <PageHead title="Chouket UI" lead={text.introduction} editorial />
+      <div className="weave-documentation-head">
+        <PageHead title={text.title} lead={text.introduction} editorial />
+        <div className="weave-documentation-contents-disclosure">
+          <Disclosure summary={text.onThisPage}>{contents}</Disclosure>
+        </div>
+      </div>
       <GettingStarted text={text} />
       <Authoring language={language} />
       <Reference text={text} language={language} fragment={fragment} />

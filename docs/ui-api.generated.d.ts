@@ -411,13 +411,26 @@ type DocumentLink = {
     /** Consecutive links with the same group are listed under its title. */
     group?: string;
 };
+type DocumentBrand = {
+    name: string;
+    mark?: string;
+    /** Replaces `mark` in the dark theme. */
+    markDark?: string;
+    /** Makes the brand a link, usually to the home page of the site. */
+    href?: string;
+};
+/**
+ * The header of a `DocumentLayout`: brand, status and tools. Use it alone to give a page that is not built with
+ * `DocumentLayout` the same header as the rest of the site.
+ */
+export declare function DocumentHeader({ brand, status, tools, }: {
+    brand: DocumentBrand;
+    /** Shown once beside the brand, such as the version and its release status. */
+    status?: ReactNode;
+    tools?: ReactNode;
+}): React.JSX.Element;
 export declare function DocumentLayout({ brand, status, tools, navigationLabel, links, skipLabel, mainId, aside, children, }: {
-    /** `markDark` replaces `mark` in the dark theme. */
-    brand: {
-        name: string;
-        mark?: string;
-        markDark?: string;
-    };
+    brand: DocumentBrand;
     /** Shown once beside the brand, such as the version and its release status. */
     status?: ReactNode;
     tools?: ReactNode;

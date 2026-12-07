@@ -298,3 +298,16 @@ References: issue #9
 - **Reading size.** `.weave-documentation-article` sets its prose to `--ck-font-size-md` with a 1.6 line height. The `--ck-font-size-sm` token stays the body size of product screens; only the documentation article overrides it.
 - **Compact reference material.** Documentation tables and code blocks keep `--ck-font-size-sm`, and inline code is set at `0.9em` so it matches the words around it.
 - **Landmark titles.** Every documentation page, the home page included, uses the regular `PageHead` title (`--ck-font-size-3xl`) instead of the editorial display size, which stays for showcase pages.
+
+## D28 · One documentation site · accepted 2026-12-07
+
+Status: accepted
+Scope: `apps/docs/`, `packages/ui/` (`DocumentHeader`, documentation specimens)
+Reason: The documentation, the showroom and the component guide were three sites with three headers and four names for one product.
+References: issue #15, D26
+
+- **One site, one name.** Every page under `/docs/` shows the same Weave header: the brand links to the home page, with the version, the search and the theme control. The product is called Weave, and its component library Weave UI; "Chouket UI" and "Chouket Design System" are no longer used as names.
+- **Merged, not linked.** The component guide, the showroom and the components in other languages are entries of the "Design system" group of the documentation navigation, under the titles Component guide, Showroom and Components in other languages. The guide and the localized page use `DocumentLayout`; the static showroom mounts `DocumentHeader` as a React island and keeps its own section bar below it.
+- **Identity specimens in Brand.** The Brand guide shows the swatches and typefaces with `DocumentationSwatches` and `DocumentationTypefaces`; the swatch colours come from `@chouket/weave-tokens`, and a test keeps the Markdown table equal to them.
+- **One starting point.** The home page offers one main action, "Start with your first project", then three paths (Build pages, Look up the API, Design system) built from the navigation groups.
+- **Out of scope.** The product example (`components/app.html`) shows an application screen and keeps its own header. The primitives page (`components/ui-primitives.html`) is a test fixture.

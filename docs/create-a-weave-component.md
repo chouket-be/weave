@@ -6,11 +6,11 @@ This guide adds a business field to a form, connects it to a TypeScript action a
 
 | Need | Starting point |
 | --- | --- |
-| Build a list, a record or a React screen | Compose the **Chouket UI** components, then add the module's own components in your application. [API reference](api-reference.md#signatures-and-exports) |
+| Build a list, a record or a React screen | Compose the **Weave UI** components, then add the module's own components in your application. [API reference](api-reference.md#signatures-and-exports) |
 | Reuse sections in Studio | Assemble text sections and forms with **Compose a block**, then expose the properties the page author can change. [Weave UI guide](weave-ui.md#design-a-reusable-block) |
 | Add an input and its behavior to a Studio form | Declare a field and an action in `weave.json`. The project owns their TypeScript files. |
 
-Studio currently accepts one custom field per form definition. A React page can use the Chouket UI components and its own components.
+Studio currently accepts one custom field per form definition. A React page can use the Weave UI components and its own components.
 
 ## 1. Prepare a copy of the project
 

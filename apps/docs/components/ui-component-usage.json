@@ -39,7 +39,10 @@
     "en": "Reveal optional content without leaving the page. Give the summary a label that describes the content."
   },
   "DocumentLayout": {
-    "en": "Compose a reference page with a header, controls, responsive navigation and a skip link. Give brand.markDark when the mark needs another version on a dark background. Give links a group to list them under a title in the sidebar and the phone menu; consecutive links share a group. Use status for the version shown once beside the brand, and aside for a column beside the content from 1200 px, such as a table of contents; repeat it in the content for narrower screens, and pass null on pages without one so the columns stay put."
+    "en": "Compose a reference page with a header, controls, responsive navigation and a skip link. Give brand.markDark when the mark needs another version on a dark background, and brand.href to link the brand to the home page. Give links a group to list them under a title in the sidebar and the phone menu; consecutive links share a group. Use status for the version shown once beside the brand, and aside for a column beside the content from 1200 px, such as a table of contents; repeat it in the content for narrower screens, and pass null on pages without one so the columns stay put."
+  },
+  "DocumentHeader": {
+    "en": "Give a page that is not built with DocumentLayout the same header as the rest of the site: brand, status and tools. Give brand.href to link the brand to the home page."
   },
   "EmptyState": {
     "en": "Explain an empty list, a first visit or a search with no results. Offer the action people need at that point."

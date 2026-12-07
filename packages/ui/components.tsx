@@ -1510,6 +1510,71 @@ function groupLinks(links: readonly DocumentLink[]) {
   return groups;
 }
 
+type DocumentBrand = {
+  name: string;
+  mark?: string;
+  /** Replaces `mark` in the dark theme. */
+  markDark?: string;
+  /** Makes the brand a link, usually to the home page of the site. */
+  href?: string;
+};
+
+/**
+ * The header of a `DocumentLayout`: brand, status and tools. Use it alone to give a page that is not built with
+ * `DocumentLayout` the same header as the rest of the site.
+ */
+export function DocumentHeader({
+  brand,
+  status,
+  tools,
+}: {
+  brand: DocumentBrand;
+  /** Shown once beside the brand, such as the version and its release status. */
+  status?: ReactNode;
+  tools?: ReactNode;
+}) {
+  const identity = (
+    <>
+      {brand.mark && (
+        <img
+          src={brand.mark}
+          alt=""
+          width={28}
+          height={24}
+          className={brand.markDark ? "ck-ui-document__mark--light" : undefined}
+        />
+      )}
+      {brand.markDark && (
+        <img
+          src={brand.markDark}
+          alt=""
+          width={28}
+          height={24}
+          className="ck-ui-document__mark--dark"
+        />
+      )}
+      {brand.name}
+    </>
+  );
+  return (
+    <header className="ck-ui-document__header">
+      <div className="ck-ui-document__bar">
+        <div className="ck-ui-document__brand">
+          {brand.href ? (
+            <a className="ck-ui-document__home" href={brand.href}>
+              {identity}
+            </a>
+          ) : (
+            identity
+          )}
+          {status && <span className="ck-ui-document__status">{status}</span>}
+        </div>
+        {tools}
+      </div>
+    </header>
+  );
+}
+
 export function DocumentLayout({
   brand,
   status,
@@ -1521,8 +1586,7 @@ export function DocumentLayout({
   aside,
   children,
 }: {
-  /** `markDark` replaces `mark` in the dark theme. */
-  brand: { name: string; mark?: string; markDark?: string };
+  brand: DocumentBrand;
   /** Shown once beside the brand, such as the version and its release status. */
   status?: ReactNode;
   tools?: ReactNode;
@@ -1559,35 +1623,7 @@ export function DocumentLayout({
       <a className="ck-ui-document__skip" href={"#" + mainId}>
         {skipLabel}
       </a>
-      <header className="ck-ui-document__header">
-        <div className="ck-ui-document__bar">
-          <div className="ck-ui-document__brand">
-            {brand.mark && (
-              <img
-                src={brand.mark}
-                alt=""
-                width={28}
-                height={24}
-                className={brand.markDark ? "ck-ui-document__mark--light" : undefined}
-              />
-            )}
-            {brand.markDark && (
-              <img
-                src={brand.markDark}
-                alt=""
-                width={28}
-                height={24}
-                className="ck-ui-document__mark--dark"
-              />
-            )}
-            {brand.name}
-            {status && (
-              <span className="ck-ui-document__status">{status}</span>
-            )}
-          </div>
-          {tools}
-        </div>
-      </header>
+      <DocumentHeader brand={brand} status={status} tools={tools} />
       <div className="ck-ui-document__layout">
         <nav className="ck-ui-document__sidebar" aria-label={navigationLabel}>
           {groups.map(({ group, links: items }, index) =>

@@ -74,9 +74,15 @@ test("the English guide and a live confirmation fit at 320px in dark mode", asyn
   await page.keyboard.press("Escape");
   await expect(menu).toBeFocused();
   await expect(menu).toHaveAttribute("aria-expanded", "false");
+  // The menu leads to the other documentation pages; the sections of this page are under "On this page".
   await menu.click();
-  await page.getByRole("link", { name: "Screen patterns" }).click();
+  await expect(
+    page.getByRole("link", { name: "Component guide", exact: true }),
+  ).toHaveAttribute("aria-current", "location");
+  await page.keyboard.press("Escape");
   await expect(menu).toHaveAttribute("aria-expanded", "false");
+  await page.locator("summary", { hasText: "On this page" }).click();
+  await page.getByRole("link", { name: "Screen patterns" }).click();
   await expect(
     page.getByRole("heading", { name: "Screen patterns" }),
   ).toBeInViewport();

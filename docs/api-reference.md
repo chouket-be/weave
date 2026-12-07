@@ -13,7 +13,7 @@ Find the components, functions, types and values exported by Weave. The signatur
 | `@chouket/weave-ui/foundation.css` | Load the full foundation of a static site: tokens, fonts, primitives, brand styles and baseline styles for `body`. |
 | `@chouket/weave-ui/studio.css`, `@chouket/weave-ui/documentation.css` | Add the styles of the Studio workspace or of the documentation, after `styles.css`. |
 | `@chouket/weave-ui/studio` | Compose the Studio workspace with an action bar, a section list, central content and an inspector. |
-| `@chouket/weave-ui/components` | Compose the interface with the Chouket UI components shipped with Weave. |
+| `@chouket/weave-ui/components` | Compose the interface with the Weave UI components. |
 | `@chouket/weave-ui/documentation` | Present an article, a table, a screenshot and a search form in the documentation. |
 | `@chouket/weave-tokens` | Read the design tokens from JavaScript, or load `@chouket/weave-tokens/tokens.css`. |
 

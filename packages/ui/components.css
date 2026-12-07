@@ -1369,6 +1369,19 @@
   font-weight: 750;
 }
 
+.ck-ui .ck-ui-document__home {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--ck-space-2);
+  min-block-size: var(--ck-layout-tap);
+  color: inherit;
+  text-decoration: none;
+}
+
+.ck-ui .ck-ui-document__home:hover {
+  color: var(--ck-petrol-ink);
+}
+
 .ck-ui .ck-ui-document__brand img {
   flex: none;
   object-fit: contain;
@@ -1448,7 +1461,9 @@
 }
 
 @media (min-width: 1200px) {
-  .ck-ui.ck-ui-document[data-aside] :is(.ck-ui-document__bar, .ck-ui-document__layout) {
+  /* A standalone DocumentHeader takes the width of a layout with an aside, so a site keeps one header. */
+  .ck-ui.ck-ui-document[data-aside] :is(.ck-ui-document__bar, .ck-ui-document__layout),
+  .ck-ui:not(.ck-ui-document) > .ck-ui-document__header .ck-ui-document__bar {
     max-inline-size: calc(var(--ck-layout-content) + var(--ck-layout-menu-inline));
   }
 

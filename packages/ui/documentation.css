@@ -181,3 +181,59 @@
 .ck-ui .weave-documentation-results strong {
   color: var(--ck-text);
 }
+
+/* Identity specimens: colour swatches and typefaces. */
+.ck-ui :is(.weave-documentation-swatches, .weave-documentation-typefaces) {
+  display: grid;
+  gap: var(--ck-space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ck-ui .weave-documentation-swatches {
+  grid-template-columns: repeat(auto-fit, minmax(8rem, 1fr));
+}
+
+.ck-ui .weave-documentation-swatches > li {
+  display: grid;
+  gap: var(--ck-space-1);
+}
+
+.ck-ui .weave-documentation-swatch {
+  display: block;
+  block-size: var(--ck-space-16);
+  border: 1px solid var(--ck-border);
+  border-radius: var(--ck-radius-sm);
+}
+
+.ck-ui .weave-documentation-typefaces {
+  grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+}
+
+.ck-ui .weave-documentation-typefaces > li {
+  display: grid;
+  gap: var(--ck-space-2);
+  padding: var(--ck-space-4);
+  border: 1px solid var(--ck-border);
+  border-radius: var(--ck-radius-sm);
+  background: var(--ck-surface);
+  color: var(--ck-text-muted);
+}
+
+.ck-ui .weave-documentation-typeface {
+  color: var(--ck-heading);
+  font-size: var(--ck-font-size-2xl);
+  line-height: 1.2;
+}
+
+/* The main action of the home page. */
+.ck-ui a.weave-documentation-start {
+  justify-self: start;
+  text-decoration: none;
+}
+
+.ck-ui .weave-documentation-paths {
+  display: grid;
+  gap: var(--ck-space-4);
+}

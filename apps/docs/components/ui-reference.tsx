@@ -40,7 +40,7 @@ const groups = {
       " ",
     ),
   layout:
-    "DocumentLayout Section Text Stack Inline Grid Card ContentList CodeBlock Disclosure".split(
+    "DocumentLayout DocumentHeader Section Text Stack Inline Grid Card ContentList CodeBlock Disclosure".split(
       " ",
     ),
 };
