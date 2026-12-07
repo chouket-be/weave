@@ -4,6 +4,7 @@ import React, {
   type ReactNode,
 } from "react";
 import { classes, type DocumentBrand, type Tone } from "./internal.ts";
+import { HostLink } from "./link-context.tsx";
 
 export function Button({
   tone = "secondary",
@@ -283,9 +284,9 @@ export function Tabs({
       <ul>
         {views.map((view) => (
           <li key={view.href}>
-            <a href={view.href} aria-current={view.current ? "page" : undefined}>
+            <HostLink href={view.href} aria-current={view.current ? "page" : undefined}>
               {view.label}
-            </a>
+            </HostLink>
           </li>
         ))}
       </ul>
@@ -390,14 +391,14 @@ export function ListRow({
   ...row
 }: RowProps & { href: string; current?: boolean }) {
   return (
-    <a
+    <HostLink
       className="ck-ui-row"
       href={href}
       aria-current={current ? "true" : undefined}
       {...rowData(row)}
     >
       <RowContent {...row} />
-    </a>
+    </HostLink>
   );
 }
 
@@ -599,25 +600,25 @@ export function MonthNav({
 }) {
   return (
     <nav className="ck-ui-month" aria-label={label}>
-      <a
+      <HostLink
         className="ck-ui-button ck-ui-icon-button"
         href={previous.href}
         aria-label={previous.label}
       >
         <Icon name="chevron-left" size={18} />
-      </a>
+      </HostLink>
       <h2 id={titleId}>{title}</h2>
-      <a
+      <HostLink
         className="ck-ui-button ck-ui-icon-button"
         href={next.href}
         aria-label={next.label}
       >
         <Icon name="chevron" size={18} />
-      </a>
+      </HostLink>
       {current && (
-        <a className="ck-ui-button" href={current.href}>
+        <HostLink className="ck-ui-button" href={current.href}>
           {current.label}
-        </a>
+        </HostLink>
       )}
     </nav>
   );
@@ -768,7 +769,7 @@ export function PageHead({
       {actions?.length ? (
         <div className="ck-ui-head__actions">
           {actions.map((action) => (
-            <a
+            <HostLink
               key={action.href}
               className={headActionClass(action.primary)}
               href={action.href}
@@ -780,7 +781,7 @@ export function PageHead({
                 short={action.short}
                 primary={action.primary}
               />
-            </a>
+            </HostLink>
           ))}
         </div>
       ) : null}
@@ -827,7 +828,7 @@ export function MenuLink({
   children: ReactNode;
 }) {
   return (
-    <a
+    <HostLink
       className="ck-ui-menu__item"
       href={href}
       aria-current={current ? "location" : undefined}
@@ -839,7 +840,7 @@ export function MenuLink({
         </span>
       )}
       {children}
-    </a>
+    </HostLink>
   );
 }
 
@@ -873,7 +874,7 @@ export function FilterBar({
       <ul className="ck-ui-filters__list">
         {filters.map(({ href, label, count, current }) => (
           <li key={href}>
-            <a
+            <HostLink
               className="ck-ui-filters__link"
               href={href}
               aria-current={current ? "page" : undefined}
@@ -882,7 +883,7 @@ export function FilterBar({
               {count !== undefined && (
                 <span className="ck-ui-filters__count">{count}</span>
               )}
-            </a>
+            </HostLink>
           </li>
         ))}
       </ul>
@@ -944,9 +945,9 @@ export function DocumentHeader({
       <div className="ck-ui-document__bar">
         <div className="ck-ui-document__brand">
           {brand.href ? (
-            <a className="ck-ui-document__home" href={brand.href}>
+            <HostLink className="ck-ui-document__home" href={brand.href}>
               {identity}
-            </a>
+            </HostLink>
           ) : (
             identity
           )}
@@ -974,7 +975,11 @@ export function Text({
 }
 
 export function Link({ className, ...props }: ComponentProps<"a">) {
-  return <a className={classes("ck-ui-link", className)} {...props} />;
+  return props.href === undefined ? (
+    <a className={classes("ck-ui-link", className)} {...props} />
+  ) : (
+    <HostLink className={classes("ck-ui-link", className)} {...props} href={props.href} />
+  );
 }
 
 export function Stack({

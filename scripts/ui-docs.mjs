@@ -27,10 +27,10 @@ try {
     ],
     { cwd: root, stdio: "inherit" },
   );
-  // `components.d.ts` re-exports the static and interactive modules: read the whole public surface.
+  // `components.d.ts` re-exports the static, interactive and link modules: read the whole public surface.
   const declarations = (
     await Promise.all(
-      ["static", "interactive"].map((name) => readFile(join(output, `${name}.d.ts`), "utf8")),
+      ["static", "interactive", "link-context"].map((name) => readFile(join(output, `${name}.d.ts`), "utf8")),
     )
   ).join("\n");
   const usage = JSON.parse(

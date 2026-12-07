@@ -117,6 +117,7 @@ const packages = {
       components: "components.tsx",
       static: "static.tsx",
       interactive: "interactive.tsx",
+      "link-context": "link-context.tsx",
       studio: "StudioWorkspace.tsx",
       documentation: "DocumentationArticle.tsx",
     },

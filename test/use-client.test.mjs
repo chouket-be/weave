@@ -16,6 +16,13 @@ test("the static module of Weave UI has no directive and no hook, so a server co
   assert.doesNotMatch(code, hooks);
 });
 
+test("the host link module is marked 'use client' and every Weave link goes through it", async () => {
+  assert.match(await read("link-context.tsx"), /^["']use client["'];/);
+  // The only plain anchor is the fallback of `Link` when it has no href.
+  const anchors = (await read("static.tsx")).match(/<a[\s>]/g) ?? [];
+  assert.equal(anchors.length, 1, "static.tsx renders a plain <a>: use HostLink");
+});
+
 test("the static module does not import the interactive one", async () => {
   assert.doesNotMatch(await read("static.tsx"), /interactive/);
 });
