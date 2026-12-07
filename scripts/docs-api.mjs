@@ -79,10 +79,10 @@ export async function readApiReference() {
             declaration === "type" || declaration === "interface"
               ? "Type"
               : /^ui[\\/]/.test(relative(output, file)) && /^[A-Z]/.test(name)
-                ? "Composant"
+                ? "Component"
                 : declaration === "function" || signature.includes("=>")
-                  ? "Fonction"
-                  : "Valeur";
+                  ? "Function"
+                  : "Value";
           const preceding = source.slice(0, match.index);
           const comment = /\/\*\*((?:(?!\*\/)[\s\S])*?)\*\/\s*$/.exec(
             preceding,
@@ -149,7 +149,7 @@ export async function readApiReference() {
         id,
         path,
         entries: [...entries.values()]
-          .sort((a, b) => a.name.localeCompare(b.name, "fr"))
+          .sort((a, b) => a.name.localeCompare(b.name, "en"))
           .map((entry) => ({ ...entry, id: `api-${id}-${entry.name}` })),
       });
     }
