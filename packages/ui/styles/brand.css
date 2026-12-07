@@ -12,8 +12,8 @@
 .ck-motif--a {width:20rem;height:20rem;transform:rotate(28deg);}
 .ck-motif--b {width:12rem;height:12rem;transform:rotate(-33deg);background:linear-gradient(145deg,var(--ck-surface-soft),transparent);}
 .ck-gradient { background:linear-gradient(132deg,#4B2D31 2%,#8B4E46 49%,#C0735C 100%);color:#fff; }
-.ck-wave { background:var(--ck-bg) url("@chouket/weave-brand/vector/organic-waves.svg") center/cover no-repeat; }
-.ck-orbit {background:var(--ck-surface-soft) url("@chouket/weave-brand/vector/copper-orbits.svg") right center/auto 100% no-repeat;}
+.ck-wave { background:var(--ck-bg); }
+.ck-orbit {background:var(--ck-surface-soft);}
 
 
 .ck-showcase {

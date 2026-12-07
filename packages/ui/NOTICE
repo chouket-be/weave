@@ -19,6 +19,6 @@ Fonts
 
 Brand assets
   The files in packages/brand/ (the Chouket and Weave logos, signatures, app
-  icons and master artworks), and the copies of these files that the
-  @chouket/weave-ui package publishes in dist/assets/, are not licensed under
+  icons), and the copies that @chouket/weave-ui publishes in dist/assets/,
+  are not licensed under
   the Apache License or the PolyForm Noncommercial License. See TRADEMARKS.md.

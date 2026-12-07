@@ -3,7 +3,8 @@
 - **Paper** `#F8F7F3` is the main canvas. **Graphite** `#202626` carries text and primary actions.
 - **Petrol** `#175A63` frames media in the showcase. **Copper** `#B25841` marks the outline logo, section cues, secondary actions and navigation progress.
 - **Newsreader** is upright and reserved for editorial headings. **Instrument Sans** carries body copy, navigation, buttons and task-oriented product screens.
-- Use the copper outline mark from `@chouket/weave-brand/vector/logo-outline.svg` (51 × 38 viewBox, `#B25841`) or `@chouket/weave-brand/raster/logo-outline.png` (51 × 38 PNG). For app and PWA icons, use `@chouket/weave-brand/raster/app-icon-dark.png` (512 × 512 on dark ground `#172021`) and `@chouket/weave-brand/raster/app-icon-maskable.png` (512 × 512 on `#172021` with safe-zone padding), both drawn from the vector outline. The master JPEGs in `packages/brand/masters/` remain the untouched historical source art; filled-mark derivatives are retired.
+- For the two-tone Chouket identity, use the `@chouket/weave-brand/vector/chouket.svg` or `@chouket/weave-brand/vector/chouket-mark.svg`. Both pair petrol and copper.
+- For app and PWA icons, use `@chouket/weave-brand/raster/app-icon-dark.png` and `@chouket/weave-brand/raster/app-icon-maskable.png`. Both are 512 × 512 and use the Chouket mark on graphite. The maskable icon has extra padding for system crops.
 - Use an even grid, fine borders and neutral card surfaces. The paper-and-petrol composition and overlapping product previews carry the visual identity.
 
 ## Page structure and copy

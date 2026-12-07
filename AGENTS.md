@@ -11,7 +11,7 @@
 ## Design system
 
 - Use `packages/tokens/source.json` as the canonical source. Run `npm run build:tokens` and commit the regenerated `packages/tokens/dist/` when tokens change.
-- Preserve the exact bytes of `packages/brand/masters/` (`SHA256SUMS.txt`). Use `packages/brand/vector/logo-outline.svg` (or `packages/brand/raster/logo-outline.png`) for the Chouket identity, and `packages/brand/raster/app-icon-dark.png` / `app-icon-maskable.png` for app icons. The Weave signatures are in `packages/brand/weave/`.
+- For the two-tone Chouket identity, use `packages/brand/vector/chouket.svg` or `packages/brand/vector/chouket-mark.svg`. Use `packages/brand/raster/app-icon-dark.png` / `app-icon-maskable.png` for app icons. The Weave signatures are in `packages/brand/weave/`.
 - Use warm paper, graphite, petrol showcase panels and small copper accents. Keep ordinary card backgrounds neutral and consistent.
 - Use upright Newsreader for editorial headings and Instrument Sans for reading, controls and product UI. Self-host the font files with their OFL licenses (`packages/ui/fonts/`).
 - Prioritize a clear main action and useful previews. Use brief native disclosures for optional detail. Place the theme control in the header and keep the footer compact.

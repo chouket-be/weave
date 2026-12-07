@@ -2,7 +2,7 @@
 
 > **Alpha.** Weave 0.x may change between minor versions. Pin the exact version.
 
-The Chouket and Weave identity: logos, app icons, Weave signatures and approved master artworks.
+The Chouket and Weave identity: logos, app icons and Weave signatures.
 
 ```sh
 npm install @chouket/weave-brand
@@ -10,10 +10,9 @@ npm install @chouket/weave-brand
 
 | Folder | Content |
 | --- | --- |
-| `vector/` | SVG logos and artworks. |
+| `vector/` | Chouket SVG signatures and marks. |
 | `raster/` | PNG logos and app icons. |
 | `weave/` | Weave signatures. |
-| `masters/` | Approved master artworks, byte-exact (`SHA256SUMS.txt`). |
 
 Documentation: https://weave.chouket.be/docs/
 
