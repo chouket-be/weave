@@ -1,0 +1,80 @@
+html {
+  background: var(--ck-bg);
+}
+body {
+  margin: 0;
+}
+#specimens {
+  max-width: var(--ck-layout-reading);
+  margin: auto;
+  padding: var(--ck-space-6);
+  display: grid;
+  gap: var(--ck-space-5);
+}
+#specimens header,
+#specimens .actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--ck-space-3);
+  justify-content: space-between;
+}
+:where(#specimens) :is(h1, h2) {
+  font-family: var(--ck-font-serif);
+  color: var(--ck-heading);
+  margin: 0;
+}
+#specimens > section {
+  display: grid;
+  gap: var(--ck-space-4);
+  background: var(--ck-surface-raised);
+  padding: var(--ck-space-5);
+  border: 1px solid var(--ck-border);
+  border-radius: var(--ck-radius-sm);
+}
+#specimens form {
+  display: grid;
+  gap: var(--ck-space-3);
+}
+#specimens .access-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+#specimens .access-list li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--ck-space-3);
+  padding-block: var(--ck-space-1);
+  border-block-start: 1px solid var(--ck-border);
+}
+#specimens .access-list small {
+  display: block;
+  color: var(--ck-text-muted);
+}
+#specimens .feedback-specimen {
+  display: grid;
+  gap: var(--ck-space-4);
+}
+#specimens .feedback-statuses {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ck-space-2);
+}
+#specimens .feedback-trigger {
+  position: relative;
+}
+#specimens .specimen-records {
+  display: grid;
+  gap: var(--ck-space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+#specimens .specimen-page-menu {
+  justify-self: end;
+}
+#specimens * {
+  box-sizing: border-box;
+}

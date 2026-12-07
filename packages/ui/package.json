@@ -1,0 +1,34 @@
+{
+  "name": "@chouket/weave-ui",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "license": "Apache-2.0",
+  "files": [
+    "*.tsx",
+    "*.css",
+    "icons.svg",
+    "styles",
+    "fonts"
+  ],
+  "exports": {
+    ".": "./Page.tsx",
+    "./components": "./components.tsx",
+    "./chouket": "./components.tsx",
+    "./studio": "./StudioWorkspace.tsx",
+    "./documentation": "./DocumentationArticle.tsx",
+    "./theme.css": "./theme.css",
+    "./components.css": "./components.css",
+    "./fonts.css": "./styles/fonts.css",
+    "./styles/*": "./styles/*",
+    "./icons.svg": "./icons.svg"
+  },
+  "dependencies": {
+    "@chouket/weave": "0.1.0",
+    "@chouket/weave-brand": "0.1.0",
+    "@chouket/weave-tokens": "0.1.0"
+  },
+  "peerDependencies": {
+    "react": "19.3.1"
+  }
+}

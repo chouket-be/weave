@@ -1,0 +1,62 @@
+{
+  "version": 2,
+  "name": "Callback request",
+  "actions": [
+    {
+      "id": "contact.submit",
+      "label": "Send the request"
+    },
+    {
+      "id": "request.callback",
+      "label": "Check the slot and send",
+      "entry": "src/request-callback.ts"
+    }
+  ],
+  "flows": {
+    "callback": {
+      "action": "request.callback",
+      "connections": {
+        "submitted": "action",
+        "success": "confirmation",
+        "failure": "error"
+      },
+      "feedback": {
+        "confirmation": "Thank you, your callback request has been sent.",
+        "error": "The callback request failed. Check the slot and try again."
+      }
+    }
+  },
+  "blocks": [
+    {
+      "id": "intro",
+      "type": "text",
+      "title": "Request a callback",
+      "body": "Tell us when we can reach you.",
+      "component": "intro"
+    },
+    {
+      "id": "callback",
+      "type": "form",
+      "title": "Your request",
+      "button": "Request a callback",
+      "flow": "callback",
+      "component": "callbackForm"
+    }
+  ],
+  "components": {
+    "intro": {
+      "type": "text",
+      "label": "Text",
+      "editable": ["title", "body"]
+    },
+    "callbackForm": {
+      "type": "form",
+      "label": "Callback form",
+      "editable": ["title", "button"],
+      "field": {
+        "name": "preferredSlot",
+        "entry": "src/preferred-slot.ts"
+      }
+    }
+  }
+}

@@ -1,0 +1,53 @@
+{
+  "version": 2,
+  "name": "Contact page",
+  "actions": [
+    {
+      "id": "contact.submit",
+      "label": "Send the request"
+    }
+  ],
+  "flows": {
+    "send": {
+      "action": "contact.submit",
+      "connections": {
+        "submitted": "action",
+        "success": "confirmation",
+        "failure": "error"
+      },
+      "feedback": {
+        "confirmation": "Thank you, your message has been sent.",
+        "error": "Sending failed. Check your connection and try again."
+      }
+    }
+  },
+  "blocks": [
+    {
+      "id": "intro",
+      "type": "text",
+      "title": "Contact us",
+      "body": "A question, a project? Write to us.",
+      "component": "intro"
+    },
+    {
+      "id": "contact",
+      "type": "form",
+      "title": "Your message",
+      "button": "Send message",
+      "flow": "send",
+      "component": "contactForm"
+    }
+  ],
+  "components": {
+    "intro": {
+      "type": "text",
+      "label": "Text",
+      "editable": ["title", "body"]
+    },
+    "contactForm": {
+      "type": "form",
+      "label": "Contact form",
+      "editable": ["title", "button"]
+    }
+  }
+}

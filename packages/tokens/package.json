@@ -1,0 +1,23 @@
+{
+  "name": "@chouket/weave-tokens",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "license": "Apache-2.0",
+  "files": [
+    "dist",
+    "source.json"
+  ],
+  "description": "Weave design tokens: canonical source and generated CSS, JS and types.",
+  "scripts": {
+    "build": "node build.mjs",
+    "test": "node --test test/"
+  },
+  "exports": {
+    "./tokens.css": "./dist/tokens.css",
+    ".": {
+      "types": "./dist/tokens.d.ts",
+      "default": "./dist/tokens.js"
+    }
+  }
+}

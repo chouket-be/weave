@@ -1,0 +1,73 @@
+.ck-ui .weave-documentation-article {
+  display: grid;
+  min-inline-size: 0;
+  gap: var(--ck-space-4);
+}
+
+.ck-ui .weave-documentation-article > :is(h2, h3, h4, h5, h6) {
+  margin: var(--ck-space-4) 0 0;
+}
+
+.ck-ui .weave-documentation-article .ck-ui-link {
+  display: inline;
+}
+
+.ck-ui .weave-documentation-article :not(pre) > code {
+  padding-inline: var(--ck-space-1);
+  border-radius: var(--ck-radius-xs);
+  background: var(--ck-surface-soft);
+  overflow-wrap: anywhere;
+}
+
+.ck-ui .weave-documentation-image {
+  display: block;
+  max-inline-size: 100%;
+  block-size: auto;
+  border: 1px solid var(--ck-border);
+  border-radius: var(--ck-radius-sm);
+}
+
+.ck-ui .weave-documentation-table {
+  min-inline-size: 0;
+  overflow-x: auto;
+  border: 1px solid var(--ck-border);
+  border-radius: var(--ck-radius-sm);
+}
+
+.ck-ui .weave-documentation-table table {
+  inline-size: 100%;
+  border-collapse: collapse;
+}
+
+.ck-ui .weave-documentation-table :is(th, td) {
+  padding: var(--ck-space-3);
+  text-align: start;
+  vertical-align: top;
+}
+
+.ck-ui .weave-documentation-table th {
+  background: var(--ck-surface-soft);
+}
+
+.ck-ui .weave-documentation-table td {
+  border-block-start: 1px solid var(--ck-border);
+}
+
+.ck-ui .weave-documentation-search {
+  grid-template-columns: minmax(0, 1fr) auto;
+  inline-size: min(100%, var(--ck-layout-menu-wide));
+  gap: var(--ck-space-2);
+}
+
+.ck-ui .weave-documentation-article > .ck-ui-stack {
+  max-inline-size: var(--ck-layout-reading);
+}
+
+.ck-ui .weave-documentation-article .ck-ui-card .ck-ui-link {
+  display: inline-flex;
+  text-decoration: none;
+}
+
+.ck-ui .weave-documentation-article .ck-ui-card .ck-ui-link:hover {
+  text-decoration: underline;
+}

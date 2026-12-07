@@ -1,0 +1,335 @@
+import {
+  compatible,
+  connectionIssue,
+  destinations,
+  flowCards,
+  missingOutputs,
+  type Flow,
+  type FlowCard,
+  type Output,
+} from "./interaction.ts";
+
+export type { Flow } from "./interaction.ts";
+export type ComponentCode = Record<string, string>;
+
+type Action = { id: string; label: string; entry?: string };
+type Component = {
+  type: "form" | "text";
+  label: string;
+  editable: string[];
+  field?: { name: string; entry: string };
+};
+type LegacyFlow = { action: string; success: string; failure: string };
+export type Block = { source?: string } & (
+  | { id: string; component: string; type: "text"; title: string; body: string }
+  | {
+      id: string;
+      component: string;
+      type: "form";
+      title: string;
+      button: string;
+      flow: string;
+    }
+);
+export type DisplayProperty = "title" | "body" | "button";
+export type DisplayOverrides = Record<
+  string,
+  Partial<Record<DisplayProperty, string>>
+>;
+export type Group = { label: string; origin?: string; blocks: Block[] };
+export type GroupBlock = {
+  type: "group";
+  id: string;
+  title: string;
+  group: string;
+  overrides?: DisplayOverrides;
+};
+export type Placement = Block | GroupBlock;
+
+export type Project = {
+  version: 3;
+  name: string;
+  presentation?: "showcase";
+  actions: Action[];
+  components: Record<string, Component>;
+  flows: Record<string, Flow>;
+  blocks: Placement[];
+  groups: Record<string, Group>;
+};
+
+type Version2 = Omit<Project, "version" | "groups" | "blocks"> & {
+  version: 2;
+  blocks: Block[];
+};
+type LegacyProject = Omit<Version2, "version" | "actions" | "flows"> & {
+  version: 1;
+  actions: string[];
+  flows: Record<string, LegacyFlow>;
+};
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return value !== null && typeof value === "object" && !Array.isArray(value);
+}
+
+function isEntry(value: unknown): value is string {
+  return typeof value === "string" && /^(?:[\w-]+\/)*[\w-]+\.ts$/.test(value);
+}
+
+function migrate(project: LegacyProject): Project {
+  if (
+    !Array.isArray(project.actions) ||
+    !project.actions.every((id) => typeof id === "string")
+  )
+    throw Error("Invalid project actions.");
+
+  const flows = Object.entries(project.flows).map(([id, flow]) => {
+    if (
+      !flow ||
+      typeof flow.success !== "string" ||
+      typeof flow.failure !== "string"
+    )
+      throw Error("Invalid interaction: " + id);
+
+    const migrated: Flow = {
+      action: flow.action,
+      connections: {
+        submitted: "action",
+        success: "confirmation",
+        failure: "error",
+      },
+      feedback: { confirmation: flow.success, error: flow.failure },
+    };
+    return [id, migrated] as const;
+  });
+  return {
+    ...project,
+    version: 3,
+    groups: {},
+    actions: [...new Set(project.actions)].map((id) => ({ id, label: id })),
+    flows: Object.fromEntries(flows),
+  };
+}
+
+/** Validates the project and normalizes earlier versions to the current format. */
+export function validate(value: unknown): Project {
+  const input = value as Project | Version2 | LegacyProject;
+  if (
+    (input?.version !== 1 && input?.version !== 2 && input?.version !== 3) ||
+    typeof input.name !== "string" ||
+    !Array.isArray(input.blocks) ||
+    !isRecord(input.flows)
+  )
+    throw Error("Unknown project format.");
+
+  const project: Project =
+    input.version === 1
+      ? migrate(input)
+      : input.version === 2
+        ? { ...input, version: 3, groups: {} }
+        : input;
+  if (project.presentation !== undefined && project.presentation !== "showcase")
+    throw Error("Unknown project presentation.");
+  if (
+    !Array.isArray(project.actions) ||
+    !project.actions.every(
+      (action) =>
+        action &&
+        typeof action.id === "string" &&
+        typeof action.label === "string" &&
+        (action.entry === undefined || isEntry(action.entry)),
+    ) ||
+    new Set(project.actions.map((action) => action.id)).size !==
+      project.actions.length
+  )
+    throw Error("Invalid project actions.");
+
+  for (const [id, flow] of Object.entries(project.flows)) {
+    if (
+      !flow ||
+      !project.actions.some((action) => action.id === flow.action) ||
+      !isRecord(flow.connections) ||
+      !isRecord(flow.feedback) ||
+      typeof flow.feedback.confirmation !== "string" ||
+      typeof flow.feedback.error !== "string" ||
+      (flow.layout !== undefined &&
+        (!isRecord(flow.layout) ||
+          Object.entries(flow.layout).some(
+            ([card, point]) =>
+              !flowCards.includes(card as FlowCard) ||
+              !isRecord(point) ||
+              !Number.isFinite(point.x) ||
+              !Number.isFinite(point.y),
+          ))) ||
+      Object.entries(flow.connections).some(
+        ([output, input]) =>
+          !Object.hasOwn(destinations, output) ||
+          !compatible(output as Output, input),
+      )
+    )
+      throw Error("Invalid interaction: " + id);
+  }
+  if (!isRecord(project.components))
+    throw Error("Missing block library.");
+  for (const [name, component] of Object.entries(project.components)) {
+    const allowed =
+      component?.type === "form" ? ["title", "button"] : ["title", "body"];
+    if (
+      !["form", "text"].includes(component?.type) ||
+      typeof component.label !== "string" ||
+      !Array.isArray(component.editable) ||
+      !component.editable.every((k) => allowed.includes(k)) ||
+      (component.field !== undefined &&
+        (component.type !== "form" ||
+          !isRecord(component.field) ||
+          typeof component.field.name !== "string" ||
+          !/^[a-z][a-zA-Z0-9_]*$/.test(component.field.name) ||
+          ["name", "email", "message", "constructor"].includes(
+            component.field.name,
+          ) ||
+          !isEntry(component.field.entry)))
+    )
+      throw Error("Invalid properties: " + name);
+  }
+  if (!isRecord(project.groups)) throw Error("Missing composed blocks.");
+  for (const [id, group] of Object.entries(project.groups)) {
+    if (
+      !group ||
+      typeof group.label !== "string" ||
+      !group.label.trim() ||
+      !Array.isArray(group.blocks) ||
+      group.blocks.length < 2 ||
+      (group.origin !== undefined &&
+        (typeof group.origin !== "string" ||
+          group.origin === id ||
+          !Object.hasOwn(project.groups, group.origin) ||
+          project.groups[group.origin]?.origin !== undefined))
+    )
+      throw Error("Invalid composed block: " + id);
+
+    const memberIds = new Set<string>();
+    for (const member of group.blocks) {
+      validateIdentity(member, memberIds);
+      validateBlock(project, member);
+    }
+  }
+
+  const ids = new Set<string>();
+  for (const block of project.blocks) {
+    validateIdentity(block, ids);
+    if (block.type !== "group") {
+      validateBlock(project, block);
+      continue;
+    }
+    if (
+      typeof block.group !== "string" ||
+      !Object.hasOwn(project.groups, block.group)
+    )
+      throw Error("Unknown composed block: " + block.title);
+    if (block.overrides !== undefined) {
+      if (!isRecord(block.overrides))
+        throw Error("Invalid properties: " + block.title);
+      for (const [id, values] of Object.entries(block.overrides)) {
+        const member = project.groups[block.group]?.blocks.find(
+          (part) => part.id === id,
+        );
+        if (
+          !member ||
+          !isRecord(values) ||
+          Object.entries(values).some(
+            ([key, value]) =>
+              !project.components[member.component]?.editable.includes(key) ||
+              typeof value !== "string",
+          )
+        )
+          throw Error("Invalid properties: " + block.title + " · " + id);
+      }
+    }
+  }
+  const expanded = renderedBlocks(project);
+  if (new Set(expanded.map((block) => block.id)).size !== expanded.length)
+    throw Error("Conflicting block identifiers.");
+  return project;
+}
+
+function validateIdentity(block: Placement, ids: Set<string>) {
+  if (
+    !block ||
+    typeof block.id !== "string" ||
+    !block.id ||
+    ids.has(block.id) ||
+    typeof block.title !== "string"
+  )
+    throw Error("Invalid block identifier or heading.");
+  ids.add(block.id);
+}
+
+function validateBlock(project: Project, block: Block) {
+  if (
+    typeof block.component !== "string" ||
+    !Object.hasOwn(project.components, block.component) ||
+    project.components[block.component]?.type !== block.type ||
+    (block.source !== undefined && typeof block.source !== "string")
+  )
+    throw Error("Unknown component: " + block.id);
+  if (block.type === "text" && typeof block.body === "string") return;
+  if (
+    block.type === "form" &&
+    typeof block.button === "string" &&
+    typeof block.flow === "string" &&
+    Object.hasOwn(project.flows, block.flow)
+  )
+    return;
+  throw Error("Invalid connection: " + block.id);
+}
+
+/** Resolves the sections of a composition with the placement's overrides. */
+export function groupMembers(project: Project, block: GroupBlock): Block[] {
+  const group = project.groups[block.group];
+  if (!group) throw Error("Unknown composed block: " + block.title);
+  return group.blocks.map((member) => ({
+    ...member,
+    ...(block.overrides && Object.hasOwn(block.overrides, member.id)
+      ? block.overrides[member.id]
+      : {}),
+  }));
+}
+
+/** Resolves the sections rendered by a simple or composed placement. */
+export function placementBlocks(
+  project: Project,
+  placement: Placement,
+): Block[] {
+  if (placement.type !== "group") return [placement];
+  return groupMembers(project, placement).map((member) => ({
+    ...member,
+    id: JSON.stringify([placement.id, member.id]),
+  }));
+}
+
+/** Returns the rendered sections in the order of the page's placements. */
+export function renderedBlocks(project: Project): Block[] {
+  return project.blocks.flatMap((placement) =>
+    placementBlocks(project, placement),
+  );
+}
+
+/** Checks that the interactions of the forms in use have all their connections. */
+export function validatePublication(project: Project): Project {
+  for (const block of renderedBlocks(project)) {
+    if (block.type !== "form") continue;
+    const flow = project.flows[block.flow];
+    if (!flow) throw Error("Invalid connection: " + block.id);
+    const [missing] = missingOutputs(flow);
+    if (missing) {
+      const action = project.actions.find(
+        (action) => action.id === flow.action,
+      )!;
+      throw Error(
+        (block.title || block.id) +
+          " · " +
+          connectionIssue(missing, action.label),
+      );
+    }
+  }
+  return project;
+}

@@ -1,0 +1,44 @@
+# Weave API reference
+
+Find the components, functions, types and values exported by Weave. The signatures below are generated from the entry points declared by the repository's packages. The imports work in a Weave checkout with npm workspaces. To write and try code right away, follow [Code a first Weave project](first-code-project.md).
+
+## Choose an import
+
+| Import | Use |
+| --- | --- |
+| `@chouket/weave` | Validate `weave.json`, check the connections before publication and walk the blocks of a page. |
+| `@chouket/weave/files` | Read and save projects and JSON on the Node side. `readProject` and `saveProject` validate the project. `readJson` and `saveJson` handle general JSON data. |
+| `@chouket/weave-ui` | Render a project in React with `Page`. The application supplies the asynchronous function `submit(action, data, blockId)` and, if needed, its labels. |
+| `@chouket/weave-ui/theme.css` | Load the theme, tokens, components and fonts used by the renderer. |
+| `@chouket/weave-ui/studio` | Compose the Studio workspace with an action bar, a section list, central content and an inspector. |
+| `@chouket/weave-ui/components` | Compose the interface with the Chouket UI components shipped with Weave. |
+| `@chouket/weave-ui/documentation` | Present an article, a table, a screenshot and a search form in the documentation. |
+| `@chouket/weave-tokens` | Read the design tokens from JavaScript, or load `@chouket/weave-tokens/tokens.css`. |
+
+## Structure of weave.json
+
+| Key | Role |
+| --- | --- |
+| `version` | Format version. For a new project, use `3`. `validate` normalizes the supported earlier versions. |
+| `name` | Name shown in Studio. |
+| `components` | Definitions addressed by identifier. A definition has the type `text` or `form`, a `label` and an `editable` list. A form can declare `field: { name, entry }`. |
+| `actions` | List of actions `{ id, label, entry? }`. The built-in delivery action is `contact.submit`. A TypeScript action declares its `entry` file. |
+| `flows` | Interactions addressed by identifier. Each interaction names an action, connections and the feedback texts. `layout` keeps the canvas positions when they are set. |
+| `blocks` | Page placements in render order. A text block references a definition and holds a heading and a body. A form references a definition and an interaction and holds a heading and a button label. |
+| `groups` | Definitions of reusable compositions. A `group` placement references a composition and can override the display properties of its sections. |
+
+`validate` checks the structure of a project, including a draft with missing connections. `validatePublication` requires the connections that the forms in use need. The `submitted` output connects the form to `action`. The `success` and `failure` outputs each lead to `confirmation` or `error`. The destination decides the text shown and whether the form is reset.
+
+## TypeScript extension contracts
+
+### Custom field
+
+The field entry's default export is a function that receives `{ root, setValue }`. `root` is an `HTMLElement` inside the field's frame. `setValue(value: string)` passes the value to Weave under the name declared in `field.name`. The name starts with a lowercase letter. `name`, `email`, `message` and `constructor` are reserved.
+
+### Project action
+
+The server entry's default export is a function that receives the fields and the context `{ deliverRequest }`. The fields are available under their form names and their values are strings. `deliverRequest` accepts a contact request with `name`, `email` and `message` and returns a promise. Validate the fields on the server before calling this adapter. An action that returns normally follows `success`. An exception or a rejected promise follows `failure`.
+
+Both `entry` paths are relative to the project folder and point to `.ts` files. Publication keeps the project and the compiled code used by the page together. To change this code online, republish the page after checking it locally.
+
+## Signatures and exports

@@ -1,0 +1,212 @@
+import {
+  Children,
+  isValidElement,
+  useEffect,
+  useState,
+  type ComponentProps,
+  type ReactNode,
+} from "react";
+import Markdown, { type Components, type ExtraProps } from "react-markdown";
+import remarkGfm from "remark-gfm";
+import {
+  Button,
+  Card,
+  CodeBlock,
+  ContentList,
+  Disclosure,
+  DocumentLayout,
+  Input,
+  Link,
+  PageHead,
+  Section,
+  Stack,
+  Status,
+  Text,
+} from "@chouket/weave-ui/components";
+import {
+  DocumentationArticle,
+  DocumentationImage,
+  DocumentationSearch,
+  DocumentationTable,
+} from "@chouket/weave-ui/documentation";
+import mark from "@chouket/weave-brand/vector/logo-outline.svg?inline";
+import { ApiReference, normalizeSearch, searchApi } from "./ApiReference";
+import { guides, headingId, resolveDocumentationHref } from "./content";
+
+function headingText(children: ReactNode): string {
+  return Children.toArray(children)
+    .map((child) =>
+      isValidElement<{ children: ReactNode }>(child)
+        ? headingText(child.props.children)
+        : String(child),
+    )
+    .join("");
+}
+
+function GuideHeading({ children, node }: ComponentProps<"h2"> & ExtraProps) {
+  const Heading = node?.tagName === "h3" ? "h3" : "h2";
+  return (
+    <Heading
+      className="ck-ui-section ck-ui-section__heading"
+      id={headingId(headingText(children))}
+    >
+      {children}
+    </Heading>
+  );
+}
+
+const markdownComponents: Components = {
+  a: ({ node: _node, href, ...props }) => (
+    <Link href={href && resolveDocumentationHref(href)} {...props} />
+  ),
+  p: ({ node: _node, ...props }) => <Text {...props} />,
+  img: ({ node: _node, src, ...props }) => (
+    <DocumentationImage src={src && resolveDocumentationHref(src)} {...props} />
+  ),
+  h2: GuideHeading,
+  h3: GuideHeading,
+  ol: ({ node: _node, ...props }) => (
+    <ol className="ck-ui-content-list" {...props} />
+  ),
+  ul: ({ node: _node, ...props }) => (
+    <ul className="ck-ui-content-list" {...props} />
+  ),
+  pre: ({ children }) => {
+    const code = Children.toArray(children)[0];
+    return (
+      <CodeBlock>
+        {isValidElement<{ children: string }>(code)
+          ? code.props.children.trimEnd()
+          : String(code)}
+      </CodeBlock>
+    );
+  },
+  table: ({ node: _node, ...props }) => <DocumentationTable {...props} />,
+};
+
+function SearchResults() {
+  const [query, setQuery] = useState("");
+  useEffect(() => {
+    setQuery(new URLSearchParams(location.search).get("q")?.trim() ?? "");
+  }, []);
+
+  if (!query)
+    return <Text>Enter a word or a phrase to find a guide.</Text>;
+
+  const terms = normalizeSearch(query).split(/\s+/);
+  const results = guides.filter((guide) => {
+    const searchable = normalizeSearch(`${guide.title} ${guide.markdown}`);
+    return (
+      guide.slug !== "index" && terms.every((term) => searchable.includes(term))
+    );
+  });
+  const matches = searchApi(terms).flatMap(({ path, entries }) =>
+    entries.map(({ id, name }) => ({ id, name, path })),
+  );
+  const count = results.length + matches.length;
+
+  return (
+    <Stack>
+      <Status role="status">
+        {count
+          ? `${count} result${count > 1 ? "s" : ""} for “${query}”`
+          : `No result for “${query}”`}
+      </Status>
+      {results.length > 0 && (
+        <ContentList
+          items={results.map(({ href, title }) => (
+            <Link key={href} href={href}>
+              {title}
+            </Link>
+          ))}
+        />
+      )}
+      {matches.length > 0 && (
+        <ContentList
+          items={matches.map(({ id, name, path }) => (
+            <Link key={id} href={`/api-reference/#${id}`}>
+              <code>{name}</code> · {path}
+            </Link>
+          ))}
+        />
+      )}
+    </Stack>
+  );
+}
+
+function GuideDirectory() {
+  return (
+    <Stack>
+      {guides
+        .filter(({ slug }) => slug !== "index")
+        .map(({ href, label, description }) => (
+          <Card key={href}>
+            <Section
+              title={<Link href={href}>{label}</Link>}
+              description={description}
+            />
+          </Card>
+        ))}
+    </Stack>
+  );
+}
+
+export function Documentation({ page }: { page: string }) {
+  const isHome = page === "index";
+  const guide = guides.find(({ slug }) => slug === page);
+  const title =
+    guide?.title ?? (page === "search" ? "Search" : "Page not found");
+
+  return (
+    <DocumentLayout
+      brand={{ name: "Weave", mark }}
+      navigationLabel="Documentation"
+      skipLabel="Skip to content"
+      links={guides.map(({ slug, label, href }) => ({
+        href,
+        label,
+        current: slug === page,
+      }))}
+      tools={
+        <DocumentationSearch action="/search/">
+          <Input
+            type="search"
+            name="q"
+            aria-label="Search the guides"
+            placeholder="Word or phrase"
+            required
+          />
+          <Button type="submit">Search</Button>
+        </DocumentationSearch>
+      }
+    >
+      <div className="ck-ui-section" id={headingId(title)}>
+        <PageHead title={title} editorial={!isHome} />
+      </div>
+      {guide ? (
+        <DocumentationArticle aria-label={title}>
+          {guide.sections.length > 0 && (
+            <Disclosure summary="In this guide">
+              <ContentList
+                items={guide.sections.map(({ id, label }) => (
+                  <Link key={id} href={`#${id}`}>
+                    {label}
+                  </Link>
+                ))}
+              />
+            </Disclosure>
+          )}
+          <Markdown components={markdownComponents} remarkPlugins={[remarkGfm]}>
+            {guide.markdown}
+          </Markdown>
+          {isHome && <GuideDirectory />}
+          {page === "api-reference" && <ApiReference />}
+        </DocumentationArticle>
+      ) : page === "search" ? (
+        <SearchResults />
+      ) : (
+        <Link href="/">Back to the documentation</Link>
+      )}
+    </DocumentLayout>
+  );
+}

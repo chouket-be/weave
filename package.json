@@ -1,0 +1,40 @@
+{
+  "name": "weave-monorepo",
+  "version": "0.1.0",
+  "private": true,
+  "license": "(Apache-2.0 AND PolyForm-Noncommercial-1.0.0)",
+  "type": "module",
+  "main": "apps/studio/main.mjs",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build --base=./",
+    "build:docs": "node scripts/build-docs.mjs",
+    "studio": "npm run build && electron .",
+    "site": "npm run build && node apps/site/server.mjs",
+    "ui:docs": "node scripts/ui-docs.mjs --write",
+    "test:browser": "playwright test",
+    "check:public": "node scripts/check-public.mjs",
+    "build:tokens": "npm run build -w @chouket/weave-tokens",
+    "check": "tsc --noEmit && node scripts/ui-docs.mjs && node --test \"test/*.test.mjs\" \"packages/*/test/*.test.mjs\" && npm run build && npm run build:tokens && git diff --exit-code -- packages/tokens/dist && npm test -w @chouket/weave-tokens"
+  },
+  "dependencies": {
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "4.14.1",
+    "@playwright/test": "1.65.2",
+    "@types/react": "19.3.3",
+    "@types/react-dom": "19.3.0",
+    "electron": "45.6.1",
+    "playwright": "1.65.2",
+    "prettier": "3.10.2",
+    "react-markdown": "^10.1.0",
+    "remark-gfm": "^4.0.1",
+    "typescript": "7.0.2",
+    "vite": "8.4.1"
+  },
+  "workspaces": [
+    "packages/*"
+  ]
+}

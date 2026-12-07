@@ -1,0 +1,264 @@
+# Weave decisions
+
+D1 to D14 are Weave's own decisions. D15 to D24 come from the former shared design-system repository, renumbered when it was merged into Weave. D25 makes Weave public.
+
+## D1 · Product and delivery · accepted 2026-12-04
+
+Status: accepted, licensing superseded by D25
+Scope: Repository and Studio
+Reason: Give future Chouket applications a reusable local editor.
+
+Studio is a developer desktop tool for Linux, macOS and Windows. One repository holds the editor, runtime, UI and starter. Start by opening an existing local project. Hosted collaboration, extension distribution and new-project creation follow later.
+
+## D2 · Blocks and presentation · accepted 2026-12-04
+
+Status: accepted
+Scope: UI and project format
+Reason: Keep visual composition and custom development compatible.
+
+Generated and composed screens share actions and permissions. Phone and desktop may have different navigation. Developers bind interactions, declare editable properties and create or detach shared blocks. A linked block change must identify affected consumers. Customers arrange published block types in Site. Changes beyond supported settings are development work. Generic capabilities can be reused unless exclusivity was agreed.
+
+## D3 · Application integration · accepted 2026-12-04
+
+Status: accepted
+Scope: Applications built on Weave
+Reason: Preserve permissions across entry points.
+
+An application supplies its own actions and authorization to Weave. Optional modules expose explicit capabilities. Weave checks nothing on the application's behalf: the application checks the current user's rights when an action runs.
+
+## D4 · First integration · accepted 2026-12-04
+
+Status: accepted
+Scope: Template and Site demonstration
+Reason: Verify one integration end to end.
+
+A contact page demonstrates Studio, Site publication and contact delivery. Site customers edit presentation. The developer supplies behavior, including a fallback or omission when an optional capability is unavailable. Publish each page separately and coordinate publication with navigation when required.
+
+## D5 · Implementation dependencies · 2026-12-04
+
+Status: accepted
+Scope: Development dependencies
+Reason: Build and verify the desktop and web delivery with a reproducible toolchain.
+
+- React provides reusable view components for Studio and published pages.
+- React DOM mounts the shared renderer in the browser and desktop window.
+- Electron hosts the local desktop window and native project-folder picker.
+- Vite bundles the standalone renderer.
+- TypeScript checks the versioned project and renderer interfaces.
+- @types/react supplies React component and event types.
+- @types/react-dom supplies browser root types.
+- Playwright drives native Electron, browser publication and screen captures.
+- Prettier formats TypeScript, JavaScript and project data consistently.
+- @playwright/test runs the browser tests of the component guide and showroom (`npm run test:browser`), added 2026-12-07.
+- @axe-core/playwright checks the accessible structure of those pages in both themes, added 2026-12-07.
+
+## D6 · Trust for local project code · accepted 2026-12-04
+
+Status: accepted
+Scope: Studio and project-defined TypeScript
+Reason: Let developers inspect a project received from a colleague before allowing its code to run.
+References: [Continuing the framework](ROADMAP.md#continuing-the-framework)
+
+Opening a local project reads its declarations so the developer can inspect its blocks and connections. Running project-defined component or action code requires the developer’s explicit approval for that project. An operation that needs the custom code requests approval before execution.
+
+## D7 · Live testing of project actions · accepted 2026-12-04
+
+Status: accepted
+Scope: Developer workflow for project-defined actions
+Reason: Test the actual action through the same page and Site server used for publication.
+References: [Site demonstration](README.md#site-demonstration), [Continuing the framework](ROADMAP.md#continuing-the-framework)
+
+For this milestone, run live tests from a page published in the local Site demonstration. The local Site server executes the action and delivers to a development receiver. Studio uses simulated outcomes for its interaction preview. A live test button in Studio is the fallback when a Site development environment is unavailable.
+
+## D8 · Published project code · accepted 2026-12-04
+
+Status: accepted
+Scope: Site publication of project-defined components and actions
+Reason: Keep the behavior of a published page stable while developers edit the project.
+References: [Site demonstration](README.md#site-demonstration), [Continuing the framework](ROADMAP.md#continuing-the-framework)
+
+Publish the page configuration and the compiled component and action code as one version. Site renders the component and executes the action from that published version until the next successful publication. Apply project edits to the live page through republication.
+
+## D9 · Contact delivery for the custom action milestone · accepted 2026-12-04
+
+Status: accepted
+Scope: Integration supplied to the project-defined action in the callback request milestone
+Reason: Prove the project extension workflow with one end-to-end integration before adding others.
+References: [Continuing the framework](ROADMAP.md#continuing-the-framework), D4
+
+The TypeScript action receives the submitted form fields and a function for delivering a request. Contact delivery is the single integration supplied for this milestone. Site supplies the function through its contact adapter, which posts JSON to the receiver configured on the server, and keeps the receiver's token on the server. The project action validates the preferred callback slot and passes the request to that function.
+
+## D10 · Reusable blocks and independent Site pages · accepted 2026-12-04
+
+Status: accepted
+Scope: Studio compositions and local Site publishing
+Reason: Reuse the same developer-owned structure and behavior across pages with page-specific display settings.
+References: [Continuing the framework](ROADMAP.md#continuing-the-framework), D2, D4, D8
+
+A placement references a shared composition of text and form blocks. Studio identifies the placements that share a definition before editing it. Detaching copies its members and their interactions. Site places a composition as a unit, exposes its members’ approved display properties and lists the local pages that publish its definition. Each page publishes an independent snapshot of its chosen composition, connections and compiled code.
+
+## D11 · Chouket UI in the Studio workspace · accepted 2026-12-05
+
+Status: accepted, source location superseded by D25
+Scope: Weave Studio and `@chouket/weave-ui`
+Reason: Use the shared visual reference in a complete editing workflow and prove the shared components in a second application.
+
+The shared components, styles and semantic tokens are common to Chouket applications. Weave UI owns the Studio workspace with its project bar, section list, canvas and inspector. Studio is the pilot for the shared controls. A workspace stylesheet applies the editor layout to Studio and the public renderer uses its existing page presentation.
+
+The first application that consumes the shared components provided their visual reference. Weave projects open and preview locally in Studio.
+
+## D12 · Chouket UI across Weave surfaces · accepted 2026-12-05
+
+Status: accepted
+Scope: Studio, local Site editor and `@chouket/weave-ui`
+Reason: Use the shared component reference to replace app-specific control and presentation styles.
+References: D11
+
+Studio and the local Site editor compose the same workspace. Each supplies
+the views, commands, inspector and state for its editing flow. Weave keeps
+the graph geometry, ports and connections and composes its node content
+with shared components. The same renderer supplies Studio previews and
+published pages. Its form styles and feedback use the shared components.
+
+## D13 · Direct manipulation of blocks and connections · accepted 2026-12-05
+
+Status: accepted
+Scope: Studio, local Site editor and interaction presentation
+Reason: Let editors place page blocks and adjust a connection map directly.
+References: D4, D10, D12
+
+Studio and Site use the same insertion and reordering rules for placements.
+Compositions move as one placement. The keyboard controls use the same
+reordering rules. The blueprint camera belongs to the editor session.
+A draft can store optional card offsets in its interaction while retaining
+the default arrangement for older projects. A detached variant copies the
+offsets. The execution engine resolves the recorded connections.
+
+## D14 · Shared identity for Weave products · accepted 2026-12-05
+
+Status: accepted
+Scope: Weave, Weave UI and Weave Studio branding
+Reason: Make the framework, its UI package and its editor recognizable as one family.
+References: [Weave UI identity](docs/weave-ui.md#visual-identity), D12
+
+Weave owns the woven W and its three signatures. Studio and the Site editor
+display the symbol in their workspace. The graphite icon identifies the
+desktop app and editor tab. Published pages carry the project's identity.
+
+## D15 · Shared application foundation · accepted 2026-12-04
+
+Status: accepted
+Scope: Weave UI components and shared application tokens
+Reason: Share a proven application UI across Chouket applications while keeping the design system canonical.
+
+The first component slice uses the visual reference of the first consumer and the existing theme, typography and color values in `packages/tokens/source.json`. The current-view and status roles needed by the first consumer alias the existing semantic colors. Generate the distributed tokens from the canonical source and verify each role in both modes.
+
+## D16 · Studio pilot components · accepted 2026-12-04
+
+Status: accepted
+Scope: First React component set
+Reason: Validate the shared framework in a real Chouket editor before migrating other consumers.
+
+Begin with actions, fields, view selection, status, notices and empty states. React and React DOM render the browser specimens. Vite serves them for Playwright. TypeScript verifies the exported components, and Axe checks the specimens' accessible structure in both modes.
+
+## D17 · Shared modal confirmations · accepted 2026-12-05
+
+Status: accepted
+Scope: Weave UI components
+Reason: Share one confirmation pattern, first used by the Studio project-opening flow.
+
+Use the native modal dialog for keyboard focus and the inert background.
+Confirm places cancellation first and the main action last, with an optional
+alternative and support for actions that complete asynchronously.
+
+## D18 · Shared switch · accepted 2026-12-05
+
+Status: accepted
+Scope: Weave UI components
+Reason: Share an access switch across Chouket applications.
+
+Keep the track and thumb dimensions of the reference design with a minimum 44 px hit area. A
+native button exposes the switch state with a stable accessible name. The
+caller owns the checked state and any access rules. In dark mode the off
+thumb uses a dark foreground against the neutral track for contrast.
+
+## D19 · Shared controls and feedback · accepted 2026-12-05
+
+Status: accepted
+Scope: Weave UI components
+Reason: Share the common icons, navigation and activity indicators.
+
+Icon glyphs are decorative and icon-only buttons supply a stable accessible
+name. Tabs between pages are links with `aria-current`. Progress exposes the
+percentage and Pending receives its state from the application.
+
+## D20 · Shared record surfaces · accepted 2026-12-05
+
+Status: accepted
+Scope: Weave UI components
+Reason: Share the layouts for linked, selectable and read-only records.
+
+Keep rows as native links, buttons or static content. Record details and
+metrics wrap to the available space. ScrollBox brings the current row into
+its own desktop viewport and uses normal page flow on phones.
+
+## D21 · Shared page composition · accepted 2026-12-05
+
+Status: accepted
+Scope: Weave UI components
+Reason: Share the page head, actions, menu and form choices used by application modules.
+
+Use native navigation and form controls. A menu is a disclosure of links
+and buttons. The application supplies the navigation key and the height of
+any fixed bottom bar. Set the mobile breakpoint between 899 and 900 pixels.
+
+## D22 · Component documentation · accepted 2026-12-05
+
+Status: accepted, language superseded by D25
+Scope: Component guide, live patterns and component reference
+Reason: Give designers and developers a way to discover and reuse components in their own applications.
+
+TypeScript emits the component declarations from the public entry, and the
+repository check verifies that the saved reference matches.
+
+The guide describes when to use each public component and helper. A
+type-checked module example shows how an application composes its own
+component and supplies state and actions. Its downloadable files come from
+the source used in the live example.
+
+## D23 · Shared list and form patterns · accepted 2026-12-05
+
+Status: accepted
+Scope: Weave UI components and their developer guide
+Reason: Make the adaptive list and record, counted filters, suggestions and file controls reusable.
+References: [WAI-ARIA combobox pattern](https://www.w3.org/WAI/ARIA/apg/patterns/combobox/)
+
+The split view follows the shared viewport breakpoint and keeps pane state.
+Filters stay native links. Suggestions maintain DOM focus in the text input
+while the keyboard moves through the list. The file picker and form reset
+stay native. Applications own routes, queries, record selection and uploads.
+
+## D24 · Documentation composed with the components · accepted 2026-12-05
+
+Status: accepted
+Scope: Weave UI components and the component reference page
+Reason: Use the documentation as the first complete screen built from the public components.
+
+The page owns its words, sample data and navigation state. The public
+components own the markup and styling from the page frame through the
+live examples. The reference uses the same filter and adaptive detail
+components as other consumers. Component links address the detail pane,
+and the mobile back action restores the list and its focus.
+
+## D25 · Public open-core Weave · accepted 2026-12-07
+
+Status: accepted
+Scope: Whole repository
+Reason: Keep one place for Chouket's identity and UI/UX, offer developers a framework built for simplicity, and show the work publicly.
+References: D1, D11, D22
+
+- **One repository.** The design tokens (`@chouket/weave-tokens`), the components, styles and fonts (`@chouket/weave-ui`), the engine (`@chouket/weave`), the logos (`@chouket/weave-brand`), Studio, Site, the documentation and the templates live in this repository. It is the only source; no copy is maintained elsewhere.
+- **Open-core licenses.** Apache-2.0 covers the repository, except `apps/studio/`, which is under PolyForm Noncommercial 1.0.0. The Weave and Chouket names and logos are trademarks: the files of `packages/brand/` are excluded from the Apache license (`TRADEMARKS.md`, `NOTICE`). The fonts keep their OFL licenses.
+- **English.** Code, documentation, Studio, Site and templates are in English. Weave names no application that uses it.
+- **Internationalization by the application.** Weave UI renders no fixed visible text: every label, including accessibility labels, comes from the application or from a property with an English default. A static test rejects literal text in `packages/ui`, and the component pages in other languages render the components in French and Dutch.
+- **Publication without private history.** The public repository starts from a single initial commit built from the cleaned tree. Before every push, `npm run check:public` refuses private references, using a term list kept outside the repository.

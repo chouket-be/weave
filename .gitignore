@@ -1,0 +1,10 @@
+node_modules/
+dist/
+dist-docs/
+.site/
+.env
+artifacts/
+core
+!packages/tokens/dist/
+test-results/
+playwright-report/

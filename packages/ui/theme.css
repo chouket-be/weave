@@ -1,0 +1,20 @@
+@import "@chouket/weave-tokens/tokens.css";
+@import "./styles/fonts.css";
+@import "./components.css";
+@import "./page.css";
+
+:root {
+  color: var(--ck-text);
+  background: var(--ck-bg);
+  font-family: var(--ck-font-sans);
+}
+
+body {
+  margin: 0;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}

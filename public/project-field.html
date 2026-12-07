@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; script-src 'unsafe-inline' data:; style-src 'unsafe-inline'; base-uri 'none'"
+    />
+    <title>Project field</title>
+    <style>
+      :root {
+        color-scheme: light dark;
+        font: 1rem/1.5 system-ui;
+      }
+      body {
+        margin: 0;
+        padding: 3px;
+      }
+      label {
+        display: block;
+      }
+      input,
+      select,
+      textarea {
+        display: block;
+        box-sizing: border-box;
+        width: 100%;
+        font: inherit;
+        border: 1px solid color-mix(in srgb, CanvasText 23%, Canvas);
+        border-radius: 0.5rem;
+        padding: 0.65rem;
+        background: Canvas;
+        color: CanvasText;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="field"></div>
+    <script>
+      async function mount(event) {
+        if (event.source !== parent || event.data?.type !== "weave:mount")
+          return;
+        window.removeEventListener("message", mount);
+        const root = document.getElementById("field");
+        const send = (type, value) => parent.postMessage({ type, value }, "*");
+        try {
+          const field = await import(
+            "data:text/javascript;charset=utf-8," +
+              encodeURIComponent(event.data.code)
+          );
+          field.default({
+            root,
+            setValue: (value) => send("weave:value", value),
+          });
+          new ResizeObserver(() =>
+            send("weave:height", document.body.offsetHeight),
+          ).observe(root);
+          send("weave:ready");
+        } catch {
+          root.textContent = "The project field cannot be displayed.";
+          send("weave:error");
+        }
+      }
+      window.addEventListener("message", mount);
+    </script>
+  </body>
+</html>

@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Chouket design system — example application interface, with sample data.">
+<title>Chouket · Application example</title>
+<link rel="icon" href="../../../packages/brand/vector/logo-outline.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../../packages/ui/styles/index.css">
+<link rel="stylesheet" href="./app.css">
+<script type="module" src="./site.js"></script>
+</head>
+<body>
+<a class="ck-skip" href="#app-main">Skip to main content</a>
+<div class="app-shell">
+  <aside class="app-sidebar" aria-label="Application sidebar">
+    <a class="ck-lockup" href="./index.html"><img src="../../../packages/brand/vector/logo-outline.svg" width="51" height="38" alt="" class="ck-brandmark"><span><strong class="ck-lockup__name">Chouket</strong><small class="ck-lockup__descriptor">PROJECT SPACE</small></span></a>
+    <div class="sidebar-small">WORKSPACE</div>
+    <nav class="app-nav" aria-label="Workspace navigation">
+      <a href="#overview"><svg class="ck-icon"><use href="../../../packages/ui/icons.svg#dashboard"></use></svg>Overview</a>
+      <a href="#projects"><svg class="ck-icon"><use href="../../../packages/ui/icons.svg#layers"></use></svg>Projects</a>
+      <a href="#activity"><svg class="ck-icon"><use href="../../../packages/ui/icons.svg#chart"></use></svg>Activity</a>
+      <a href="#settings"><svg class="ck-icon"><use href="../../../packages/ui/icons.svg#settings"></use></svg>Settings</a>
+    </nav>
+    <div class="sidebar-note"><svg class="ck-icon"><use href="../../../packages/ui/icons.svg#spark"></use></svg><strong>Built to feel effortless.</strong><p>Considered spacing, expressive accents, and usable detail.</p></div>
+    <a class="app-back" href="./index.html">← Back to design system</a>
+  </aside>
+  <div class="app-main-wrap">
+    <header class="app-header"><span class="app-crumb">Workspace <span>/</span> Overview</span><div class="app-header-right"><span class="app-demo-chip">EXAMPLE DATA</span><button class="theme-button" type="button" data-theme-toggle aria-label="Switch to dark theme"><svg class="ck-icon" aria-hidden="true"><use href="../../../packages/ui/icons.svg#moon"></use></svg><span data-theme-label>Dark</span></button><span class="avatar" aria-label="Demo user">CM</span></div></header>
+    <main id="app-main" class="app-main">
+      <section class="app-welcome" id="overview"><div><span class="ck-eyebrow">Your space, beautifully organized</span><h1>Good morning, Camille.</h1><p class="ck-muted">Everything your team needs, in one calm place. <em>All figures below are illustrative.</em></p></div><a href="#projects" class="ck-btn ck-btn--primary">View projects <svg class="ck-icon"><use href="../../../packages/ui/icons.svg#arrow-right"></use></svg></a></section>
+      <section class="stats-grid" aria-label="Illustrative project summary"><div class="ck-card stat"><span>Active projects</span><strong>08</strong><small><span class="ck-badge ck-badge--success">On track</span> across your workspace</small></div><div class="ck-card stat"><span>Completed this month</span><strong>12</strong><small>Example milestone completions</small></div><div class="ck-card stat"><span>Team satisfaction</span><strong>96%</strong><small>Fictional demonstration metric</small></div></section>
+      <section class="app-columns" id="projects"><div class="ck-card project-panel"><div class="panel-heading"><div><span class="eyeline">Current work</span><h2>Projects in motion</h2></div><span class="ck-badge">3 shown</span></div>
+        <div class="project-item"><span class="project-icon"><svg class="ck-icon"><use href="../../../packages/ui/icons.svg#globe"></use></svg></span><div><strong>Studio website</strong><small>Marketing · UX · Development</small><div class="progress-track"><span style="width:82%"></span></div></div><span class="project-percent">82%</span></div>
+        <div class="project-item"><span class="project-icon"><svg class="ck-icon"><use href="../../../packages/ui/icons.svg#code"></use></svg></span><div><strong>Client portal</strong><small>Product engineering · Web app</small><div class="progress-track"><span style="width:58%"></span></div></div><span class="project-percent">58%</span></div>
+        <div class="project-item"><span class="project-icon"><svg class="ck-icon"><use href="../../../packages/ui/icons.svg#layers"></use></svg></span><div><strong>Design foundations</strong><small>Systems · Components</small><div class="progress-track"><span style="width:94%"></span></div></div><span class="project-percent">94%</span></div>
+      </div>
+      <div class="ck-card side-panel" id="activity"><span class="eyeline">A calmer way to work</span><h2>Progress, at a glance.</h2><div class="app-ring"><div><strong>76%</strong><span>Overall progress</span></div></div><p class="ck-muted">Clear information, thoughtful hierarchy, and space to focus. Charts shown here are purely illustrative.</p></div></section>
+      <section class="ck-card app-bottom" id="settings"><div><span class="eyeline">Make it yours</span><h2>Accessible from the start.</h2><p class="ck-muted">Switch between light and dark modes, navigate with a keyboard and resize without losing content.</p></div><div class="ck-inline"><span class="ck-badge ck-badge--success">AA-aware palette</span><span class="ck-badge">Responsive</span><span class="ck-badge">Reduced motion</span></div></section>
+      <p class="app-disclaimer">Weave UI example. No real accounts, projects, or live metrics are displayed.</p>
+    </main>
+  </div>
+</div>
+</body>
+</html>

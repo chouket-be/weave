@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Chouket Design System</title>
+  <link rel="icon" href="../../../packages/brand/vector/logo-outline.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../../../packages/ui/styles/index.css">
+  <link rel="stylesheet" href="./site.css">
+  <script type="module" src="./site.js"></script>
+</head>
+<body id="top">
+  <a class="ck-skip" href="#main">Skip to content</a>
+  <header class="showroom-header">
+    <div class="ck-container shell-row">
+      <a class="ck-lockup" href="#top">
+        <img class="ck-brandmark" src="../../../packages/brand/vector/logo-outline.svg" alt="" width="51" height="38">
+        <strong class="ck-lockup__name">Chouket</strong>
+      </a>
+      <nav class="ck-section-nav" aria-label="Main navigation">
+        <a href="#identity">Identity</a>
+        <a href="#components">Components</a>
+        <a href="#patterns">Patterns</a>
+      </nav>
+      <button class="ck-btn ck-btn--outline ck-btn--sm" type="button" data-theme-toggle aria-label="Switch to dark theme"><span data-theme-label>Dark</span></button>
+    </div>
+    <div class="showroom-progress" aria-hidden="true"></div>
+  </header>
+
+  <main id="main" class="ck-container" tabindex="-1">
+    <section class="showroom-hero" aria-labelledby="showcase-heading">
+      <div>
+        <h1 class="ck-display" id="showcase-heading">Chouket Design System</h1>
+        <p class="ck-lead">The visual identity and interface patterns behind Chouket’s applications and websites.</p>
+        <a class="ck-btn ck-btn--primary" href="#components">Explore components</a>
+      </div>
+      <figure class="ck-showcase showcase-panel">
+        <div class="showcase-previews">
+          <img src="../public/demo-architecture.webp" alt="Contemporary brick house in the architecture demo" width="1200" height="675">
+          <img src="../public/demo-planning-en.webp" alt="Appointment calendar from the scheduling demo" width="860" height="538">
+        </div>
+        <figcaption>Overlapping previews · Illustrative projects</figcaption>
+      </figure>
+    </section>
+
+    <section id="identity" class="showroom-section">
+      <h2 class="ck-title ck-section-cue">Identity</h2>
+      <dl class="palette">
+        <div class="swatch-paper"><dt>Paper</dt><dd>#F8F7F3</dd></div>
+        <div class="swatch-ink"><dt>Graphite</dt><dd>#202626</dd></div>
+        <div class="swatch-petrol"><dt>Petrol</dt><dd>#175A63</dd></div>
+        <div class="swatch-copper"><dt>Copper</dt><dd>#B25841</dd></div>
+      </dl>
+      <div class="ck-grid type-pair">
+        <div><h3 class="ck-serif type-editorial">Newsreader</h3><p>Upright serif for editorial headings.</p></div>
+        <div><h3 class="type-interface">Instrument Sans</h3><p>Body text, navigation and product interfaces.</p></div>
+      </div>
+    </section>
+
+    <section id="components" class="showroom-section">
+      <h2 class="ck-title ck-section-cue">Components</h2>
+      <div class="ck-grid">
+        <article class="ck-card ck-reveal">
+          <img class="ck-preview card-preview" src="../public/demo-planning-en.webp" alt="Example appointment calendar" width="860" height="538" loading="lazy">
+          <h3 class="ck-card__title">Custom applications</h3>
+          <details class="ck-disclosure">
+            <summary class="ck-text-action">Explore application ideas</summary>
+            <ul class="ck-inline tags"><li class="ck-badge">CRM</li><li class="ck-badge">Scheduling</li><li class="ck-badge">Automation</li></ul>
+          </details>
+        </article>
+        <article class="ck-card ck-reveal">
+          <img class="ck-preview card-preview" src="../public/demo-architecture.webp" alt="Example architecture portfolio" width="1200" height="675" loading="lazy">
+          <h3 class="ck-card__title">Websites</h3>
+          <details class="ck-disclosure">
+            <summary class="ck-text-action">Explore website ideas</summary>
+            <ul class="ck-inline tags"><li class="ck-badge">Portfolios</li><li class="ck-badge">Services</li><li class="ck-badge">Contact</li></ul>
+          </details>
+        </article>
+      </div>
+    </section>
+
+    <section id="patterns" class="showroom-section">
+      <h2 class="ck-title ck-section-cue">Interface patterns</h2>
+      <div class="ck-tabs" role="tablist" aria-label="Interface examples">
+        <button class="ck-tab" type="button" role="tab" id="tab-actions" aria-controls="panel-actions" aria-selected="true">Actions</button>
+        <button class="ck-tab" type="button" role="tab" id="tab-forms" aria-controls="panel-forms" aria-selected="false" tabindex="-1">Forms</button>
+      </div>
+      <div class="pattern-panel" role="tabpanel" id="panel-actions" aria-labelledby="tab-actions">
+        <div class="ck-inline">
+          <button class="ck-btn ck-btn--primary" type="button" id="demo-action">Preview an action</button>
+          <a class="ck-text-action" href="./app.html">View the product example</a>
+        </div>
+        <p class="pattern-status" id="demo-action-feedback" role="status"></p>
+      </div>
+      <div class="pattern-panel" role="tabpanel" id="panel-forms" aria-labelledby="tab-forms" hidden>
+        <form id="demo-form" class="ck-stack ck-reading">
+          <div class="ck-field">
+            <label class="ck-label" for="demo-email">Email address</label>
+            <input id="demo-email" class="ck-input" type="email" aria-describedby="demo-help" required>
+            <p id="demo-help" class="ck-help">Demonstration only. No data is sent or stored.</p>
+          </div>
+          <button class="ck-btn ck-btn--primary" type="submit">Validate example</button>
+        </form>
+        <p class="pattern-status" id="demo-form-feedback" role="status"></p>
+        <a class="ck-text-action pattern-product-link" href="./app.html">View the product example</a>
+      </div>
+    </section>
+  </main>
+  <footer class="showroom-footer">
+    <div class="ck-container shell-row">
+      <a class="ck-lockup" href="#top"><strong class="ck-lockup__name">Chouket</strong></a>
+      <a href="/brand/">Brand and UX guidance</a>
+      <a class="ck-text-action" href="#top">Back to top ↑</a>
+    </div>
+  </footer>
+</body>
+</html>

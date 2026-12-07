@@ -1,0 +1,194 @@
+{
+  "ActionBar": {
+    "en": "Group record or form actions. Place the main action last. Use sticky to keep them in reach on mobile."
+  },
+  "Avatar": {
+    "en": "Show a photo or initials next to a person’s name. Put the name in the row or record."
+  },
+  "Button": {
+    "en": "Run a labeled action. Use type=submit for a form submission and reserve danger-fill for a confirmed destructive action."
+  },
+  "Card": {
+    "en": "Frame standalone content or an example. Use Section to provide headings."
+  },
+  "Checkbox": {
+    "en": "Offer a checkbox, for example a preference saved with a form."
+  },
+  "Choice": {
+    "en": "Present an option with a title and optional help. Radio options in a ChoiceGroup share a name."
+  },
+  "ChoiceGroup": {
+    "en": "Associate a question with its options. Choose list, row or segmented based on option length."
+  },
+  "CodeBlock": {
+    "en": "Show code or commands with indentation preserved. Label blocks that need an accessible name."
+  },
+  "Confirm": {
+    "en": "Ask for confirmation before archiving, deleting or discarding edits. Keep the dialog open during the action and show any error inside it."
+  },
+  "ContentList": {
+    "en": "Present guidelines or steps. Set ordered when the sequence matters."
+  },
+  "DetailList": {
+    "en": "Show label and value pairs on a record detail screen. A value can be an amount or a link. Use stacked for a single column of pairs."
+  },
+  "Dialog": {
+    "en": "Show modal content or a short form. Supply a heading and close through onDismiss to return focus to the trigger."
+  },
+  "Disclosure": {
+    "en": "Reveal optional content without leaving the page. Give the summary a label that describes the content."
+  },
+  "DocumentLayout": {
+    "en": "Compose a reference page with a header, controls, responsive navigation and a skip link."
+  },
+  "EmptyState": {
+    "en": "Explain an empty list, a first visit or a search with no results. Offer the action people need at that point."
+  },
+  "Field": {
+    "en": "Associate a simple label with a nested control. Use a separate Label when the field needs associated help or an error. Use inline to place the label beside the field."
+  },
+  "FieldError": {
+    "en": "Explain how to correct a value. Reference its id with aria-describedby and use aria-invalid on the field."
+  },
+  "FieldHelp": {
+    "en": "Describe the expected format or the purpose of the data. Associate its id with the control using aria-describedby."
+  },
+  "FileField": {
+    "en": "Attach a file with a localizable field name and picker label. Read files through onChange or FormData. Native attributes include accept and multiple."
+  },
+  "FilterBar": {
+    "en": "Filter a list with links to module views and optional counts. Set current on the active filter. The bar scrolls horizontally on mobile."
+  },
+  "Form": {
+    "en": "Group fields and actions in a native form with shared spacing. Use FormGrid for columns of fields."
+  },
+  "FormGrid": {
+    "en": "Lay out form fields in columns that fit the available space. Keep the intended input order in the DOM and wrap the grid in a native form."
+  },
+  "Grid": {
+    "en": "Lay out two items side by side on desktop and stack them on a phone."
+  },
+  "HeadActionContent": {
+    "en": "Reuse page-head action content in a button. Keep the short mobile label within the full accessible name."
+  },
+  "Icon": {
+    "en": "Add a decorative glyph next to a label. The label conveys the action."
+  },
+  "IconButton": {
+    "en": "Run a compact action such as closing or searching. Give the button an explicit label."
+  },
+  "Inline": {
+    "en": "Align links or controls in a row that wraps when space is limited."
+  },
+  "Input": {
+    "en": "Enter a single-line value. Choose the appropriate native type and associate a label."
+  },
+  "Label": {
+    "en": "Associate visible text with a separate control using htmlFor and id."
+  },
+  "Link": {
+    "en": "Open a destination, section or download through a native link."
+  },
+  "ListRow": {
+    "en": "Open a record or page with its own URL. Set current when it matches the selection."
+  },
+  "ListRowButton": {
+    "en": "Select an item and show its record detail on the same screen. Set pressed on the selected row."
+  },
+  "ListRowStatic": {
+    "en": "Present a read-only list row, such as an unavailable slot."
+  },
+  "Menu": {
+    "en": "Group secondary links or actions in a disclosure menu. Use navigationKey when the view changes without reloading the page."
+  },
+  "MenuButton": {
+    "en": "Submit a form action from a menu. Put the button inside its form."
+  },
+  "MenuLink": {
+    "en": "Open another page from a menu. Wire the close callback for in-page navigation."
+  },
+  "MenuNote": {
+    "en": "Add contextual information in a menu, such as the account name."
+  },
+  "MenuTitle": {
+    "en": "Name a group of actions in a menu."
+  },
+  "ModuleViews": {
+    "en": "Link pages within a module. Mark the current page and keep each link keyboard accessible."
+  },
+  "MonthNav": {
+    "en": "Navigate a calendar. Name each arrow after the month it opens."
+  },
+  "Notice": {
+    "en": "Show information or an action result. Use role=status for an announced result and role=alert for an immediate error."
+  },
+  "PageHead": {
+    "en": "Give a screen its title, context and main actions. Compact labels preserve the meaning of the actions on mobile."
+  },
+  "Pending": {
+    "en": "Signal pending work inside a positioned region. Set aria-busy on the relevant control or region."
+  },
+  "Progress": {
+    "en": "Show measurable progress. Provide a value between 0 and 1 and a label."
+  },
+  "RowDate": {
+    "en": "Show a compact date marker in a row. Include the date as text in the record or row."
+  },
+  "RowDot": {
+    "en": "Mark a new item or one that needs attention. Supply the reason in words with label."
+  },
+  "ScrollBox": {
+    "en": "Contain a long list beside a record on desktop. Supply the current key and mark the corresponding link."
+  },
+  "Section": {
+    "en": "Group content under a heading at the appropriate level. Supply an ID to let people link to the section."
+  },
+  "Select": {
+    "en": "Choose a value from a native dropdown. Associate a visible label. Pass options to supply values and labels as data."
+  },
+  "SplitView": {
+    "en": "Show a list beside its record on desktop. On mobile, detailOpen controls which pane is shown and the back action restores focus to the list."
+  },
+  "Stack": {
+    "en": "Stack items with consistent spacing. Use compact for list rows or a group of fields."
+  },
+  "StatTile": {
+    "en": "Show a metric, its label and context. Use warning to call attention to a value."
+  },
+  "StatTiles": {
+    "en": "Lay out several metrics in a grid that wraps on small screens."
+  },
+  "Status": {
+    "en": "Show a short state in a project bar, such as a saved draft."
+  },
+  "StatusPill": {
+    "en": "Show a business status on a list row or record. Spell out the state in the badge."
+  },
+  "SuggestionField": {
+    "en": "Suggest search results below a text input. Supply available suggestions with stable IDs. Use the arrow keys to browse, Enter to choose and Escape to close the list."
+  },
+  "Switch": {
+    "en": "Toggle a setting, permission or preference. Keep the label stable and set pending while saving."
+  },
+  "Tabs": {
+    "en": "Navigate between views that have their own URLs. The active link uses aria-current."
+  },
+  "Text": {
+    "en": "Show a paragraph, inline text or a short code fragment. Use muted for secondary information."
+  },
+  "Textarea": {
+    "en": "Enter multi-line text, such as a note or message."
+  },
+  "ViewSwitcher": {
+    "en": "Change a view or filter in the same screen. The parent supplies the value and handles onChange."
+  },
+  "headActionClass": {
+    "en": "Get the action class for a page-head control composed with HeadActionContent."
+  },
+  "initialsOf": {
+    "en": "Derive initials from a name for an Avatar."
+  },
+  "useDisclosure": {
+    "en": "Control a custom disclosure that closes on Escape or an outside click. Attach the root and toggle refs."
+  }
+}

@@ -1,0 +1,24 @@
+{
+  "name": "@chouket/weave-brand",
+  "version": "0.1.0",
+  "private": true,
+  "license": "SEE LICENSE IN TRADEMARKS.md",
+  "files": [
+    "vector",
+    "raster",
+    "weave",
+    "masters",
+    "TRADEMARKS.md"
+  ],
+  "description": "Chouket and Weave identity: logos, app icons and approved master artworks.",
+  "scripts": {
+    "test": "node --test test/"
+  },
+  "exports": {
+    "./vector/*": "./vector/*",
+    "./raster/*": "./raster/*",
+    "./weave/*": "./weave/*",
+    "./masters/*": "./masters/*"
+  },
+  "type": "module"
+}

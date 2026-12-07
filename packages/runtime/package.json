@@ -1,0 +1,22 @@
+{
+  "name": "@chouket/weave",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "license": "Apache-2.0",
+  "files": [
+    "*.ts",
+    "*.mjs"
+  ],
+  "exports": {
+    ".": "./project.ts",
+    "./project": "./project.ts",
+    "./interaction": "./interaction.ts",
+    "./composition": "./composition.ts",
+    "./files": "./files.mjs",
+    "./extensions": "./extensions.mjs"
+  },
+  "dependencies": {
+    "vite": "8.4.1"
+  }
+}

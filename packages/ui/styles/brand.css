@@ -1,0 +1,101 @@
+/* Chouket signature brand treatments. Requires dist/tokens.css first. */
+.ck-display { font-family: var(--ck-font-serif);font-size:var(--ck-font-size-display);line-height:1;letter-spacing:-.04em;font-weight:650;color:var(--ck-heading); }
+.ck-display em { color:var(--ck-primary);font-weight:500; }
+.ck-eyebrow { display:inline-flex;align-items:center;gap:.8rem;font-size:var(--ck-font-size-xs);letter-spacing:.23em;text-transform:uppercase;font-weight:750;color:var(--ck-primary); }
+.ck-eyebrow::after { content:"";width:2.25rem;height:1px;background:var(--ck-accent); }
+.ck-brandmark { width:3rem;height:3rem;object-fit:contain; }
+.ck-lockup { display:inline-flex;align-items:center;gap:.45rem;text-decoration:none; }
+.ck-lockup__name { display:block;font-family:var(--ck-font-sans);font-size:1.7rem;line-height:1;font-weight:700;letter-spacing:-.055em;color:var(--ck-heading); }
+.ck-lockup__descriptor { display:block;font-size:.48rem;font-weight:750;letter-spacing:.19em;color:var(--ck-text-muted);margin-top:.42rem; }
+/* Legacy artwork utilities. Use .ck-showcase for the current identity. */
+.ck-motif {position:absolute;pointer-events:none;border-radius:44% 56% 63% 37% / 53% 41% 59% 47%;background:linear-gradient(130deg,var(--ck-wash),transparent 75%);}
+.ck-motif--a {width:20rem;height:20rem;transform:rotate(28deg);}
+.ck-motif--b {width:12rem;height:12rem;transform:rotate(-33deg);background:linear-gradient(145deg,var(--ck-surface-soft),transparent);}
+.ck-gradient { background:linear-gradient(132deg,#4B2D31 2%,#8B4E46 49%,#C0735C 100%);color:#fff; }
+.ck-wave { background:var(--ck-bg) url("@chouket/weave-brand/vector/organic-waves.svg") center/cover no-repeat; }
+.ck-orbit {background:var(--ck-surface-soft) url("@chouket/weave-brand/vector/copper-orbits.svg") right center/auto 100% no-repeat;}
+
+
+.ck-showcase {
+  background: var(--ck-showcase);
+  color: var(--ck-on-showcase);
+}
+.ck-section-cue {
+  display: flex;
+  align-items: center;
+  gap: var(--ck-space-4);
+}
+.ck-section-cue::before {
+  content: "";
+  inline-size: var(--ck-space-10);
+  block-size: 2px;
+  flex: none;
+  background: var(--ck-accent);
+}
+.ck-text-action {
+  color: var(--ck-text);
+  font-weight: 700;
+  text-decoration: underline;
+  text-decoration-color: var(--ck-accent);
+  text-underline-offset: .24em;
+}
+.ck-disclosure summary {
+  min-block-size: 2.75rem;
+  align-content: center;
+  cursor: pointer;
+}
+.ck-disclosure summary::marker { color: var(--ck-accent); }
+.ck-section-nav a[aria-current="location"] {
+  text-decoration: underline;
+  text-decoration-color: var(--ck-accent);
+  text-decoration-thickness: 2px;
+  text-underline-offset: .4em;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .ck-reveal.is-in-view {
+    animation: ck-card-enter var(--ck-duration-entrance) cubic-bezier(.16,.8,.25,1) both;
+  }
+  .ck-preview { transition: transform var(--ck-duration-base) ease-out; }
+  .ck-card:has(summary:focus-visible) .ck-preview { transform: translateY(-.28rem); }
+  @media (hover: hover) {
+    .ck-card:has(summary):hover .ck-preview { transform: translateY(-.28rem); }
+  }
+  @keyframes ck-card-enter {
+    from { opacity: .55; transform: translateY(1.25rem); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  @supports (interpolate-size: allow-keywords) and selector(details::details-content) {
+    .ck-disclosure { interpolate-size: allow-keywords; }
+    .ck-disclosure::details-content {
+      block-size: 0;
+      overflow: clip;
+      opacity: 0;
+      transition: block-size var(--ck-duration-disclosure) ease,
+        opacity var(--ck-duration-base) ease,
+        content-visibility var(--ck-duration-disclosure) allow-discrete;
+    }
+    .ck-disclosure[open]::details-content { block-size: auto; opacity: 1; }
+  }
+  @supports not ((interpolate-size: allow-keywords) and selector(details::details-content)) {
+    .ck-disclosure[open] ul { animation: ck-disclosure-enter var(--ck-duration-disclosure) ease-out; }
+    @keyframes ck-disclosure-enter {
+      from { opacity: 0; transform: translateY(-.3rem); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  }
+}
+
+
+.ck-card:has(summary:focus-visible) h3 {
+  text-decoration: underline;
+  text-decoration-color: var(--ck-accent);
+  text-underline-offset: .2em;
+}
+@media (hover: hover) {
+  .ck-card:has(summary):hover h3 {
+    text-decoration: underline;
+    text-decoration-color: var(--ck-accent);
+    text-underline-offset: .2em;
+  }
+}
