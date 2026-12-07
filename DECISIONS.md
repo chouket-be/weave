@@ -267,3 +267,22 @@ References: D1, D11, D22
 - **English.** Code, documentation, Studio, Site and templates are in English. Weave names no application that uses it.
 - **Internationalization by the application.** Weave UI renders no fixed visible text: every label, including accessibility labels, comes from the application or from a property with an English default. A static test rejects literal text in `packages/ui`, and the component pages in other languages render the components in French and Dutch.
 - **Publication without private history.** The public repository starts from a single initial commit built from the cleaned tree. Before every push, `npm run check:public` refuses private references, using a term list kept outside the repository.
+
+## D26 · Public npm release · accepted 2026-12-07
+
+Status: accepted
+Scope: `packages/`, `.changeset/`, `.github/workflows/`, `apps/docs/`, `scripts/`
+Reason: Let developers install Weave from npm with verifiable archives, release without a token to protect, and publish the documentation with each release.
+References: D25, `RELEASING.md`
+
+- **Fixed versions.** `@chouket/weave-tokens`, `@chouket/weave-brand`, `@chouket/weave` and `@chouket/weave-ui` always share one version, managed by Changesets (`fixed` group). A pull request that changes a package adds a note; CI refuses it otherwise.
+- **0.x alpha.** Releases are `0.x` and labeled alpha in the documentation; a minor version may break the API. The first real release is `0.1.0`.
+- **Name reservation.** The four names are first published by hand as `0.0.0` placeholders, because npm links a trusted publisher only to an existing package: "The package you're configuring must already exist on the npm registry" (npm-trust, npm CLI v11 documentation). The workflow never publishes `0.0.0`, and the placeholders are deprecated once `0.1.0` is out.
+- **Trusted publishing.** The `Release` workflow publishes from GitHub Actions with OpenID Connect: no npm token exists. npm documents that trusted publishing "requires npm CLI version 11.5.1 or later and Node version 22.14.0 or higher"; Node 26 ships a recent enough npm, and the publish job checks it. The job needs `id-token: write`, and the trusted publisher names the workflow file exactly (`release.yml`, case-sensitive). Provenance is generated automatically with trusted publishing from a public repository, so every version carries a provenance statement. `setup-node` gets no `registry-url` and no `NODE_AUTH_TOKEN`: npm "uses OIDC before falling back to traditional tokens", and an empty token in a generated `.npmrc` is undocumented.
+- **No manual approval.** The trusted publisher is linked with `npm trust github … --allow-publish`, so merging "Version packages" publishes directly (`stagedPublishing: false`). Since 2026-09-03, new trusted publisher configurations default to stage-only, hence the explicit flag.
+- **Mandatory local preflight.** Before merging "Version packages", the maintainer runs `npm run release:preflight`: it scans the exact archives for private references, with a term list kept outside the repository, and for secrets. It cannot run in CI, where the list is absent.
+- **Vite library mode instead of tsdown.** JavaScript and CSS are built by Vite in library mode, declarations by `tsc --emitDeclarationOnly`. tsdown would add a dependency, and its declaration generator relies on the TypeScript JavaScript API, which the native TypeScript 7 may not offer. A trial with TypeScript 7.0.2 emitted the declarations of Weave UI and of the engine with `allowJs` and no error, so no `.mjs` file had to be converted.
+- **Standalone CSS.** `@chouket/weave-ui/styles.css` bundles the fonts and the icons it uses, so it works without a bundler. The published entries are `styles.css`, `foundation.css`, `studio.css` and `documentation.css`.
+- **`@chouket/weave/node`.** The engine's main entry runs in the browser; reading and saving project files and compiling TypeScript entries live in the separate `@chouket/weave/node` entry.
+- **Documentation at `weave.chouket.be/docs`.** The documentation and the component guide are served under `/docs/` from the Cloudflare Pages project `weave`; the site root redirects there for now. It is deployed only after a successful publish, or by a manual run of the workflow for a documentation fix.
+- **Pinned actions.** Every GitHub action is pinned by commit SHA, with its version in a comment. `changesets/action` v2.1.2 offers no input for the pull request body, so the pre-merge checklist lives in `RELEASING.md`.

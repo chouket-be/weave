@@ -43,6 +43,8 @@ Other agreed capabilities to develop incrementally:
 - For Site, provide ready-to-use blocks by intent. Give developers control over exposed properties and the fallback when an optional module is unavailable. Publish a page independently or together with its navigation entry when needed.
 - Keep a common module version with named extension points. Chouket supplies the first catalog entries, with validated partners later. Hosted/web Studio with sync, the New Project wizard and the full Site builder come later.
 - Publish the packages on npm and the documentation site.
+- An `npm create weave` starter that creates a project from a template, with the published packages already installed.
+- A Studio distribution: signed desktop builds that a designer can install without cloning the repository.
 - Later: language packs (en, fr, nl) for default labels, multilingual project content in weave.json, study of automatic translation.
 
 ## Open decisions

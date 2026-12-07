@@ -25,13 +25,7 @@ function GettingStarted({ text }: { text: Copy }) {
   return (
     <Section id="start" title={text.start}>
       <Disclosure summary={text.install}>
-        <CodeBlock>{`npm ci
-ui_archives=$(mktemp -d)
-npm pack -w @chouket/weave-tokens -w @chouket/weave-brand -w @chouket/weave-ui \\
-  --pack-destination "$ui_archives"
-
-cd /path/to/react-app
-npm install "$ui_archives"/chouket-weave-*.tgz`}</CodeBlock>
+        <CodeBlock>{`npm install --save-exact @chouket/weave-ui`}</CodeBlock>
         <Text tone="muted">{text.installHelp}</Text>
       </Disclosure>
       <Text>{text.setup}</Text>

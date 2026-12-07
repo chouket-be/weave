@@ -1,19 +1,16 @@
 # Adopt or update Weave UI in an existing project
 
-Weave's design packages are `@chouket/weave-tokens` (design tokens), `@chouket/weave-ui` (React components, styles and fonts) and `@chouket/weave-brand` (Chouket and Weave logos). `@chouket/weave-ui` also depends on the engine, `@chouket/weave`, for its page renderer. Until they are published on npm, pack them from a Weave checkout at the revision you reviewed. Existing production builds should keep their current version or checked-in CSS until the consuming project has reviewed the update.
+Weave's design packages are `@chouket/weave-tokens` (design tokens), `@chouket/weave-ui` (React components, styles and fonts) and `@chouket/weave-brand` (Chouket and Weave logos). `@chouket/weave-ui` also depends on the engine, `@chouket/weave`, for its page renderer. The four packages are published on npm and share one version number. Weave is in alpha: a minor version may break the API, so pin an exact version and read the changelog before updating. Existing production builds should keep their current version or checked-in CSS until the consuming project has reviewed the update.
 
 ## Bundled websites and apps
 
-From a Weave checkout, pack the packages, then install the archives in the consuming project:
+Install Weave UI with an exact version. It brings the engine, the tokens and the logos with it:
 
 ```sh
-npm ci
-archives=$(mktemp -d)
-npm pack -w @chouket/weave-tokens -w @chouket/weave-brand -w @chouket/weave -w @chouket/weave-ui --pack-destination "$archives"
-
-cd /path/to/your-project
-npm install --save-exact "$archives"/chouket-weave-*.tgz
+npm install --save-exact @chouket/weave-ui
 ```
+
+A project that needs only the design tokens installs `@chouket/weave-tokens` instead.
 
 Import only what you need, before your project’s own CSS:
 
@@ -23,7 +20,7 @@ import "@chouket/weave-tokens/tokens.css";
 
 To adopt the editorial fonts, import `@chouket/weave-ui/styles.css` and use `var(--ck-font-sans)` or `var(--ck-font-serif)`. To opt in to the full foundation, import `@chouket/weave-ui/foundation.css`. It loads tokens, fonts, primitives and brand styles in order, including baseline styles for `body`, headings, links and focus. Don’t add it just to get tokens. JavaScript and TypeScript consumers import token data from `@chouket/weave-tokens`.
 
-React applications import the components from `@chouket/weave-ui/components` and their styles from `@chouket/weave-ui/styles.css`, inside a surface with the `ck-ui` class. The project must be able to compile the package's TSX sources.
+React applications import the components from `@chouket/weave-ui/components` and their styles from `@chouket/weave-ui/styles.css`, inside a surface with the `ck-ui` class. The packages ship compiled ES modules and TypeScript declarations.
 
 ## Static websites
 

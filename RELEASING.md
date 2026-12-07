@@ -1,0 +1,50 @@
+# Releasing Weave
+
+Weave publishes four packages on npm: `@chouket/weave-tokens`, `@chouket/weave-brand`, `@chouket/weave` and `@chouket/weave-ui`. They always share one version number. Releases go through [Changesets](https://github.com/changesets/changesets) and the `Release` workflow (`.github/workflows/release.yml`), which publishes with npm trusted publishing: no npm token exists, and every version carries a provenance statement. Weave is in alpha: versions are `0.x`, and a minor version may break the API.
+
+## Add a release note to a pull request
+
+A pull request that changes a published package adds a note:
+
+```sh
+npx changeset
+```
+
+Choose the bump (`patch` for a fix, `minor` for a feature or a breaking change while Weave is `0.x`) and write one or two sentences for the changelog, from the point of view of someone who installs the packages. Commit the file it creates in `.changeset/`. The `changeset` job of the `Weave checks` workflow fails on a pull request that changes `packages/` without a note. A pull request that touches no package needs none.
+
+## The "Version packages" pull request
+
+Each push to `main` runs the `Release` workflow. While notes are waiting in `.changeset/`, it opens or updates a pull request named **Version packages**. That pull request removes the notes, raises the version of the four packages and writes their `CHANGELOG.md`. Nothing is published while it is open.
+
+The workflow opens it with the default GitHub token, so the `Weave checks` workflow does not run on it. The publish job runs every check again before publishing.
+
+### Before merging
+
+On the maintainer's machine, with the branch of the pull request checked out and `npm ci` done:
+
+- [ ] `npm run release:preflight` passed.
+
+The preflight packs the four archives exactly as npm would publish them, scans them for private references (it reads a term list kept outside the repository) and for secrets (`gitleaks` must be installed), and prints the versions to publish. It is not run in CI because the term list is not in the repository. Merge only when it passed.
+
+### Merging publishes
+
+When the pull request is merged, the workflow sees a version that npm does not have yet. The `publish` job, in the `npm-release` environment:
+
+1. refuses to run outside `chouket-be/weave`;
+2. runs `npm run check` and `npm run pack:check`;
+3. publishes the four packages with `npx changeset publish`, authenticated by the job's OpenID Connect token;
+4. creates the Git tags and the GitHub releases.
+
+The `docs` job then builds the documentation and deploys it to `https://weave.chouket.be/docs/`.
+
+### After publishing
+
+- [ ] The npm page of each package shows the new version and the provenance badge, linked to the workflow run.
+- [ ] `https://weave.chouket.be/docs/` shows the new version.
+- [ ] In an empty folder, `npm install @chouket/weave-ui` installs the four packages at the new version.
+
+If the publish job failed after some packages were published, fix the cause and re-run the failed job: `changeset publish` skips the versions that are already on npm.
+
+## Deploy only the documentation
+
+To publish a documentation fix between two releases, merge it to `main`, then open **Actions → Release → Run workflow** on `main`. A manual run deploys the documentation and publishes nothing.

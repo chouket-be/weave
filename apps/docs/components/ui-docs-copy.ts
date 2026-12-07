@@ -11,7 +11,7 @@ export const copy = {
     build: "Build a screen",
     install: "Install in a React 19 application",
     installHelp:
-      "From a Weave checkout at the revision you want, pack the Weave UI packages. In the same terminal, install the archives in your React app. The project needs to compile the package's TSX sources.",
+      "Weave UI brings the engine, the design tokens and the logos with it. Weave is in alpha: pin an exact version and read the changelog before updating.",
     setup:
       "Load the tokens and fonts, then the Chouket UI stylesheet. Place the React components inside a surface with the ck-ui class.",
     components: "Components",
