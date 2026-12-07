@@ -1,6 +1,6 @@
 {
   "name": "@chouket/weave",
-  "version": "0.0.0",
+  "version": "0.1.0",
   "description": "Alpha — The Weave engine: validate weave.json projects, run their interactions, and read or save them on Node.",
   "keywords": [
     "weave",
