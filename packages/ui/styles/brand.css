@@ -4,6 +4,14 @@
 .ck-eyebrow { display:inline-flex;align-items:center;gap:.8rem;font-size:var(--ck-font-size-xs);letter-spacing:.23em;text-transform:uppercase;font-weight:750;color:var(--ck-primary); }
 .ck-eyebrow::after { content:"";width:2.25rem;height:1px;background:var(--ck-accent); }
 .ck-brandmark { width:3rem;height:3rem;object-fit:contain; }
+/* Pair a light and a dark logo: the dark one shows only in the dark theme. */
+.ck-brandmark--dark { display:none; }
+:root[data-theme="dark"] .ck-brandmark--light { display:none; }
+:root[data-theme="dark"] .ck-brandmark--dark { display:inline-block; }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]):not([data-theme="dark"]) .ck-brandmark--light { display:none; }
+  :root:not([data-theme="light"]):not([data-theme="dark"]) .ck-brandmark--dark { display:inline-block; }
+}
 .ck-lockup { display:inline-flex;align-items:center;gap:.45rem;text-decoration:none; }
 .ck-lockup__name { display:block;font-family:var(--ck-font-sans);font-size:1.7rem;line-height:1;font-weight:700;letter-spacing:-.055em;color:var(--ck-heading); }
 .ck-lockup__descriptor { display:block;font-size:.48rem;font-weight:750;letter-spacing:.19em;color:var(--ck-text-muted);margin-top:.42rem; }

@@ -10,9 +10,9 @@ npm install @chouket/weave-brand
 
 | Folder | Content |
 | --- | --- |
-| `vector/` | Chouket SVG signatures and marks. |
-| `raster/` | PNG logos and app icons. |
-| `weave/` | Weave signatures. |
+| `vector/` | Chouket signature and mark, for light (`chouket.svg`) and dark backgrounds (`chouket-dark.svg`), and the SVG sources of the app icons. |
+| `raster/` | PNG copies of the Chouket signature and mark, and the 512 × 512 app icons. |
+| `weave/` | Weave, Weave UI and Weave Studio signatures and the Weave symbol, as SVG and PNG, for light and dark (`-dark`) backgrounds, and the Weave Studio icon. |
 
 Documentation: https://weave.chouket.be/docs/
 

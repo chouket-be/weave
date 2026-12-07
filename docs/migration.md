@@ -32,7 +32,7 @@ The theme contract is `data-theme="light"` or `data-theme="dark"` on `<html>`; l
 
 ## Review the update
 
-1. Start with tokens only. Keep existing theme attributes, local overrides and interaction code until their replacements are reviewed. Adopt typography, the outline mark, or shared styles as separate visual changes.
+1. Start with tokens only. Keep existing theme attributes, local overrides and interaction code until their replacements are reviewed. Adopt typography, the Chouket logo, or shared styles as separate visual changes.
 2. Check existing pages in light and dark modes and at desktop and phone widths. Exercise keyboard focus, themes, and reduced motion; check that fonts and images load from the built site.
 3. Commit the updated archives or lockfile, or the vendored CSS and assets. Roll back by reverting that consumer commit.
 

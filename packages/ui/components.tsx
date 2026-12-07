@@ -1492,7 +1492,8 @@ export function DocumentLayout({
   mainId = "content",
   children,
 }: {
-  brand: { name: string; mark?: string };
+  /** `markDark` replaces `mark` in the dark theme. */
+  brand: { name: string; mark?: string; markDark?: string };
   tools?: ReactNode;
   navigationLabel: string;
   links: readonly { label: string; href: string; current?: boolean }[];
@@ -1510,7 +1511,22 @@ export function DocumentLayout({
         <div className="ck-ui-document__bar">
           <div className="ck-ui-document__brand">
             {brand.mark && (
-              <img src={brand.mark} alt="" width={28} height={24} />
+              <img
+                src={brand.mark}
+                alt=""
+                width={28}
+                height={24}
+                className={brand.markDark ? "ck-ui-document__mark--light" : undefined}
+              />
+            )}
+            {brand.markDark && (
+              <img
+                src={brand.markDark}
+                alt=""
+                width={28}
+                height={24}
+                className="ck-ui-document__mark--dark"
+              />
             )}
             {brand.name}
           </div>

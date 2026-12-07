@@ -1365,6 +1365,28 @@
   object-fit: contain;
 }
 
+.ck-ui .ck-ui-document__brand .ck-ui-document__mark--dark {
+  display: none;
+}
+
+:root[data-theme="dark"] .ck-ui .ck-ui-document__brand .ck-ui-document__mark--light {
+  display: none;
+}
+
+:root[data-theme="dark"] .ck-ui .ck-ui-document__brand .ck-ui-document__mark--dark {
+  display: block;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]):not([data-theme="dark"]) .ck-ui .ck-ui-document__brand .ck-ui-document__mark--light {
+    display: none;
+  }
+
+  :root:not([data-theme="light"]):not([data-theme="dark"]) .ck-ui .ck-ui-document__brand .ck-ui-document__mark--dark {
+    display: block;
+  }
+}
+
 .ck-ui .ck-ui-document__layout {
   display: grid;
   gap: var(--ck-space-5);

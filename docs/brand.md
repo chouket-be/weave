@@ -1,10 +1,12 @@
 # Editorial identity
 
 - **Paper** `#F8F7F3` is the main canvas. **Graphite** `#202626` carries text and primary actions.
-- **Petrol** `#175A63` frames media in the showcase. **Copper** `#B25841` marks the outline logo, section cues, secondary actions and navigation progress.
+- **Petrol** `#175A63` frames media in the showcase. **Copper** `#B25841` carries the Chouket logo with petrol, and marks section cues, secondary actions and navigation progress.
 - **Newsreader** is upright and reserved for editorial headings. **Instrument Sans** carries body copy, navigation, buttons and task-oriented product screens.
-- For the two-tone Chouket identity, use the `@chouket/weave-brand/vector/chouket.svg` or `@chouket/weave-brand/vector/chouket-mark.svg`. Both pair petrol and copper.
-- For app and PWA icons, use `@chouket/weave-brand/raster/app-icon-dark.png` and `@chouket/weave-brand/raster/app-icon-maskable.png`. Both are 512 × 512 and use the Chouket mark on graphite. The maskable icon has extra padding for system crops.
+- For the two-tone Chouket identity, use `@chouket/weave-brand/vector/chouket.svg` (signature) or `@chouket/weave-brand/vector/chouket-mark.svg` (mark). Both pair petrol and copper.
+- On a dark background, use `chouket-dark.svg` or `chouket-mark-dark.svg`: the petrol turns light and the name turns ivory. With `data-theme`, give each image `.ck-brandmark--light` or `.ck-brandmark--dark` so that the right one shows.
+- Where SVG is not accepted, such as e-mail or social profiles, use the 224-pixel-high PNG copies in `@chouket/weave-brand/raster/`: `chouket.png`, `chouket-mark.png` and their `-dark` versions.
+- For app and PWA icons, use `@chouket/weave-brand/raster/app-icon-dark.png` and `@chouket/weave-brand/raster/app-icon-maskable.png`. Both are 512 × 512 and use the Chouket mark on graphite. The maskable icon has extra padding for system crops. Their SVG sources are `vector/app-icon-dark.svg` and `vector/app-icon-maskable.svg`.
 - Use an even grid, fine borders and neutral card surfaces. The paper-and-petrol composition and overlapping product previews carry the visual identity.
 
 ## Page structure and copy

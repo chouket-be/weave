@@ -4,7 +4,11 @@ Weave UI provides the workspace of Studio and of the local Site editor, the rend
 
 ## Visual identity
 
-The woven W is shared by the engine, the interface library and the editor. The signatures pair the petrol and copper symbol with outlined Instrument Sans. Use them on a light background. [Weave](../packages/brand/weave/weave.svg) · [Weave UI](../packages/brand/weave/weave-ui.svg) · [Weave Studio](../packages/brand/weave/weave-studio.svg)
+The woven W is shared by the engine, the interface library and the editor. The signatures pair the petrol and copper symbol with outlined Instrument Sans. [Weave](../packages/brand/weave/weave.svg) · [Weave UI](../packages/brand/weave/weave-ui.svg) · [Weave Studio](../packages/brand/weave/weave-studio.svg)
+
+On a dark background, the symbol turns light copper and ivory and the name turns ivory. [Weave](../packages/brand/weave/weave-dark.svg) · [Weave UI](../packages/brand/weave/weave-ui-dark.svg) · [Weave Studio](../packages/brand/weave/weave-studio-dark.svg)
+
+Each signature and symbol also has a 224-pixel-high PNG copy with the same name, for places that do not accept SVG.
 
 The project bars of Studio and of the Site editor show the symbol with a text title. The symbol turns ivory and light copper in the dark theme. [Symbol for light backgrounds](../packages/brand/weave/weave-mark.svg) · [Symbol for dark backgrounds](../packages/brand/weave/weave-mark-dark.svg)
 
