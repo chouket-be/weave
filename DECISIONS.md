@@ -286,6 +286,7 @@ References: D25, `RELEASING.md`
 - **Standalone CSS.** `@chouket/weave-ui/styles.css` bundles the fonts and the icons it uses, so it works without a bundler. The published entries are `styles.css`, `foundation.css`, `studio.css` and `documentation.css`.
 - **`@chouket/weave/node`.** The engine's main entry runs in the browser; reading and saving project files and compiling TypeScript entries live in the separate `@chouket/weave/node` entry.
 - **Documentation at `weave.chouket.be/docs`.** The documentation and the component guide are served under `/docs/` from the Cloudflare Pages project `weave`; the site root redirects there for now. It is deployed only after a successful publish, or by a manual run of the workflow for a documentation fix.
+- **Dependencies first, then a registry install.** `scripts/release-publish.mjs` publishes the packages one at a time in dependency order and waits for each version to be visible on npm before the next; `scripts/verify-registry.mjs` then installs the published packages from the registry into an empty project and fails the release if it cannot. Decided 2026-12-08, after `@chouket/weave-ui@0.2.0` was on npm before `@chouket/weave-brand@0.2.0` (`npm error notarget` for a while).
 - **Pinned actions.** Every GitHub action is pinned by commit SHA, with its version in a comment. `changesets/action` v2.1.2 offers no input for the pull request body, so the pre-merge checklist lives in `RELEASING.md`.
 
 ## D27 · Reading size of the documentation · accepted 2026-12-07
