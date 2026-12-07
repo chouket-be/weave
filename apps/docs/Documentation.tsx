@@ -185,7 +185,7 @@ export function Documentation({ page }: { page: string }) {
       }
     >
       <div className="ck-ui-section" id={headingId(title)}>
-        <PageHead title={title} editorial={!isHome} />
+        <PageHead title={title} />
         <Text>
           {`Version ${version}`} <StatusPill tone="warning">Alpha</StatusPill>
         </Text>
