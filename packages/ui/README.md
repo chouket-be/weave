@@ -28,7 +28,7 @@ export function App() {
 | Import | Use |
 | --- | --- |
 | `@chouket/weave-ui` | `Page` renders a validated Weave project. |
-| `@chouket/weave-ui/components` | The components. |
+| `@chouket/weave-ui/components` | The components. Interactive ones are marked `'use client'`; static ones (`PageHead`, `ListRowStatic`, `StatusPill`, `EmptyState`, `DetailList`, `StatTile`…) can be imported from a React Server Component. |
 | `@chouket/weave-ui/studio` | The Studio workspace layout. Load `studio.css` after `styles.css`. |
 | `@chouket/weave-ui/documentation` | Documentation articles, tables and search. Load `documentation.css` after `styles.css`. |
 | `@chouket/weave-ui/styles.css` | Tokens, fonts, components and page styles. |

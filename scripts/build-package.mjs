@@ -115,6 +115,8 @@ const packages = {
     entries: {
       index: "Page.tsx",
       components: "components.tsx",
+      static: "static.tsx",
+      interactive: "interactive.tsx",
       studio: "StudioWorkspace.tsx",
       documentation: "DocumentationArticle.tsx",
     },

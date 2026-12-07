@@ -27,7 +27,12 @@ try {
     ],
     { cwd: root, stdio: "inherit" },
   );
-  const declarations = await readFile(join(output, "components.d.ts"), "utf8");
+  // `components.d.ts` re-exports the static and interactive modules: read the whole public surface.
+  const declarations = (
+    await Promise.all(
+      ["static", "interactive"].map((name) => readFile(join(output, `${name}.d.ts`), "utf8")),
+    )
+  ).join("\n");
   const usage = JSON.parse(
     await readFile(new URL("apps/docs/components/ui-component-usage.json", root), "utf8"),
   );
