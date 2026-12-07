@@ -1,13 +1,37 @@
 # Brand identity
 
-- **Paper** `#F8F7F3` is the main canvas. **Graphite** `#202626` carries text and primary actions.
-- **Petrol** `#175A63` frames media in the showcase. **Copper** `#B25841` carries the Chouket logo with petrol, and marks section cues, secondary actions and navigation progress.
-- **Newsreader** is upright and reserved for editorial headings. **Instrument Sans** carries body copy, navigation, buttons and task-oriented product screens.
-- For the two-tone Chouket identity, use `@chouket/weave-brand/vector/chouket.svg` (signature) or `@chouket/weave-brand/vector/chouket-mark.svg` (mark). Both pair petrol and copper.
-- On a dark background, use `chouket-dark.svg` or `chouket-mark-dark.svg`: the petrol turns light and the name turns ivory. With `data-theme`, give each image `.ck-brandmark--light` or `.ck-brandmark--dark` so that the right one shows.
-- Where SVG is not accepted, such as e-mail or social profiles, use the 224-pixel-high PNG copies in `@chouket/weave-brand/raster/`: `chouket.png`, `chouket-mark.png` and their `-dark` versions.
-- For app and PWA icons, use `@chouket/weave-brand/raster/app-icon-dark.png` and `@chouket/weave-brand/raster/app-icon-maskable.png`. Both are 512 × 512 and use the Chouket mark on graphite. The maskable icon has extra padding for system crops. Their SVG sources are `vector/app-icon-dark.svg` and `vector/app-icon-maskable.svg`.
-- Use an even grid, fine borders and neutral card surfaces. The paper-and-petrol composition and overlapping product previews carry the visual identity.
+Chouket's identity pairs warm paper and graphite with petrol showcase panels and small copper accents. Use an even grid, fine borders and neutral card surfaces. The paper-and-petrol composition and overlapping product previews carry the visual identity.
+
+## Colours
+
+| Colour | Value | Use |
+| --- | --- | --- |
+| Paper | `#F8F7F3` | Main canvas |
+| Graphite | `#202626` | Text and primary actions |
+| Petrol | `#175A63` | Frames media in the showcase |
+| Copper | `#B25841` | The Chouket logo with petrol, section cues, secondary actions and navigation progress |
+
+In an interface, use the colour roles of the [tokens](tokens.md) rather than these values.
+
+## Typefaces
+
+- **Newsreader** is upright and reserved for editorial headings.
+- **Instrument Sans** carries body copy, navigation, buttons and task-oriented product screens.
+
+## Logos
+
+The Chouket signature and mark pair petrol and copper. The files are in `@chouket/weave-brand`.
+
+- Signature: `vector/chouket.svg`
+- Mark: `vector/chouket-mark.svg`
+- Signature on a dark background: `vector/chouket-dark.svg`
+- Mark on a dark background: `vector/chouket-mark-dark.svg`
+- PNG copies, 224 pixels high, for places that do not accept SVG such as e-mail or social profiles: `raster/chouket.png`, `raster/chouket-mark.png` and their `-dark` versions
+- App and PWA icon: `raster/app-icon-dark.png`
+- Maskable app icon, with extra padding for system crops: `raster/app-icon-maskable.png`
+- Sources of the two app icons: `vector/app-icon-dark.svg` and `vector/app-icon-maskable.svg`
+
+On a dark background the petrol turns light and the name turns ivory. With `data-theme`, give each image `.ck-brandmark--light` or `.ck-brandmark--dark` so that the right one shows. The app icons are 512 × 512 and show the Chouket mark on graphite.
 
 ## Page structure and copy
 

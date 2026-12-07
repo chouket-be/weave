@@ -96,7 +96,9 @@ Add this object to the `actions` array.
 }
 ```
 
-The paths are relative to the project folder. Both files have a default export. Give the field a unique name that starts with a lowercase letter. `name`, `email`, `message` and `constructor` are reserved. The `editable` list makes the heading and the button text adjustable in Site.
+The paths are relative to the project folder. Both files have a default export. Give the field a unique name that starts with a lowercase letter. `name`, `email`, `message` and `constructor` are reserved.
+
+The `editable` list makes the heading and the button text adjustable in Site.
 
 Run `npm run studio` and open the copy. Select **Your request**, then **Interactions**. Choose **Check the topic and send** as the action. Check that the form triggers the action, that **Success** leads to the confirmation and that **Failure** leads to the feedback that keeps the input. Adapt the template's messages to mention the topic, then save the draft.
 

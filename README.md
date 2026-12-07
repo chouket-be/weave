@@ -91,7 +91,7 @@ Run `npm run check` for TypeScript, the component reference, unit tests, the bui
 
 ## Roadmap and decisions
 
-See the [roadmap](ROADMAP.md) and the [decisions](DECISIONS.md).
+See the [roadmap](ROADMAP.md) and the [decisions](DECISIONS.md). To change Weave itself, read [Contribute to Weave](CONTRIBUTING.md).
 
 ## Licenses
 

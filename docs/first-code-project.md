@@ -22,7 +22,9 @@ In Studio, choose **Open project** and select `my-callback`. Open the same folde
 
 ## 2. Add a time slot
 
-In `src/preferred-slot.ts`, add the pair `["evening", "Evening"]` to the list passed to the `for` loop. The first item is the value sent. The second is the visible label. The `change` listener already calls `setValue(select.value)`, and Weave stores the value under the name `preferredSlot` declared in `weave.json`.
+In `src/preferred-slot.ts`, add the pair `["evening", "Evening"]` to the list passed to the `for` loop. The first item is the value sent. The second is the visible label.
+
+The `change` listener already calls `setValue(select.value)`, and Weave stores the value under the name `preferredSlot` declared in `weave.json`.
 
 In `src/request-callback.ts`, add the same pair to the `slots` table. The action uses `fields.preferredSlot` to find the label. It inserts it into the message sent by `deliverRequest`. Save both files.
 
