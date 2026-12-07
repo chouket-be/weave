@@ -9,6 +9,7 @@
     "dev": "vite",
     "build": "vite build --base=./",
     "build:docs": "node scripts/build-docs.mjs",
+    "deploy:docs": "wrangler pages deploy dist-site --project-name weave --branch main",
     "studio": "npm run build && electron .",
     "site": "npm run build && node apps/site/server.mjs",
     "ui:docs": "node scripts/ui-docs.mjs --write",
@@ -39,7 +40,8 @@
     "react-markdown": "^10.1.0",
     "remark-gfm": "^4.0.1",
     "typescript": "7.0.2",
-    "vite": "8.4.1"
+    "vite": "8.4.1",
+    "wrangler": "4.171.1"
   },
   "workspaces": [
     "packages/*"
