@@ -347,10 +347,12 @@ export declare function MenuNote({ children }: {
     children: ReactNode;
 }): React.JSX.Element;
 /** An entry that leads to a page, with an optional mark (an icon in a tinted square) before its label. */
-export declare function MenuLink({ href, mark, tone, onClick, children, }: {
+export declare function MenuLink({ href, mark, tone, current, onClick, children, }: {
     href: string;
     mark?: ReactNode;
     tone?: string;
+    /** Marks the entry of the page being read. */
+    current?: boolean;
     onClick?: () => void;
     children: ReactNode;
 }): React.JSX.Element;
@@ -402,22 +404,38 @@ export declare function FileField({ label, chooseLabel, id, className, form, onC
     chooseLabel: string;
     className?: string;
 } & Pick<ComponentProps<"input">, "id" | "accept" | "multiple" | "name" | "form" | "required" | "disabled" | "aria-describedby" | "aria-invalid" | "onChange">): React.JSX.Element;
+type DocumentLink = {
+    label: string;
+    href: string;
+    current?: boolean;
+    /** Consecutive links with the same group are listed under its title. */
+    group?: string;
+};
+type DocumentBrand = {
+    name: string;
+    mark?: string;
+    /** Replaces `mark` in the dark theme. */
+    markDark?: string;
+    /** Makes the brand a link, usually to the home page of the site. */
+    href?: string;
+};
+/**
+ * The header of a `DocumentLayout`: brand, status and tools. Use it alone to give a page that is not built with
+ * `DocumentLayout` the same header as the rest of the site.
+ */
+export declare function DocumentHeader({ brand, status, tools, }: {
+    brand: DocumentBrand;
+    /** Shown once beside the brand, such as the version and its release status. */
+    status?: ReactNode;
+    tools?: ReactNode;
+}): React.JSX.Element;
 export declare function DocumentLayout({ brand, status, tools, navigationLabel, links, skipLabel, mainId, aside, children, }: {
-    /** `markDark` replaces `mark` in the dark theme. */
-    brand: {
-        name: string;
-        mark?: string;
-        markDark?: string;
-    };
+    brand: DocumentBrand;
     /** Shown once beside the brand, such as the version and its release status. */
     status?: ReactNode;
     tools?: ReactNode;
     navigationLabel: string;
-    links: readonly {
-        label: string;
-        href: string;
-        current?: boolean;
-    }[];
+    links: readonly DocumentLink[];
     skipLabel: string;
     mainId?: string;
     /**
@@ -466,5 +484,18 @@ export declare function CodeBlock({ children, label, }: {
 export declare function Disclosure({ summary, children, }: {
     summary: ReactNode;
     children: ReactNode;
+}): React.JSX.Element;
+export type ThemeChoice = "system" | "light" | "dark";
+/** The storage key shared by every page that offers a ThemeSelect, so a choice carries from page to page. */
+export declare const themeStorageKey = "ck-theme";
+/**
+ * Chooses the light or dark theme, or follows the system, and remembers the choice under `storageKey`. Place it
+ * in the header. To avoid a flash of the wrong theme, set `data-theme` on `<html>` from the same key before the
+ * page renders.
+ */
+export declare function ThemeSelect({ label, choices, storageKey, }: {
+    label?: string;
+    choices?: Record<ThemeChoice, string>;
+    storageKey?: string;
 }): React.JSX.Element;
 export {};

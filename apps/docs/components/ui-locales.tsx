@@ -4,6 +4,8 @@ import React, { useState } from "react";
 import { createRoot } from "react-dom/client";
 import {
   Button,
+  DocumentLayout,
+  PageHead,
   Confirm,
   Dialog,
   Field,
@@ -15,7 +17,10 @@ import {
   Switch,
 } from "@chouket/weave-ui/components";
 import "@chouket/weave-ui/styles.css";
+import "@chouket/weave-ui/documentation.css";
 import "./ui-primitives.css";
+import { docsPath } from "../paths";
+import { SiteTools, siteBrand, siteLinks, siteStatus } from "../site";
 
 const locales = {
   fr: {
@@ -159,12 +164,24 @@ function Locale({ lang }: { lang: keyof typeof locales }) {
   );
 }
 
-createRoot(document.getElementById("specimens")!).render(
-  <>
-    <header>
-      <h1>Weave UI in other languages</h1>
-    </header>
-    <Locale lang="fr" />
-    <Locale lang="nl" />
-  </>,
+createRoot(document.getElementById("ui-locales")!).render(
+  <DocumentLayout
+    brand={siteBrand}
+    status={siteStatus}
+    navigationLabel="Documentation"
+    skipLabel="Skip to content"
+    links={siteLinks(docsPath("/components/ui-locales.html"))}
+    tools={<SiteTools />}
+    aside={null}
+  >
+    <div id="specimens" className="locale-specimens">
+      <PageHead
+        title="Components in other languages"
+        lead="Every visible label of Weave UI comes from the application. These specimens render the same components with French and Dutch labels."
+        editorial
+      />
+      <Locale lang="fr" />
+      <Locale lang="nl" />
+    </div>
+  </DocumentLayout>,
 );

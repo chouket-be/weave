@@ -1,4 +1,5 @@
 import React, {
+  Fragment,
   useId,
   useEffect,
   useLayoutEffect,
@@ -1064,17 +1065,25 @@ export function MenuLink({
   href,
   mark,
   tone,
+  current,
   onClick,
   children,
 }: {
   href: string;
   mark?: ReactNode;
   tone?: string;
+  /** Marks the entry of the page being read. */
+  current?: boolean;
   onClick?: () => void;
   children: ReactNode;
 }) {
   return (
-    <a className="ck-ui-menu__item" href={href} onClick={onClick}>
+    <a
+      className="ck-ui-menu__item"
+      href={href}
+      aria-current={current ? "location" : undefined}
+      onClick={onClick}
+    >
       {mark && (
         <span className="ck-ui-menu__mark" data-tone={tone}>
           {mark}
@@ -1483,6 +1492,89 @@ export function FileField({
   );
 }
 
+type DocumentLink = {
+  label: string;
+  href: string;
+  current?: boolean;
+  /** Consecutive links with the same group are listed under its title. */
+  group?: string;
+};
+
+function groupLinks(links: readonly DocumentLink[]) {
+  const groups: { group?: string; links: DocumentLink[] }[] = [];
+  for (const link of links) {
+    const last = groups.at(-1);
+    if (last && last.group === link.group) last.links.push(link);
+    else groups.push({ group: link.group, links: [link] });
+  }
+  return groups;
+}
+
+type DocumentBrand = {
+  name: string;
+  mark?: string;
+  /** Replaces `mark` in the dark theme. */
+  markDark?: string;
+  /** Makes the brand a link, usually to the home page of the site. */
+  href?: string;
+};
+
+/**
+ * The header of a `DocumentLayout`: brand, status and tools. Use it alone to give a page that is not built with
+ * `DocumentLayout` the same header as the rest of the site.
+ */
+export function DocumentHeader({
+  brand,
+  status,
+  tools,
+}: {
+  brand: DocumentBrand;
+  /** Shown once beside the brand, such as the version and its release status. */
+  status?: ReactNode;
+  tools?: ReactNode;
+}) {
+  const identity = (
+    <>
+      {brand.mark && (
+        <img
+          src={brand.mark}
+          alt=""
+          width={28}
+          height={24}
+          className={brand.markDark ? "ck-ui-document__mark--light" : undefined}
+        />
+      )}
+      {brand.markDark && (
+        <img
+          src={brand.markDark}
+          alt=""
+          width={28}
+          height={24}
+          className="ck-ui-document__mark--dark"
+        />
+      )}
+      {brand.name}
+    </>
+  );
+  return (
+    <header className="ck-ui-document__header">
+      <div className="ck-ui-document__bar">
+        <div className="ck-ui-document__brand">
+          {brand.href ? (
+            <a className="ck-ui-document__home" href={brand.href}>
+              {identity}
+            </a>
+          ) : (
+            identity
+          )}
+          {status && <span className="ck-ui-document__status">{status}</span>}
+        </div>
+        {tools}
+      </div>
+    </header>
+  );
+}
+
 export function DocumentLayout({
   brand,
   status,
@@ -1494,13 +1586,12 @@ export function DocumentLayout({
   aside,
   children,
 }: {
-  /** `markDark` replaces `mark` in the dark theme. */
-  brand: { name: string; mark?: string; markDark?: string };
+  brand: DocumentBrand;
   /** Shown once beside the brand, such as the version and its release status. */
   status?: ReactNode;
   tools?: ReactNode;
   navigationLabel: string;
-  links: readonly { label: string; href: string; current?: boolean }[];
+  links: readonly DocumentLink[];
   skipLabel: string;
   mainId?: string;
   /**
@@ -1512,6 +1603,18 @@ export function DocumentLayout({
   children: ReactNode;
 }) {
   const id = useId();
+  const groups = groupLinks(links);
+  const linkList = (items: readonly DocumentLink[], labelledBy?: string) => (
+    <ul aria-labelledby={labelledBy}>
+      {items.map(({ href, label, current }) => (
+        <li key={href}>
+          <Link href={href} aria-current={current ? "location" : undefined}>
+            {label}
+          </Link>
+        </li>
+      ))}
+    </ul>
+  );
   return (
     <div
       className="ck-ui ck-ui-document"
@@ -1520,58 +1623,43 @@ export function DocumentLayout({
       <a className="ck-ui-document__skip" href={"#" + mainId}>
         {skipLabel}
       </a>
-      <header className="ck-ui-document__header">
-        <div className="ck-ui-document__bar">
-          <div className="ck-ui-document__brand">
-            {brand.mark && (
-              <img
-                src={brand.mark}
-                alt=""
-                width={28}
-                height={24}
-                className={brand.markDark ? "ck-ui-document__mark--light" : undefined}
-              />
-            )}
-            {brand.markDark && (
-              <img
-                src={brand.markDark}
-                alt=""
-                width={28}
-                height={24}
-                className="ck-ui-document__mark--dark"
-              />
-            )}
-            {brand.name}
-            {status && (
-              <span className="ck-ui-document__status">{status}</span>
-            )}
-          </div>
-          {tools}
-        </div>
-      </header>
+      <DocumentHeader brand={brand} status={status} tools={tools} />
       <div className="ck-ui-document__layout">
         <nav className="ck-ui-document__sidebar" aria-label={navigationLabel}>
-          <ul>
-            {links.map(({ href, label, current }) => (
-              <li key={href}>
-                <Link
-                  href={href}
-                  aria-current={current ? "location" : undefined}
+          {groups.map(({ group, links: items }, index) =>
+            group ? (
+              <div className="ck-ui-document__group" key={group + index}>
+                <p
+                  className="ck-ui-document__group-title"
+                  id={`${id}-group-${index}`}
                 >
-                  {label}
-                </Link>
-              </li>
-            ))}
-          </ul>
+                  {group}
+                </p>
+                {linkList(items, `${id}-group-${index}`)}
+              </div>
+            ) : (
+              <Fragment key={index}>{linkList(items)}</Fragment>
+            ),
+          )}
         </nav>
         <div className="ck-ui-document__menu">
           <Menu id={id} button={navigationLabel} align="start">
             {(close) => (
               <nav aria-label={navigationLabel}>
-                {links.map(({ href, label }) => (
-                  <MenuLink key={href} href={href} onClick={close}>
-                    {label}
-                  </MenuLink>
+                {groups.map(({ group, links: items }, index) => (
+                  <Fragment key={(group ?? "") + index}>
+                    {group && <MenuTitle>{group}</MenuTitle>}
+                    {items.map(({ href, label, current }) => (
+                      <MenuLink
+                        key={href}
+                        href={href}
+                        current={current}
+                        onClick={close}
+                      >
+                        {label}
+                      </MenuLink>
+                    ))}
+                  </Fragment>
                 ))}
               </nav>
             )}
@@ -1716,5 +1804,68 @@ export function Disclosure({
       <summary>{summary}</summary>
       <Stack>{children}</Stack>
     </details>
+  );
+}
+
+export type ThemeChoice = "system" | "light" | "dark";
+
+/** The storage key shared by every page that offers a ThemeSelect, so a choice carries from page to page. */
+export const themeStorageKey = "ck-theme";
+
+function readTheme(storageKey: string): ThemeChoice {
+  try {
+    const saved = localStorage.getItem(storageKey);
+    return saved === "light" || saved === "dark" ? saved : "system";
+  } catch {
+    return "system";
+  }
+}
+
+function applyTheme(theme: ThemeChoice) {
+  if (theme === "system") delete document.documentElement.dataset.theme;
+  else document.documentElement.dataset.theme = theme;
+}
+
+/**
+ * Chooses the light or dark theme, or follows the system, and remembers the choice under `storageKey`. Place it
+ * in the header. To avoid a flash of the wrong theme, set `data-theme` on `<html>` from the same key before the
+ * page renders.
+ */
+export function ThemeSelect({
+  label = "Theme",
+  choices = { system: "System", light: "Light", dark: "Dark" },
+  storageKey = themeStorageKey,
+}: {
+  label?: string;
+  choices?: Record<ThemeChoice, string>;
+  storageKey?: string;
+}) {
+  const [theme, setTheme] = useState<ThemeChoice>("system");
+  useEffect(() => {
+    const saved = readTheme(storageKey);
+    setTheme(saved);
+    applyTheme(saved);
+  }, [storageKey]);
+  return (
+    <Field label={label} inline className="ck-ui-theme-select">
+      <Select
+        value={theme}
+        options={(["system", "light", "dark"] as const).map((value) => ({
+          value,
+          label: choices[value],
+        }))}
+        onChange={(event) => {
+          const next = event.target.value as ThemeChoice;
+          setTheme(next);
+          applyTheme(next);
+          try {
+            if (next === "system") localStorage.removeItem(storageKey);
+            else localStorage.setItem(storageKey, next);
+          } catch {
+            /* storage may be unavailable */
+          }
+        }}
+      />
+    </Field>
   );
 }

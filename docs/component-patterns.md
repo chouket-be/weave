@@ -1,6 +1,6 @@
 # Component patterns
 
-Load tokens and fonts before the component and brand styles. The showroom, `apps/docs/components/index.html`, uses the primitives below. Import the full foundation with `@chouket/weave-ui/foundation.css`.
+Load tokens and fonts before the component and brand styles. The [showroom](/components/index.html) uses the primitives below. Import the full foundation with `@chouket/weave-ui/foundation.css`.
 
 | Pattern | Classes and feedback |
 | --- | --- |

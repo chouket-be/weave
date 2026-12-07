@@ -1,7 +1,14 @@
-.showroom-header {
+/* The documentation header and the section bar stay together at the top. */
+.showroom-top {
   position: sticky;
   inset-block-start: 0;
   z-index: 2;
+}
+.showroom-top .ck-ui-document__header {
+  position: static;
+}
+.showroom-header {
+  position: relative;
   background: var(--ck-bg);
   border-block-end: 1px solid var(--ck-border);
 }
@@ -12,6 +19,7 @@
   gap: var(--ck-space-3) var(--ck-space-6);
 }
 .shell-row { justify-content: space-between; min-block-size: 4.25rem; }
+.showroom-header .shell-row { min-block-size: 3rem; }
 .ck-section-nav a { font-weight: 650; text-decoration: none; }
 .showroom-header .ck-section-nav { position: relative; }
 .showroom-header .ck-section-nav a[aria-current="location"] { text-decoration: none; }

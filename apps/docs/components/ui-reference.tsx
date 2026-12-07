@@ -24,7 +24,7 @@ const usage: Partial<Record<string, Record<Language, string>>> = componentUsage;
 
 const groups = {
   actions:
-    "Button IconButton Field Label FieldHelp FieldError Input Select Textarea Checkbox Switch Choice ChoiceGroup ActionBar Form FormGrid SuggestionField FileField".split(
+    "Button IconButton Field Label FieldHelp FieldError Input Select Textarea Checkbox Switch Choice ChoiceGroup ActionBar Form FormGrid SuggestionField FileField ThemeSelect".split(
       " ",
     ),
   navigation:
@@ -40,7 +40,7 @@ const groups = {
       " ",
     ),
   layout:
-    "DocumentLayout Section Text Stack Inline Grid Card ContentList CodeBlock Disclosure".split(
+    "DocumentLayout DocumentHeader Section Text Stack Inline Grid Card ContentList CodeBlock Disclosure".split(
       " ",
     ),
 };

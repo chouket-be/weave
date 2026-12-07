@@ -1,5 +1,3 @@
-# Weave documentation
+# Overview
 
-From your first page to TypeScript components, pick the guide that matches your project.
-
-To browse every React component with its properties and live examples, open the [component guide](/components/ui.html). The [showroom](/components/index.html) presents the Chouket identity, and the [component pages in other languages](/components/ui-locales.html) render the same components with French and Dutch labels.
+Weave builds pages and applications from a `weave.json` project, TypeScript entries and the Weave UI components. Start with a project you can run in a few minutes, then follow the path that matches your work.

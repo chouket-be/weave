@@ -39,7 +39,10 @@
     "en": "Reveal optional content without leaving the page. Give the summary a label that describes the content."
   },
   "DocumentLayout": {
-    "en": "Compose a reference page with a header, controls, responsive navigation and a skip link. Give brand.markDark when the mark needs another version on a dark background. Use status for the version shown once beside the brand, and aside for a column beside the content from 1200 px, such as a table of contents; repeat it in the content for narrower screens, and pass null on pages without one so the columns stay put."
+    "en": "Compose a reference page with a header, controls, responsive navigation and a skip link. Give brand.markDark when the mark needs another version on a dark background, and brand.href to link the brand to the home page. Give links a group to list them under a title in the sidebar and the phone menu; consecutive links share a group. Use status for the version shown once beside the brand, and aside for a column beside the content from 1200 px, such as a table of contents; repeat it in the content for narrower screens, and pass null on pages without one so the columns stay put."
+  },
+  "DocumentHeader": {
+    "en": "Give a page that is not built with DocumentLayout the same header as the rest of the site: brand, status and tools. Give brand.href to link the brand to the home page."
   },
   "EmptyState": {
     "en": "Explain an empty list, a first visit or a search with no results. Offer the action people need at that point."
@@ -105,7 +108,7 @@
     "en": "Submit a form action from a menu. Put the button inside its form."
   },
   "MenuLink": {
-    "en": "Open another page from a menu. Wire the close callback for in-page navigation."
+    "en": "Open another page from a menu. Wire the close callback for in-page navigation. Set current on the entry of the page being read."
   },
   "MenuNote": {
     "en": "Add contextual information in a menu, such as the account name."
@@ -190,5 +193,11 @@
   },
   "useDisclosure": {
     "en": "Control a custom disclosure that closes on Escape or an outside click. Attach the root and toggle refs."
+  },
+  "ThemeSelect": {
+    "en": "Let people choose the light or dark theme, or follow the system, from the header. The choice is stored under themeStorageKey so it carries across pages; set data-theme on <html> from that key before the first paint to avoid a flash. Give label and choices in the application's language."
+  },
+  "themeStorageKey": {
+    "en": "The localStorage key where ThemeSelect remembers the theme. Read it in an inline script in <head> to apply the saved theme before the page renders."
   }
 }

@@ -1,6 +1,8 @@
 import {
   Children,
+  createContext,
   isValidElement,
+  useContext,
   useEffect,
   useState,
   type ComponentProps,
@@ -9,33 +11,31 @@ import {
 import Markdown, { type Components, type ExtraProps } from "react-markdown";
 import remarkGfm from "remark-gfm";
 import {
-  Button,
   Card,
   CodeBlock,
   ContentList,
   Disclosure,
   DocumentLayout,
-  Input,
   Link,
   PageHead,
   Section,
   Stack,
   Status,
-  StatusPill,
   Text,
 } from "@chouket/weave-ui/components";
 import {
   DocumentationArticle,
   DocumentationImage,
-  DocumentationSearch,
+  DocumentationSwatches,
   DocumentationTable,
+  DocumentationTypefaces,
 } from "@chouket/weave-ui/documentation";
-import mark from "@chouket/weave-brand/weave/weave-mark.svg?inline";
-import markDark from "@chouket/weave-brand/weave/weave-mark-dark.svg?inline";
+import { palette } from "@chouket/weave-tokens";
 import { ApiReference, normalizeSearch, searchApi } from "./ApiReference";
 import { guides, headingId, resolveDocumentationHref } from "./content";
 import { docsPath } from "./paths";
-import { version } from "../../packages/ui/package.json";
+import { guideExcerpt } from "./search";
+import { SiteTools, siteBrand, siteLinks, siteStatus } from "./site";
 
 function headingText(children: ReactNode): string {
   return Children.toArray(children)
@@ -47,15 +47,49 @@ function headingText(children: ReactNode): string {
     .join("");
 }
 
+// Content shown under a heading of a guide, by heading id, such as the swatches under "Colours".
+const GuideExtras = createContext<Record<string, ReactNode>>({});
+
+const brandExtras: Record<string, ReactNode> = {
+  colours: (
+    <DocumentationSwatches
+      colours={[
+        { name: "Paper", value: palette.paper },
+        { name: "Graphite", value: palette.graphite },
+        { name: "Petrol", value: palette.petrol },
+        { name: "Copper", value: palette["copper-line"] },
+      ]}
+    />
+  ),
+  typefaces: (
+    <DocumentationTypefaces
+      typefaces={[
+        {
+          name: "Newsreader",
+          family: "var(--ck-font-serif)",
+          role: "Editorial headings",
+        },
+        {
+          name: "Instrument Sans",
+          family: "var(--ck-font-sans)",
+          role: "Reading, controls and product screens",
+        },
+      ]}
+    />
+  ),
+};
+
 function GuideHeading({ children, node }: ComponentProps<"h2"> & ExtraProps) {
   const Heading = node?.tagName === "h3" ? "h3" : "h2";
+  const id = headingId(headingText(children));
+  const extra = useContext(GuideExtras)[id];
   return (
-    <Heading
-      className="ck-ui-section ck-ui-section__heading"
-      id={headingId(headingText(children))}
-    >
-      {children}
-    </Heading>
+    <>
+      <Heading className="ck-ui-section ck-ui-section__heading" id={id}>
+        {children}
+      </Heading>
+      {extra}
+    </>
   );
 }
 
@@ -88,11 +122,13 @@ const markdownComponents: Components = {
   table: ({ node: _node, ...props }) => <DocumentationTable {...props} />,
 };
 
+function searchQuery() {
+  return new URLSearchParams(location.search).get("q")?.trim() ?? "";
+}
+
 function SearchResults() {
   const [query, setQuery] = useState("");
-  useEffect(() => {
-    setQuery(new URLSearchParams(location.search).get("q")?.trim() ?? "");
-  }, []);
+  useEffect(() => setQuery(searchQuery()), []);
 
   if (!query)
     return <Text>Enter a word or a phrase to find a guide.</Text>;
@@ -117,41 +153,91 @@ function SearchResults() {
           : `No result for “${query}”`}
       </Status>
       {results.length > 0 && (
-        <ContentList
-          items={results.map(({ href, title }) => (
-            <Link key={href} href={href}>
-              {title}
-            </Link>
-          ))}
-        />
+        <Section title="Guides">
+          <ul className="weave-documentation-results">
+            {results.map(({ href, title, markdown }) => (
+              <li key={href}>
+                <Link href={href}>{title}</Link>
+                <Text tone="muted">
+                  {guideExcerpt(markdown, terms).map(({ text, match }, index) =>
+                    match ? <strong key={index}>{text}</strong> : text,
+                  )}
+                </Text>
+              </li>
+            ))}
+          </ul>
+        </Section>
       )}
       {matches.length > 0 && (
-        <ContentList
-          items={matches.map(({ id, name, path }) => (
-            <Link key={id} href={docsPath(`/api-reference/#${id}`)}>
-              <code>{name}</code> · {path}
-            </Link>
-          ))}
-        />
+        <Section title="API">
+          <ContentList
+            items={matches.map(({ id, name, path }) => (
+              <Link key={id} href={docsPath(`/api-reference/#${id}`)}>
+                <code>{name}</code> · {path}
+              </Link>
+            ))}
+          />
+        </Section>
       )}
     </Stack>
   );
 }
 
-function GuideDirectory() {
+// The home page offers one main action, then three paths through the documentation.
+const homePaths = [
+  {
+    title: "Build pages",
+    description:
+      "Compose a page in Studio, add TypeScript fields and actions, and publish it with Site.",
+    group: "Start",
+  },
+  {
+    title: "Look up the API",
+    description: "Find the exports, the React entry points and the CSS patterns.",
+    group: "Reference",
+  },
+  {
+    title: "Design system",
+    description:
+      "Apply the Chouket identity, the tokens and the accessibility checks, and browse the components.",
+    group: "Design system",
+  },
+];
+
+function HomePaths() {
+  const links = siteLinks("").filter(({ href }) => href !== docsPath("/"));
+  const upgrade = links.find(({ group }) => group === "Upgrade");
   return (
-    <Stack>
-      {guides
-        .filter(({ slug }) => slug !== "index")
-        .map(({ href, label, description }) => (
-          <Card key={href}>
-            <Section
-              title={<Link href={href}>{label}</Link>}
-              description={description}
+    <div className="weave-documentation-paths">
+      <a
+        className="ck-ui-button weave-documentation-start"
+        data-tone="primary"
+        href={docsPath("/first-code-project/")}
+      >
+        Start with your first project
+      </a>
+      {homePaths.map(({ title, description, group }) => (
+        <Card key={group}>
+          <Section title={title} description={description}>
+            <ContentList
+              items={links
+                .filter((link) => link.group === group)
+                .map(({ href, label }) => (
+                  <Link key={href} href={href}>
+                    {label}
+                  </Link>
+                ))}
             />
-          </Card>
-        ))}
-    </Stack>
+          </Section>
+        </Card>
+      ))}
+      {upgrade && (
+        <Text>
+          Already using Weave UI?{" "}
+          <Link href={upgrade.href}>{upgrade.label}</Link>
+        </Text>
+      )}
+    </div>
   );
 }
 
@@ -173,19 +259,20 @@ export function Documentation({ page }: { page: string }) {
   const isHome = page === "index";
   const guide = guides.find(({ slug }) => slug === page);
   const title =
-    guide?.title ?? (page === "search" ? "Search" : "Page not found");
+    guide?.title ?? (page === "search" ? "Search results" : "Page not found");
   const contents = guide && guide.sections.length > 0;
+  // The header field shows the query of the search page, which only the browser knows.
+  const [query, setQuery] = useState("");
+  useEffect(() => {
+    if (page === "search") setQuery(searchQuery());
+  }, [page]);
 
   return (
     <DocumentLayout
-      brand={{ name: "Weave", mark, markDark }}
+      brand={siteBrand}
       navigationLabel="Documentation"
       skipLabel="Skip to content"
-      status={
-        <>
-          {`Version ${version}`} <StatusPill tone="warning">Alpha</StatusPill>
-        </>
-      }
+      status={siteStatus}
       aside={
         contents ? (
           <nav className="weave-documentation-contents" aria-label="In this guide">
@@ -194,23 +281,8 @@ export function Documentation({ page }: { page: string }) {
           </nav>
         ) : null
       }
-      links={guides.map(({ slug, label, href }) => ({
-        href,
-        label,
-        current: slug === page,
-      }))}
-      tools={
-        <DocumentationSearch action={docsPath("/search/")}>
-          <Input
-            type="search"
-            name="q"
-            aria-label="Search the guides"
-            placeholder="Word or phrase"
-            required
-          />
-          <Button type="submit">Search</Button>
-        </DocumentationSearch>
-      }
+      links={siteLinks(guide?.href ?? "")}
+      tools={<SiteTools query={query} />}
     >
       <div
         className="ck-ui-section weave-documentation-head"
@@ -227,10 +299,15 @@ export function Documentation({ page }: { page: string }) {
       </div>
       {guide ? (
         <DocumentationArticle aria-label={title}>
-          <Markdown components={markdownComponents} remarkPlugins={[remarkGfm]}>
-            {guide.markdown}
-          </Markdown>
-          {isHome && <GuideDirectory />}
+          <GuideExtras.Provider value={page === "brand" ? brandExtras : {}}>
+            <Markdown
+              components={markdownComponents}
+              remarkPlugins={[remarkGfm]}
+            >
+              {guide.markdown}
+            </Markdown>
+          </GuideExtras.Provider>
+          {isHome && <HomePaths />}
           {page === "api-reference" && <ApiReference />}
         </DocumentationArticle>
       ) : page === "search" ? (

@@ -5,15 +5,17 @@ export const copy = {
     modes: ["System", "Light", "Dark"],
     skip: "Skip to content",
     navigation: "Documentation",
+    title: "Component guide",
+    onThisPage: "On this page",
     introduction:
-      "Components, tokens and screen patterns for Chouket applications. They ship with Weave UI.",
+      "Every Weave UI component with its properties, live examples and the screen patterns they compose.",
     start: "Get started",
     build: "Build a screen",
     install: "Install in a React 19 application",
     installHelp:
       "Weave UI brings the engine, the design tokens and the logos with it. Weave is in alpha: pin an exact version and read the changelog before updating.",
     setup:
-      "Load the tokens and fonts, then the Chouket UI stylesheet. Place the React components inside a surface with the ck-ui class.",
+      "Load the tokens and fonts, then the Weave UI stylesheet. Place the React components inside a surface with the ck-ui class.",
     components: "Components",
     search: "Find a component",
     searchHint: "Use, name or property",

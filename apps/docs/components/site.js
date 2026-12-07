@@ -11,7 +11,7 @@ if (themeButton) {
   };
 
   try {
-    const saved = localStorage.getItem('chouket-theme');
+    const saved = localStorage.getItem('ck-theme');
     if (saved === 'light' || saved === 'dark') root.dataset.theme = saved;
   } catch { /* storage may be unavailable */ }
   updateThemeButton();
@@ -19,7 +19,7 @@ if (themeButton) {
   themeButton.addEventListener('click', () => {
     const next = nextTheme();
     root.dataset.theme = next;
-    try { localStorage.setItem('chouket-theme', next); } catch { /* storage may be unavailable */ }
+    try { localStorage.setItem('ck-theme', next); } catch { /* storage may be unavailable */ }
     updateThemeButton();
   });
 }

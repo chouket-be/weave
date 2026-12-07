@@ -78,3 +78,9 @@ body {
 #specimens * {
   box-sizing: border-box;
 }
+
+/* Inside the documentation layout, the specimens follow the main column. */
+#specimens.locale-specimens {
+  margin: 0;
+  padding: 0;
+}

@@ -134,3 +134,106 @@
 .ck-ui .weave-documentation-article .ck-ui-card .ck-ui-link:hover {
   text-decoration: underline;
 }
+
+/* Search and theme share the header: on one row from 900 px; on phones the theme joins the brand row. */
+.ck-ui .weave-documentation-tools {
+  display: contents;
+}
+
+@media (width < 900px) {
+  .ck-ui .weave-documentation-tools .weave-documentation-search {
+    order: 2;
+    inline-size: 100%;
+  }
+}
+
+@media (min-width: 900px) {
+  .ck-ui .weave-documentation-tools {
+    display: flex;
+    align-items: center;
+    gap: var(--ck-space-5);
+  }
+
+  .ck-ui .weave-documentation-tools .weave-documentation-search {
+    inline-size: var(--ck-layout-menu-wide);
+  }
+}
+
+/* Search results: each guide with the sentence that holds the searched words. */
+.ck-ui .weave-documentation-results {
+  display: grid;
+  gap: var(--ck-space-4);
+  max-inline-size: var(--ck-layout-reading);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ck-ui .weave-documentation-results > li {
+  display: grid;
+  gap: var(--ck-space-1);
+}
+
+.ck-ui .weave-documentation-results .ck-ui-link {
+  font-weight: 650;
+}
+
+.ck-ui .weave-documentation-results strong {
+  color: var(--ck-text);
+}
+
+/* Identity specimens: colour swatches and typefaces. */
+.ck-ui :is(.weave-documentation-swatches, .weave-documentation-typefaces) {
+  display: grid;
+  gap: var(--ck-space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ck-ui .weave-documentation-swatches {
+  grid-template-columns: repeat(auto-fit, minmax(8rem, 1fr));
+}
+
+.ck-ui .weave-documentation-swatches > li {
+  display: grid;
+  gap: var(--ck-space-1);
+}
+
+.ck-ui .weave-documentation-swatch {
+  display: block;
+  block-size: var(--ck-space-16);
+  border: 1px solid var(--ck-border);
+  border-radius: var(--ck-radius-sm);
+}
+
+.ck-ui .weave-documentation-typefaces {
+  grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+}
+
+.ck-ui .weave-documentation-typefaces > li {
+  display: grid;
+  gap: var(--ck-space-2);
+  padding: var(--ck-space-4);
+  border: 1px solid var(--ck-border);
+  border-radius: var(--ck-radius-sm);
+  background: var(--ck-surface);
+  color: var(--ck-text-muted);
+}
+
+.ck-ui .weave-documentation-typeface {
+  color: var(--ck-heading);
+  font-size: var(--ck-font-size-2xl);
+  line-height: 1.2;
+}
+
+/* The main action of the home page. */
+.ck-ui a.weave-documentation-start {
+  justify-self: start;
+  text-decoration: none;
+}
+
+.ck-ui .weave-documentation-paths {
+  display: grid;
+  gap: var(--ck-space-4);
+}

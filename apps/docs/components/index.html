@@ -3,37 +3,38 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Chouket Design System</title>
-  <link rel="icon" href="../../../packages/brand/vector/chouket-mark.svg" type="image/svg+xml" media="(prefers-color-scheme: light)">
-  <link rel="icon" href="../../../packages/brand/vector/chouket-mark-dark.svg" type="image/svg+xml" media="(prefers-color-scheme: dark)">
+  <title>Showroom · Weave documentation</title>
+  <link rel="icon" href="../../../packages/brand/weave/weave-mark.svg" type="image/svg+xml" media="(prefers-color-scheme: light)">
+  <link rel="icon" href="../../../packages/brand/weave/weave-mark-dark.svg" type="image/svg+xml" media="(prefers-color-scheme: dark)">
   <link rel="stylesheet" href="../../../packages/ui/styles/index.css">
   <link rel="stylesheet" href="./site.css">
+  <!-- Apply the saved theme before the first paint (ThemeSelect, key ck-theme). -->
+  <script>try{var t=localStorage.getItem("ck-theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}</script>
   <script type="module" src="./site.js"></script>
+  <script type="module" src="./site-header.tsx"></script>
 </head>
 <body id="top">
   <a class="ck-skip" href="#main">Skip to content</a>
-  <header class="showroom-header">
+  <!-- The documentation header (site-header.tsx), then the showroom's own section bar. -->
+  <div class="showroom-top">
+    <div class="ck-ui" id="site-header"></div>
+  <div class="showroom-header">
     <div class="ck-container shell-row">
-      <a class="ck-lockup" href="#top">
-        <img class="ck-brandmark ck-brandmark--light" src="../../../packages/brand/vector/chouket-mark.svg" alt="" width="97" height="56">
-        <img class="ck-brandmark ck-brandmark--dark" src="../../../packages/brand/vector/chouket-mark-dark.svg" alt="" width="97" height="56">
-        <strong class="ck-lockup__name">Chouket</strong>
-      </a>
-      <nav class="ck-section-nav" aria-label="Main navigation">
+      <nav class="ck-section-nav" aria-label="Showroom sections">
         <a href="#identity">Identity</a>
         <a href="#components">Components</a>
         <a href="#patterns">Patterns</a>
       </nav>
-      <button class="ck-btn ck-btn--outline ck-btn--sm" type="button" data-theme-toggle aria-label="Switch to dark theme"><span data-theme-label>Dark</span></button>
     </div>
     <div class="showroom-progress" aria-hidden="true"></div>
-  </header>
+  </div>
+  </div>
 
   <main id="main" class="ck-container" tabindex="-1">
     <section class="showroom-hero" aria-labelledby="showcase-heading">
       <div>
-        <h1 class="ck-display" id="showcase-heading">Chouket Design System</h1>
-        <p class="ck-lead">The visual identity and interface patterns behind Chouket’s applications and websites.</p>
+        <h1 class="ck-display" id="showcase-heading">Showroom</h1>
+        <p class="ck-lead">The Chouket identity and the CSS patterns of Weave UI, live on one page.</p>
         <a class="ck-btn ck-btn--primary" href="#components">Explore components</a>
       </div>
       <figure class="ck-showcase showcase-panel">
@@ -110,7 +111,7 @@
   </main>
   <footer class="showroom-footer">
     <div class="ck-container shell-row">
-      <a class="ck-lockup" href="#top"><strong class="ck-lockup__name">Chouket</strong></a>
+      <a class="ck-lockup" href="/docs/"><strong class="ck-lockup__name">Weave documentation</strong></a>
       <a href="/docs/brand/">Brand and UX guidance</a>
       <a class="ck-text-action" href="#top">Back to top ↑</a>
     </div>

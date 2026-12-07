@@ -1,4 +1,4 @@
-# Code a first Weave project
+# Code a first project
 
 Start from a copy of the callback project to write TypeScript, then check what Weave runs at each step. The repository provides Studio, the Site server and the template's two sources. Open the repository in your editor and use Node 26.
 
@@ -22,7 +22,9 @@ In Studio, choose **Open project** and select `my-callback`. Open the same folde
 
 ## 2. Add a time slot
 
-In `src/preferred-slot.ts`, add the pair `["evening", "Evening"]` to the list passed to the `for` loop. The first item is the value sent. The second is the visible label. The `change` listener already calls `setValue(select.value)`, and Weave stores the value under the name `preferredSlot` declared in `weave.json`.
+In `src/preferred-slot.ts`, add the pair `["evening", "Evening"]` to the list passed to the `for` loop. The first item is the value sent. The second is the visible label.
+
+The `change` listener already calls `setValue(select.value)`, and Weave stores the value under the name `preferredSlot` declared in `weave.json`.
 
 In `src/request-callback.ts`, add the same pair to the `slots` table. The action uses `fields.preferredSlot` to find the label. It inserts it into the message sent by `deliverRequest`. Save both files.
 

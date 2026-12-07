@@ -66,7 +66,14 @@ WEAVE_PROJECT="$HOME/weave-contact/weave.json" npm run site
 
 ![Site editor after publishing the Contact form block with the heading Write to us](screenshots/site-editor.png)
 
-To check a submission from the published page, give the Site process `WEAVE_CONTACT_URL`, the address of an HTTP receiver that accepts a JSON `POST` with `name`, `email` and `message`, and `WEAVE_CONTACT_TOKEN`, which Site sends as a bearer token. The receiver answers `201` when it accepts the request. With the template's flow, a successful submission shows the confirmation and clears the fields. Without a receiver, the form follows the failure connection.
+To check a submission from the published page, give the Site process two environment variables:
+
+- `WEAVE_CONTACT_URL`: the address of an HTTP receiver.
+- `WEAVE_CONTACT_TOKEN`: a token that Site sends to the receiver as a bearer token.
+
+The receiver accepts a JSON `POST` with `name`, `email` and `message`.
+
+The receiver answers `201` when it accepts the request. With the template's flow, a successful submission shows the confirmation and clears the fields. Without a receiver, the form follows the failure connection.
 
 ![Published page showing the confirmation after the demonstration receiver accepted the request](screenshots/site-publication.png)
 
