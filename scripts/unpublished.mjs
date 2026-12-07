@@ -14,7 +14,9 @@ export async function publishablePackages() {
   const found = [];
   for (const dir of await readdir(join(root, "packages"))) {
     const manifest = JSON.parse(await readFile(join(root, "packages", dir, "package.json"), "utf8"));
-    if (!manifest.private) found.push({ name: manifest.name, version: manifest.version });
+    if (manifest.private) continue;
+    const { name, version, license, repository } = manifest;
+    found.push({ name, version, license, repository, dir: join(root, "packages", dir) });
   }
   return found;
 }
