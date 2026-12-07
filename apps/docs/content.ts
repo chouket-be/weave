@@ -11,82 +11,92 @@ import accessibility from "../../docs/accessibility.md?raw";
 import migration from "../../docs/migration.md?raw";
 import { docsPath } from "./paths";
 
+// The sidebar lists the guides in this order, under their group. Each link is named after its guide's H1.
 export const guides = [
-  { slug: "index", label: "Home", source: home },
+  {
+    slug: "index",
+    group: "Start",
+    description:
+      "Build pages and applications with Weave, look up its API and apply its design system.",
+    source: home,
+  },
   {
     slug: "first-code-project",
-    label: "Code a first project",
+    group: "Start",
     description:
       "Start a project, change its TypeScript and check the result in Studio and Site.",
     source: firstProject,
   },
   {
-    slug: "api-reference",
-    label: "API reference",
-    description:
-      "Find components, functions, types and contracts by name or by import.",
-    source: reference,
-  },
-  {
     slug: "contact-page-tutorial",
-    label: "Contact page tutorial",
+    group: "Start",
     description:
       "Compose a page in Studio, test the form's interactions and publish the result with Site.",
     source: contact,
   },
   {
     slug: "create-a-weave-component",
-    label: "Create a Weave component",
+    group: "Start",
     description: "Add a TypeScript field and action to a project.",
     source: component,
   },
   {
+    slug: "api-reference",
+    group: "Reference",
+    description:
+      "Find components, functions, types and contracts by name or by import.",
+    source: reference,
+  },
+  {
     slug: "weave-ui",
-    label: "Weave UI guide",
+    group: "Reference",
     description:
       "Find the Studio journeys, reusable blocks and React entry points.",
     source: ui,
   },
   {
-    slug: "brand",
-    label: "Brand",
-    description: "Colors, typefaces, logos and motion of the Chouket identity.",
-    source: brand,
-  },
-  {
     slug: "component-patterns",
-    label: "Component patterns",
+    group: "Reference",
     description: "CSS classes and feedback for the shared primitives.",
     source: components,
   },
   {
+    slug: "brand",
+    group: "Design system",
+    description: "Colors, typefaces, logos and motion of the Chouket identity.",
+    source: brand,
+  },
+  {
     slug: "tokens",
-    label: "Tokens",
+    group: "Design system",
     description: "Semantic roles, typography and motion tokens.",
     source: tokens,
   },
   {
     slug: "accessibility",
-    label: "Accessibility",
+    group: "Design system",
     description: "Contrast, focus, motion and screen-reader checks.",
     source: accessibility,
   },
   {
     slug: "migration",
-    label: "Adopt Weave UI",
-    description: "Install or update the Weave UI packages in an existing project.",
+    group: "Upgrade",
+    description:
+      "Install or update the Weave UI packages in an existing project.",
     source: migration,
   },
-].map(({ slug, label, description, source }) => {
+].map(({ slug, group, description, source }) => {
   const [heading, ...lines] = source.trim().split(/\r?\n/);
   const markdown = lines.join("\n").trimStart();
   const prose = markdown.replace(/^`{3}[^\n]*\n[\s\S]*?^`{3}\s*$/gm, "");
+  const title = heading.replace(/^# /, "");
   return {
     slug,
-    label,
+    group,
+    label: title,
     description,
     href: docsPath(slug === "index" ? "/" : `/${slug}/`),
-    title: heading.replace(/^# /, ""),
+    title,
     markdown,
     sections: Array.from(prose.matchAll(/^## (.+)$/gm), ([, label]) => ({
       id: headingId(label),
@@ -98,7 +108,9 @@ export const guides = [
 export function resolveDocumentationHref(href: string) {
   if (href.startsWith("screenshots/")) return docsPath(`/${href}`);
   if (href.startsWith("../packages/brand/weave/")) {
-    return docsPath(href.replace("../packages/brand/weave/", "/assets/brand/weave/"));
+    return docsPath(
+      href.replace("../packages/brand/weave/", "/assets/brand/weave/"),
+    );
   }
   if (href.startsWith("/")) return docsPath(href);
   const [path, fragment] = href.split("#", 2);

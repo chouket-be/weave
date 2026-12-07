@@ -1,4 +1,4 @@
-# Editorial identity
+# Brand identity
 
 - **Paper** `#F8F7F3` is the main canvas. **Graphite** `#202626` carries text and primary actions.
 - **Petrol** `#175A63` frames media in the showcase. **Copper** `#B25841` carries the Chouket logo with petrol, and marks section cues, secondary actions and navigation progress.

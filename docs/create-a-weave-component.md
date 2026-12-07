@@ -1,4 +1,4 @@
-# Create a component for a Weave project
+# Create a Weave component
 
 This guide adds a business field to a form, connects it to a TypeScript action and checks the result after publication. The field lets the visitor choose the topic of the request.
 

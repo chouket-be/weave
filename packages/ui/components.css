@@ -997,6 +997,15 @@
 .ck-ui .ck-ui-menu__item:hover {
   background: var(--ck-surface-soft);
 }
+
+.ck-ui .ck-ui-menu__item[aria-current] {
+  background: var(--ck-surface-soft);
+  color: var(--ck-petrol-ink);
+}
+
+.ck-ui .ck-ui-menu__title:not(:first-child) {
+  margin-block-start: var(--ck-space-2);
+}
 .ck-ui .ck-ui-menu__mark {
   display: grid;
   flex: none;
@@ -1617,6 +1626,20 @@
     list-style: none;
     margin: 0;
     padding: 0;
+  }
+
+  .ck-ui .ck-ui-document__group + .ck-ui-document__group {
+    margin-block-start: var(--ck-space-5);
+  }
+
+  .ck-ui .ck-ui-document__group-title {
+    margin: 0 0 var(--ck-space-1);
+    padding-inline: var(--ck-space-3);
+    color: var(--ck-text-muted);
+    font-size: var(--ck-font-size-xs);
+    font-weight: 700;
+    letter-spacing: var(--ck-font-tracking-title);
+    text-transform: uppercase;
   }
 
   .ck-ui .ck-ui-document__sidebar .ck-ui-link {

@@ -1,4 +1,5 @@
 import React, {
+  Fragment,
   useId,
   useEffect,
   useLayoutEffect,
@@ -1064,17 +1065,25 @@ export function MenuLink({
   href,
   mark,
   tone,
+  current,
   onClick,
   children,
 }: {
   href: string;
   mark?: ReactNode;
   tone?: string;
+  /** Marks the entry of the page being read. */
+  current?: boolean;
   onClick?: () => void;
   children: ReactNode;
 }) {
   return (
-    <a className="ck-ui-menu__item" href={href} onClick={onClick}>
+    <a
+      className="ck-ui-menu__item"
+      href={href}
+      aria-current={current ? "location" : undefined}
+      onClick={onClick}
+    >
       {mark && (
         <span className="ck-ui-menu__mark" data-tone={tone}>
           {mark}
@@ -1483,6 +1492,24 @@ export function FileField({
   );
 }
 
+type DocumentLink = {
+  label: string;
+  href: string;
+  current?: boolean;
+  /** Consecutive links with the same group are listed under its title. */
+  group?: string;
+};
+
+function groupLinks(links: readonly DocumentLink[]) {
+  const groups: { group?: string; links: DocumentLink[] }[] = [];
+  for (const link of links) {
+    const last = groups.at(-1);
+    if (last && last.group === link.group) last.links.push(link);
+    else groups.push({ group: link.group, links: [link] });
+  }
+  return groups;
+}
+
 export function DocumentLayout({
   brand,
   status,
@@ -1500,7 +1527,7 @@ export function DocumentLayout({
   status?: ReactNode;
   tools?: ReactNode;
   navigationLabel: string;
-  links: readonly { label: string; href: string; current?: boolean }[];
+  links: readonly DocumentLink[];
   skipLabel: string;
   mainId?: string;
   /**
@@ -1512,6 +1539,18 @@ export function DocumentLayout({
   children: ReactNode;
 }) {
   const id = useId();
+  const groups = groupLinks(links);
+  const linkList = (items: readonly DocumentLink[], labelledBy?: string) => (
+    <ul aria-labelledby={labelledBy}>
+      {items.map(({ href, label, current }) => (
+        <li key={href}>
+          <Link href={href} aria-current={current ? "location" : undefined}>
+            {label}
+          </Link>
+        </li>
+      ))}
+    </ul>
+  );
   return (
     <div
       className="ck-ui ck-ui-document"
@@ -1551,27 +1590,40 @@ export function DocumentLayout({
       </header>
       <div className="ck-ui-document__layout">
         <nav className="ck-ui-document__sidebar" aria-label={navigationLabel}>
-          <ul>
-            {links.map(({ href, label, current }) => (
-              <li key={href}>
-                <Link
-                  href={href}
-                  aria-current={current ? "location" : undefined}
+          {groups.map(({ group, links: items }, index) =>
+            group ? (
+              <div className="ck-ui-document__group" key={group + index}>
+                <p
+                  className="ck-ui-document__group-title"
+                  id={`${id}-group-${index}`}
                 >
-                  {label}
-                </Link>
-              </li>
-            ))}
-          </ul>
+                  {group}
+                </p>
+                {linkList(items, `${id}-group-${index}`)}
+              </div>
+            ) : (
+              <Fragment key={index}>{linkList(items)}</Fragment>
+            ),
+          )}
         </nav>
         <div className="ck-ui-document__menu">
           <Menu id={id} button={navigationLabel} align="start">
             {(close) => (
               <nav aria-label={navigationLabel}>
-                {links.map(({ href, label }) => (
-                  <MenuLink key={href} href={href} onClick={close}>
-                    {label}
-                  </MenuLink>
+                {groups.map(({ group, links: items }, index) => (
+                  <Fragment key={(group ?? "") + index}>
+                    {group && <MenuTitle>{group}</MenuTitle>}
+                    {items.map(({ href, label, current }) => (
+                      <MenuLink
+                        key={href}
+                        href={href}
+                        current={current}
+                        onClick={close}
+                      >
+                        {label}
+                      </MenuLink>
+                    ))}
+                  </Fragment>
                 ))}
               </nav>
             )}

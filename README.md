@@ -39,7 +39,7 @@ Install Node 26 and run `npm ci`. Copy `templates/contact-page` or `templates/ca
 - [Code a first project](docs/first-code-project.md)
 - [Build and publish a contact page](docs/contact-page-tutorial.md)
 - [Create a TypeScript field and action](docs/create-a-weave-component.md)
-- [Design and build with Weave UI](docs/weave-ui.md)
+- [Build with Weave UI](docs/weave-ui.md)
 - [Read the API reference](docs/api-reference.md)
 - [Adopt Weave UI in an existing project](docs/migration.md)
 

@@ -1,4 +1,4 @@
-# Adopt or update Weave UI in an existing project
+# Adopt or update Weave UI
 
 Weave's design packages are `@chouket/weave-tokens` (design tokens), `@chouket/weave-ui` (React components, styles and fonts) and `@chouket/weave-brand` (Chouket and Weave logos). `@chouket/weave-ui` also depends on the engine, `@chouket/weave`, for its page renderer. The four packages are published on npm and share one version number. Weave is in alpha: a minor version may break the API, so pin an exact version and read the changelog before updating. Existing production builds should keep their current version or checked-in CSS until the consuming project has reviewed the update.
 

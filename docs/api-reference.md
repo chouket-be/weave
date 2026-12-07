@@ -1,6 +1,6 @@
-# Weave API reference
+# API reference
 
-Find the components, functions, types and values exported by Weave. The signatures below are generated from the entry points declared by the repository's packages. The imports work in a Weave checkout with npm workspaces. To write and try code right away, follow [Code a first Weave project](first-code-project.md).
+Find the components, functions, types and values exported by Weave. The signatures below are generated from the entry points declared by the repository's packages. The imports work in a Weave checkout with npm workspaces. To write and try code right away, follow [Code a first project](first-code-project.md).
 
 ## Choose an import
 

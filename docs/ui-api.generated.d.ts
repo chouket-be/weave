@@ -347,10 +347,12 @@ export declare function MenuNote({ children }: {
     children: ReactNode;
 }): React.JSX.Element;
 /** An entry that leads to a page, with an optional mark (an icon in a tinted square) before its label. */
-export declare function MenuLink({ href, mark, tone, onClick, children, }: {
+export declare function MenuLink({ href, mark, tone, current, onClick, children, }: {
     href: string;
     mark?: ReactNode;
     tone?: string;
+    /** Marks the entry of the page being read. */
+    current?: boolean;
     onClick?: () => void;
     children: ReactNode;
 }): React.JSX.Element;
@@ -402,6 +404,13 @@ export declare function FileField({ label, chooseLabel, id, className, form, onC
     chooseLabel: string;
     className?: string;
 } & Pick<ComponentProps<"input">, "id" | "accept" | "multiple" | "name" | "form" | "required" | "disabled" | "aria-describedby" | "aria-invalid" | "onChange">): React.JSX.Element;
+type DocumentLink = {
+    label: string;
+    href: string;
+    current?: boolean;
+    /** Consecutive links with the same group are listed under its title. */
+    group?: string;
+};
 export declare function DocumentLayout({ brand, status, tools, navigationLabel, links, skipLabel, mainId, aside, children, }: {
     /** `markDark` replaces `mark` in the dark theme. */
     brand: {
@@ -413,11 +422,7 @@ export declare function DocumentLayout({ brand, status, tools, navigationLabel, 
     status?: ReactNode;
     tools?: ReactNode;
     navigationLabel: string;
-    links: readonly {
-        label: string;
-        href: string;
-        current?: boolean;
-    }[];
+    links: readonly DocumentLink[];
     skipLabel: string;
     mainId?: string;
     /**

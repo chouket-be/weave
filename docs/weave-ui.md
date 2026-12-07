@@ -1,4 +1,4 @@
-# Design and build with Weave UI
+# Build with Weave UI
 
 Weave UI provides the workspace of Studio and of the local Site editor, the rendering of Weave pages, and the shared React components, styles and fonts of Chouket UI. The design tokens come from `@chouket/weave-tokens`. A Weave project opens and runs locally in Studio.
 

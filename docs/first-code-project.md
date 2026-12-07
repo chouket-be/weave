@@ -1,4 +1,4 @@
-# Code a first Weave project
+# Code a first project
 
 Start from a copy of the callback project to write TypeScript, then check what Weave runs at each step. The repository provides Studio, the Site server and the template's two sources. Open the repository in your editor and use Node 26.
 

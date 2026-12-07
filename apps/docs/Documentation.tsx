@@ -194,9 +194,10 @@ export function Documentation({ page }: { page: string }) {
           </nav>
         ) : null
       }
-      links={guides.map(({ slug, label, href }) => ({
+      links={guides.map(({ slug, label, href, group }) => ({
         href,
         label,
+        group,
         current: slug === page,
       }))}
       tools={
