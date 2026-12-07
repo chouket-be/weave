@@ -45,6 +45,11 @@
   vertical-align: top;
 }
 
+/* Code names in a table set the column width; a name wider than its cell still breaks as a last resort. */
+.ck-ui .weave-documentation-table :not(pre) > code {
+  overflow-wrap: break-word;
+}
+
 .ck-ui .weave-documentation-table th {
   background: var(--ck-surface-soft);
 }
