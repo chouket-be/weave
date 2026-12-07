@@ -8,7 +8,7 @@ You may:
 
 - state truthfully that your project uses or is built with Weave;
 - keep the unmodified files of `packages/brand/` in an unmodified copy or fork of this repository, as long as the result is not presented as an official Chouket product.
-- distribute the unmodified files of `@chouket/weave-brand` as a dependency of Weave UI, and let Weave UI display them where it places them (the Weave signature of the Studio workspace, the `.ck-wave` and `.ck-orbit` artwork), as long as they are not used to identify your own product, service or company.
+- distribute the unmodified files of `@chouket/weave-brand`, and the copies that `@chouket/weave-ui` publishes in `dist/assets/`, as a dependency of Weave UI, and let Weave UI display them where it places them (the Weave signature of the Studio workspace, the `.ck-wave` and `.ck-orbit` artwork), as long as they are not used to identify your own product, service or company.
 
 You may not, without written permission:
 

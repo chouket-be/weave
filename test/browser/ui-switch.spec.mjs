@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
 
-const pageUrl = "/components/ui-primitives.html";
+const pageUrl = "/docs/components/ui-primitives.html";
 
 for (const mode of ["light", "dark"]) {
   test(`switch states and keyboard in ${mode} mode`, async ({ page }, testInfo) => {

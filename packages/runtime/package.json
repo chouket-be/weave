@@ -1,22 +1,60 @@
 {
   "name": "@chouket/weave",
-  "version": "0.1.0",
-  "private": true,
-  "type": "module",
+  "version": "0.0.0",
+  "description": "Alpha — The Weave engine: validate weave.json projects, run their interactions, and read or save them on Node.",
+  "keywords": [
+    "weave",
+    "low-code",
+    "forms",
+    "engine"
+  ],
+  "homepage": "https://weave.chouket.be/docs/",
+  "bugs": {
+    "url": "https://github.com/chouket-be/weave/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/chouket-be/weave.git",
+    "directory": "packages/runtime"
+  },
   "license": "Apache-2.0",
+  "author": "Chouket",
+  "type": "module",
+  "sideEffects": false,
+  "engines": {
+    "node": ">=22"
+  },
   "files": [
-    "*.ts",
-    "*.mjs"
+    "dist",
+    "README.md",
+    "LICENSE",
+    "NOTICE",
+    "CHANGELOG.md"
   ],
   "exports": {
-    ".": "./project.ts",
-    "./project": "./project.ts",
-    "./interaction": "./interaction.ts",
-    "./composition": "./composition.ts",
-    "./files": "./files.mjs",
-    "./extensions": "./extensions.mjs"
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./node": {
+      "types": "./dist/node.d.ts",
+      "import": "./dist/node.js"
+    },
+    "./package.json": "./package.json"
   },
-  "dependencies": {
-    "vite": "8.4.1"
+  "scripts": {
+    "build": "node ../../scripts/build-package.mjs runtime"
+  },
+  "peerDependencies": {
+    "vite": "^8.0.0"
+  },
+  "peerDependenciesMeta": {
+    "vite": {
+      "optional": true
+    }
+  },
+  "publishConfig": {
+    "access": "public",
+    "provenance": true
   }
 }

@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test';
 
-const showroom = '/components/index.html';
-const dashboard = '/components/app.html';
+const showroom = '/docs/components/index.html';
+const dashboard = '/docs/components/app.html';
 
 test('theme follows the system until explicitly switched, then persists across demos', async ({ page }) => {
   await page.emulateMedia({ colorScheme: 'dark' });

@@ -1,6 +1,5 @@
 import type { ComponentProps } from "react";
 import { Form } from "./components";
-import "./documentation.css";
 
 export function DocumentationSearch(props: ComponentProps<"form">) {
   return (

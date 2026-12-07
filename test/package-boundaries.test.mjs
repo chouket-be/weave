@@ -72,3 +72,32 @@ test("every declared export of a package exists", () => {
   }
   assert.deepEqual(missing, []);
 });
+
+test("the engine keeps Node-only code under @chouket/weave/node", () => {
+  const { manifest } = manifests["@chouket/weave"];
+  const subpaths = Object.keys(manifest.exports);
+  assert.ok(subpaths.includes("./node"), "missing ./node");
+  for (const old of ["./project", "./interaction", "./composition", "./files", "./extensions"]) {
+    assert.ok(!subpaths.includes(old), `${old} is still exported`);
+  }
+  assert.equal(manifest.dependencies?.vite, undefined, "vite must not be a hard dependency");
+  assert.equal(manifest.peerDependencies?.vite, "^8.0.0");
+  assert.deepEqual(manifest.peerDependenciesMeta?.vite, { optional: true });
+});
+
+test("Weave UI accepts any React 19 and has no transition alias", () => {
+  const { manifest } = manifests["@chouket/weave-ui"];
+  assert.deepEqual(manifest.peerDependencies, { react: "^19.0.0", "react-dom": "^19.0.0" });
+  assert.ok(!("./chouket" in manifest.exports), "./chouket alias is still exported");
+});
+
+test("the four packages share one version and depend on that exact version", () => {
+  const problems = [];
+  for (const [name, { manifest }] of Object.entries(manifests)) {
+    if (manifest.version !== "0.0.0") problems.push(`${name} is ${manifest.version}`);
+    for (const [dep, range] of Object.entries(manifest.dependencies ?? {})) {
+      if (manifests[dep] && range !== manifest.version) problems.push(`${name} → ${dep}@${range}`);
+    }
+  }
+  assert.deepEqual(problems, []);
+});

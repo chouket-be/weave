@@ -14,8 +14,11 @@ Fonts
   packages/ui/fonts/newsreader.woff2 and packages/ui/fonts/instrument-sans.woff2
   are licensed under the SIL Open Font License 1.1. Their license texts are in
   packages/ui/fonts/newsreader.OFL and packages/ui/fonts/instrument-sans.OFL.
+  The @chouket/weave-ui package publishes copies of these fonts and of their
+  licenses in dist/assets/.
 
 Brand assets
   The files in packages/brand/ (the Chouket and Weave logos, signatures, app
-  icons and master artworks) are not licensed under the Apache License or the
-  PolyForm Noncommercial License. See TRADEMARKS.md.
+  icons and master artworks), and the copies of these files that the
+  @chouket/weave-ui package publishes in dist/assets/, are not licensed under
+  the Apache License or the PolyForm Noncommercial License. See TRADEMARKS.md.

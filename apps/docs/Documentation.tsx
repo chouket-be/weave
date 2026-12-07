@@ -21,6 +21,7 @@ import {
   Section,
   Stack,
   Status,
+  StatusPill,
   Text,
 } from "@chouket/weave-ui/components";
 import {
@@ -32,6 +33,8 @@ import {
 import mark from "@chouket/weave-brand/vector/logo-outline.svg?inline";
 import { ApiReference, normalizeSearch, searchApi } from "./ApiReference";
 import { guides, headingId, resolveDocumentationHref } from "./content";
+import { docsPath } from "./paths";
+import { version } from "../../packages/ui/package.json";
 
 function headingText(children: ReactNode): string {
   return Children.toArray(children)
@@ -124,7 +127,7 @@ function SearchResults() {
       {matches.length > 0 && (
         <ContentList
           items={matches.map(({ id, name, path }) => (
-            <Link key={id} href={`/api-reference/#${id}`}>
+            <Link key={id} href={docsPath(`/api-reference/#${id}`)}>
               <code>{name}</code> · {path}
             </Link>
           ))}
@@ -168,7 +171,7 @@ export function Documentation({ page }: { page: string }) {
         current: slug === page,
       }))}
       tools={
-        <DocumentationSearch action="/search/">
+        <DocumentationSearch action={docsPath("/search/")}>
           <Input
             type="search"
             name="q"
@@ -182,6 +185,9 @@ export function Documentation({ page }: { page: string }) {
     >
       <div className="ck-ui-section" id={headingId(title)}>
         <PageHead title={title} editorial={!isHome} />
+        <Text>
+          {`Version ${version}`} <StatusPill tone="warning">Alpha</StatusPill>
+        </Text>
       </div>
       {guide ? (
         <DocumentationArticle aria-label={title}>
@@ -205,7 +211,7 @@ export function Documentation({ page }: { page: string }) {
       ) : page === "search" ? (
         <SearchResults />
       ) : (
-        <Link href="/">Back to the documentation</Link>
+        <Link href={docsPath("/")}>Back to the documentation</Link>
       )}
     </DocumentLayout>
   );

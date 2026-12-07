@@ -17,9 +17,7 @@ import { copy, type Copy, type Language } from "./ui-docs-copy";
 import { Authoring } from "./ui-authoring";
 import { Patterns } from "./ui-docs-patterns";
 import { Reference } from "./ui-reference";
-import "@chouket/weave-tokens/tokens.css";
-import "@chouket/weave-ui/fonts.css";
-import "@chouket/weave-ui/components.css";
+import "@chouket/weave-ui/styles.css";
 
 type Theme = "system" | "light" | "dark";
 
@@ -27,19 +25,11 @@ function GettingStarted({ text }: { text: Copy }) {
   return (
     <Section id="start" title={text.start}>
       <Disclosure summary={text.install}>
-        <CodeBlock>{`npm ci
-ui_archives=$(mktemp -d)
-npm pack -w @chouket/weave-tokens -w @chouket/weave-brand -w @chouket/weave-ui \\
-  --pack-destination "$ui_archives"
-
-cd /path/to/react-app
-npm install "$ui_archives"/chouket-weave-*.tgz`}</CodeBlock>
+        <CodeBlock>{`npm install --save-exact @chouket/weave-ui`}</CodeBlock>
         <Text tone="muted">{text.installHelp}</Text>
       </Disclosure>
       <Text>{text.setup}</Text>
-      <CodeBlock>{`import "@chouket/weave-tokens/tokens.css";
-import "@chouket/weave-ui/fonts.css";
-import "@chouket/weave-ui/components.css";
+      <CodeBlock>{`import "@chouket/weave-ui/styles.css";
 import { Button } from "@chouket/weave-ui/components";
 
 export function App() {

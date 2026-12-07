@@ -1,61 +1,60 @@
 import { execFile } from "node:child_process";
-import { mkdtemp, readFile, rm } from "node:fs/promises";
+import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { dirname, join, relative, resolve } from "node:path";
 import { promisify } from "node:util";
 import { fileURLToPath } from "node:url";
+import { workspaceSources } from "./workspace-sources.mjs";
 
 const root = fileURLToPath(new URL("../", import.meta.url));
 const packages = resolve(root, "packages");
 const run = promisify(execFile);
 
 export async function readApiReference() {
-  const entrypoints = [];
-  for (const pkg of ["runtime", "ui"]) {
-    const directory = join(packages, pkg);
-    const manifest = JSON.parse(
-      await readFile(join(directory, "package.json"), "utf8"),
-    );
-    for (const [subpath, file] of Object.entries(manifest.exports)) {
-      // Only code entry points have an API; an alias of a file already listed is skipped.
-      if (!/\.(tsx?|mjs|js)$/.test(file) || entrypoints.some((e) => e.file === resolve(directory, file))) continue;
-      entrypoints.push({
-        id: pkg + (subpath === "." ? "" : "-" + subpath.slice(2)),
-        path: manifest.name + subpath.slice(1),
-        file: resolve(directory, file),
-      });
-    }
-  }
+  // The API of each published code entry is read from its source file.
+  const entrypoints = Object.entries(workspaceSources)
+    .filter(([, file]) => /\.(tsx?|mjs)$/.test(file))
+    .map(([path, file]) => {
+      const [, pkg, subpath] = /^@chouket\/(weave(?:-ui)?)(?:\/(.+))?$/.exec(path);
+      return {
+        id: (pkg === "weave" ? "runtime" : "ui") + (subpath ? "-" + subpath : ""),
+        path,
+        file: resolve(root, file),
+      };
+    });
 
   const output = await mkdtemp(join(tmpdir(), "weave-api-"));
   try {
+    // The packages resolve each other from their sources, as in the rest of the repository.
+    const config = join(output, "tsconfig.json");
+    await writeFile(
+      config,
+      JSON.stringify({
+        compilerOptions: {
+          declaration: true,
+          emitDeclarationOnly: true,
+          allowJs: true,
+          allowImportingTsExtensions: true,
+          strict: true,
+          skipLibCheck: true,
+          jsx: "react-jsx",
+          module: "ESNext",
+          moduleResolution: "bundler",
+          target: "ES2024",
+          types: [],
+          rootDir: packages,
+          outDir: output,
+          paths: Object.fromEntries(
+            Object.entries(workspaceSources).map(([path, file]) => [path, [resolve(root, file)]]),
+          ),
+        },
+        // Vite's ambient types (asset imports) come from the repository, not the temporary folder.
+        files: [resolve(root, "node_modules/vite/client.d.ts"), ...entrypoints.map(({ file }) => file)],
+      }),
+    );
     await run(
       process.execPath,
-      [
-        resolve(root, "node_modules/typescript/bin/tsc"),
-        "--ignoreConfig",
-        "--declaration",
-        "--emitDeclarationOnly",
-        "--allowJs",
-        "--allowImportingTsExtensions",
-        "--strict",
-        "--skipLibCheck",
-        "--jsx",
-        "react-jsx",
-        "--module",
-        "ESNext",
-        "--moduleResolution",
-        "bundler",
-        "--target",
-        "ES2024",
-        "--types",
-        "vite/client",
-        "--rootDir",
-        packages,
-        "--outDir",
-        output,
-        ...entrypoints.map(({ file }) => file),
-      ],
+      [resolve(root, "node_modules/typescript/bin/tsc"), "-p", config],
       { cwd: root },
     );
 
@@ -102,18 +101,19 @@ export async function readApiReference() {
           });
           continue;
         }
+        const star = /^export \* from ["']([^"']+)["'];$/.exec(signature);
+        if (star) {
+          for (const [name, entry] of await readModule(file, star[1]))
+            if (!entries.has(name)) entries.set(name, entry);
+          continue;
+        }
         const alias =
           /^export (?:type )?\{([^}]+)\} from ["']([^"']+)["'];$/.exec(
             signature,
           );
         if (!alias)
           throw Error(`Unrecognized export in ${file}: ${signature}`);
-        const target = resolve(dirname(file), alias[2].replace(/\.tsx?$/, ""));
-        const direct = target + ".d.ts";
-        const declarations = await readExports(direct).catch((error) => {
-          if (error.code !== "ENOENT") throw error;
-          return readExports(join(target, "index.d.ts"));
-        });
+        const declarations = await readModule(file, alias[2]);
         for (const specifier of alias[1]
           .split(",")
           .map((name) => name.trim())
@@ -125,6 +125,17 @@ export async function readApiReference() {
         }
       }
       return entries;
+    }
+
+    // Reads the declarations of a module that a declaration file re-exports.
+    function readModule(file, specifier) {
+      if (specifier.endsWith(".mjs"))
+        return readExports(resolve(dirname(file), specifier.replace(/\.mjs$/, ".d.mts")));
+      const target = resolve(dirname(file), specifier.replace(/\.tsx?$/, ""));
+      return readExports(target + ".d.ts").catch((error) => {
+        if (error.code !== "ENOENT") throw error;
+        return readExports(join(target, "index.d.ts"));
+      });
     }
 
     const reference = [];

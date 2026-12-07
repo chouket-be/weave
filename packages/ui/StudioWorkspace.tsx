@@ -10,8 +10,6 @@ import {
 } from "./components";
 import markDark from "@chouket/weave-brand/weave/weave-mark-dark.svg?no-inline";
 import markLight from "@chouket/weave-brand/weave/weave-mark.svg?no-inline";
-import "./theme.css";
-import "./studio.css";
 
 export {
   Button,

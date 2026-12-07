@@ -14,9 +14,7 @@ import {
   SuggestionField,
   Switch,
 } from "@chouket/weave-ui/components";
-import "@chouket/weave-tokens/tokens.css";
-import "@chouket/weave-ui/fonts.css";
-import "@chouket/weave-ui/components.css";
+import "@chouket/weave-ui/styles.css";
 import "./ui-primitives.css";
 
 const locales = {

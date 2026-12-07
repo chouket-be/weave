@@ -21,8 +21,10 @@ import {
   type ComponentCode,
   type Project,
   type Placement,
+  executeFlow,
+  type Flow,
+  type Submit,
 } from "@chouket/weave";
-import { executeFlow, type Flow, type Submit } from "@chouket/weave/interaction";
 
 const defaultLabels = {
   navigation: "Site navigation",

@@ -8,6 +8,8 @@ import { editAddress, pageLabel, SitePages, type SitePage } from "./SitePages";
 import { composeBlocks, detachGroup } from "../../packages/runtime/composition";
 import editorIcon from "@chouket/weave-brand/weave/weave-studio-icon.svg?no-inline";
 import { Page } from "@chouket/weave-ui";
+import "@chouket/weave-ui/styles.css";
+import "@chouket/weave-ui/studio.css";
 import {
   Button,
   Checkbox,

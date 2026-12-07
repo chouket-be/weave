@@ -1,0 +1,139 @@
+// Compiles a workspace package for npm: ESM with Vite in library mode, self-contained CSS
+// and its assets, then `.d.ts` declarations with TypeScript.
+import { execFile } from "node:child_process";
+import { cp, readFile, readdir, rm, writeFile } from "node:fs/promises";
+import { join } from "node:path";
+import { promisify } from "node:util";
+import { fileURLToPath } from "node:url";
+import { build } from "vite";
+
+const root = fileURLToPath(new URL("..", import.meta.url));
+const run = promisify(execFile);
+
+/**
+ * @param {object} options
+ * @param {string} options.dir Package folder.
+ * @param {Record<string, string>} options.entries Published JS entry name → source file.
+ * @param {(id: string) => boolean} options.external Imports left to the consumer.
+ * @param {Record<string, string>} [options.styles] Published CSS name → source stylesheet.
+ * @param {string[]} [options.copy] Files copied into dist/assets/ (licenses).
+ */
+export async function buildPackage({ dir, entries, external, styles = {}, copy = [] }) {
+  const outDir = join(dir, "dist");
+  await rm(outDir, { recursive: true, force: true });
+  const shared = {
+    configFile: false,
+    root: dir,
+    base: "./",
+    logLevel: "warn",
+    publicDir: false,
+  };
+
+  await build({
+    ...shared,
+    build: {
+      outDir,
+      emptyOutDir: false,
+      minify: false,
+      assetsInlineLimit: 0,
+      lib: { entry: entries, formats: ["es"], fileName: (_, name) => `${name}.js` },
+      rolldownOptions: {
+        external,
+        output: { chunkFileNames: "chunks/[name]-[hash].js", assetFileNames: "assets/[name]-[hash][extname]" },
+      },
+    },
+  });
+
+  if (Object.keys(styles).length) {
+    await build({
+      ...shared,
+      build: {
+        outDir,
+        emptyOutDir: false,
+        minify: false,
+        assetsInlineLimit: 0,
+        cssCodeSplit: true,
+        rolldownOptions: {
+          input: styles,
+          output: {
+            entryFileNames: "css-stubs/[name].js",
+            assetFileNames: ({ names }) => (names[0]?.endsWith(".css") ? "[name][extname]" : "assets/[name]-[hash][extname]"),
+          },
+        },
+      },
+    });
+    // CSS-only entries leave empty JS stubs behind.
+    await rm(join(outDir, "css-stubs"), { recursive: true, force: true });
+  }
+  for (const file of copy) await cp(join(dir, file), join(outDir, "assets", file.split("/").pop()));
+
+  for (const file of await readdir(outDir)) {
+    if (!file.endsWith(".js")) continue;
+    const code = await readFile(join(outDir, file), "utf8");
+    if (/\bimport\s*["'][^"']+\.css["']|from\s*["'][^"']+\.css["']/.test(code)) {
+      throw Error(`${file} still imports CSS`);
+    }
+  }
+
+  await run(process.execPath, [join(root, "node_modules/typescript/bin/tsc"), "-p", join(dir, "tsconfig.build.json")], { cwd: root });
+  await fixDeclarations(outDir);
+  // Each published entry gets declarations under its own name.
+  for (const [name, source] of Object.entries(entries)) {
+    const declared = source.replace(/\.(tsx?|mjs)$/, "");
+    if (declared !== name) {
+      await writeFile(join(outDir, `${name}.d.ts`), `export * from "./${declared}.js";\n`);
+    }
+  }
+}
+
+// Declarations keep the source extensions: point them at the published `.js` files.
+async function fixDeclarations(outDir) {
+  for (const entry of await readdir(outDir, { recursive: true })) {
+    const file = join(outDir, String(entry));
+    if (!/\.d\.m?ts$/.test(file)) continue;
+    const source = await readFile(file, "utf8");
+    const fixed = source
+      .replace(/^import\s+["'][^"']+\.css["'];\n/gm, "")
+      // Node resolves only full file names: "./x.ts" and "./x" both become "./x.js".
+      .replace(/(\bfrom\s*|\bimport\s*\(\s*)(["'])(\.{1,2}\/[^"']+?)\2/g, (_, before, quote, path) => {
+        const last = path.split("/").pop();
+        const published = /\.(?:tsx?|mjs)$/.test(last) ? path.replace(/\.(?:tsx?|mjs)$/, ".js") : last.includes(".") ? path : path + ".js";
+        return before + quote + published + quote;
+      });
+    const target = file.replace(/\.d\.mts$/, ".d.ts");
+    await writeFile(target, fixed);
+    if (target !== file) await rm(file);
+  }
+}
+
+const packages = {
+  runtime: {
+    entries: { index: "index.ts", node: "node.mjs" },
+    external: (id) => !id.startsWith(".") && !id.startsWith("/") && !id.startsWith("\0"),
+  },
+  ui: {
+    entries: {
+      index: "Page.tsx",
+      components: "components.tsx",
+      studio: "StudioWorkspace.tsx",
+      documentation: "DocumentationArticle.tsx",
+    },
+    // React and the engine stay dependencies; brand and token files are copied into dist/.
+    external: (id) => /^(react|react-dom)(\/|$)/.test(id) || /^@chouket\/weave(\/|$)/.test(id),
+    styles: {
+      styles: "theme.css",
+      foundation: "styles/index.css",
+      studio: "studio.css",
+      documentation: "documentation.css",
+    },
+    copy: ["icons.svg", "fonts/instrument-sans.OFL", "fonts/newsreader.OFL"],
+  },
+};
+
+if (process.argv[1] === fileURLToPath(import.meta.url)) {
+  for (const name of process.argv.slice(2)) {
+    const dir = join(root, "packages", name);
+    await buildPackage({ dir, ...packages[name] });
+    console.log(`Built packages/${name}/dist`);
+  }
+}

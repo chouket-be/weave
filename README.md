@@ -9,7 +9,28 @@ Weave is Chouket's framework for building simple business applications and pages
 - **Weave Studio** (`apps/studio`): the desktop editor, for Linux, macOS and Windows.
 - **Site** (`apps/site`): a local publishing demonstration with a generic HTTP contact adapter.
 
-The packages are not published on npm yet. Use them from this repository with npm workspaces, or pack them with `npm pack -w <package>`.
+Weave is in **alpha**: versions are `0.x`, and a minor version may break the API. The documentation is at <https://weave.chouket.be/docs/>.
+
+## Install
+
+The four packages are published on npm and always share one version number. In a React 19 application:
+
+```sh
+npm install @chouket/weave-ui
+```
+
+`@chouket/weave-ui` brings `@chouket/weave`, `@chouket/weave-tokens` and `@chouket/weave-brand` with it. Load the styles once, then place the components inside a surface with the `ck-ui` class:
+
+```tsx
+import "@chouket/weave-ui/styles.css";
+import { Button } from "@chouket/weave-ui/components";
+
+export function App() {
+  return <main className="ck-ui"><Button>Save</Button></main>;
+}
+```
+
+The packages are compiled ES modules with TypeScript declarations; the CSS bundles its fonts and icons, so it also works without a bundler. To use only the design tokens, install `@chouket/weave-tokens` and import `@chouket/weave-tokens/tokens.css`. The engine, `@chouket/weave`, validates projects in the browser and in Node; to read and save `weave.json` files and compile their TypeScript entries from Node, import `@chouket/weave/node`. See [Adopt Weave UI](docs/migration.md) and, for maintainers, [Releasing Weave](RELEASING.md).
 
 ## Get started
 
@@ -62,7 +83,7 @@ Version 3 adds named block compositions, placements that reference their definit
 
 ## Documentation
 
-Run `npm run build:docs` to build the documentation and the component guide in `dist-docs/`. Set `WEAVE_DOCS_URL` to the deployment address to add canonical links and a sitemap. The component guide is served under `/components/ui.html`.
+The documentation is published at <https://weave.chouket.be/docs/> with each release. Run `npm run build:docs` to build the documentation site in `dist-site/`. The documentation and the component guide live in `dist-site/docs/`; the site root only redirects there. The component guide is served under `/docs/components/ui.html`.
 
 ## Verification
 

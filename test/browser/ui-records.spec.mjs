@@ -8,7 +8,7 @@ for (const [mode, width] of [
   test(`rows and record details at ${width}px`, async ({ page }, testInfo) => {
     await page.emulateMedia({ colorScheme: mode, reducedMotion: "reduce" });
     await page.setViewportSize({ width, height: 900 });
-    await page.goto("/components/ui-primitives.html");
+    await page.goto("/docs/components/ui-primitives.html");
     const records = page.getByRole("region", { name: "Stay records" });
     const row = records.getByRole("button", { name: /Camille Laurent/ });
     await row.focus();
