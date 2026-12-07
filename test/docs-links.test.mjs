@@ -32,7 +32,8 @@ function outsideDocs(value, base) {
 
 let all;
 before(() => {
-  execFileSync("npm", ["run", "build:docs"], { cwd: root, stdio: "ignore" });
+  // Node itself rather than npm, which is npm.cmd on Windows and cannot be spawned without a shell.
+  execFileSync(process.execPath, [join(root, "scripts", "build-docs.mjs")], { cwd: root, stdio: "ignore" });
 });
 
 before(async () => {
