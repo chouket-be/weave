@@ -1600,6 +1600,16 @@
     display: grid;
     gap: var(--ck-space-1);
   }
+
+  /* On phones the theme select keeps its name for screen readers and gives its row to the brand. */
+  .ck-ui .ck-ui-document__bar .ck-ui-theme-select > span {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
 }
 
 @media (min-width: 900px) {

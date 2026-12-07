@@ -1770,3 +1770,66 @@ export function Disclosure({
     </details>
   );
 }
+
+export type ThemeChoice = "system" | "light" | "dark";
+
+/** The storage key shared by every page that offers a ThemeSelect, so a choice carries from page to page. */
+export const themeStorageKey = "ck-theme";
+
+function readTheme(storageKey: string): ThemeChoice {
+  try {
+    const saved = localStorage.getItem(storageKey);
+    return saved === "light" || saved === "dark" ? saved : "system";
+  } catch {
+    return "system";
+  }
+}
+
+function applyTheme(theme: ThemeChoice) {
+  if (theme === "system") delete document.documentElement.dataset.theme;
+  else document.documentElement.dataset.theme = theme;
+}
+
+/**
+ * Chooses the light or dark theme, or follows the system, and remembers the choice under `storageKey`. Place it
+ * in the header. To avoid a flash of the wrong theme, set `data-theme` on `<html>` from the same key before the
+ * page renders.
+ */
+export function ThemeSelect({
+  label = "Theme",
+  choices = { system: "System", light: "Light", dark: "Dark" },
+  storageKey = themeStorageKey,
+}: {
+  label?: string;
+  choices?: Record<ThemeChoice, string>;
+  storageKey?: string;
+}) {
+  const [theme, setTheme] = useState<ThemeChoice>("system");
+  useEffect(() => {
+    const saved = readTheme(storageKey);
+    setTheme(saved);
+    applyTheme(saved);
+  }, [storageKey]);
+  return (
+    <Field label={label} inline className="ck-ui-theme-select">
+      <Select
+        value={theme}
+        options={(["system", "light", "dark"] as const).map((value) => ({
+          value,
+          label: choices[value],
+        }))}
+        onChange={(event) => {
+          const next = event.target.value as ThemeChoice;
+          setTheme(next);
+          applyTheme(next);
+          try {
+            if (next === "system") localStorage.removeItem(storageKey);
+            else localStorage.setItem(storageKey, next);
+          } catch {
+            /* storage may be unavailable */
+          }
+        }}
+      />
+    </Field>
+  );
+}

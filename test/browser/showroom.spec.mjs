@@ -3,26 +3,25 @@ import { expect, test } from '@playwright/test';
 const showroom = '/docs/components/index.html';
 const dashboard = '/docs/components/app.html';
 
-test('theme follows the system until explicitly switched, then persists across demos', async ({ page }) => {
+test('theme follows the system until explicitly chosen, then persists across demos', async ({ page }) => {
   await page.emulateMedia({ colorScheme: 'dark' });
   await page.goto(showroom);
 
   const root = page.locator('html');
+  const theme = page.getByRole('combobox', { name: 'Theme' });
   const switchToLight = page.getByRole('button', { name: 'Switch to light theme', exact: true });
   const switchToDark = page.getByRole('button', { name: 'Switch to dark theme', exact: true });
   await expect(root).toHaveCSS('color-scheme', 'dark');
-  await expect(switchToLight).toBeVisible();
-  expect(await switchToLight.getAttribute('aria-pressed')).toBeNull();
-  expect(await page.evaluate(() => localStorage.getItem('chouket-theme'))).toBeNull();
+  await expect(theme).toHaveValue('system');
+  expect(await page.evaluate(() => localStorage.getItem('ck-theme'))).toBeNull();
 
   await page.emulateMedia({ colorScheme: 'light' });
   await expect(root).toHaveCSS('color-scheme', 'light');
-  await expect(switchToDark).toBeVisible();
-  expect(await page.evaluate(() => localStorage.getItem('chouket-theme'))).toBeNull();
+  expect(await page.evaluate(() => localStorage.getItem('ck-theme'))).toBeNull();
 
-  await switchToDark.press('Enter');
+  await theme.selectOption('dark');
   await expect(root).toHaveCSS('color-scheme', 'dark');
-  expect(await page.evaluate(() => localStorage.getItem('chouket-theme'))).toBe('dark');
+  expect(await page.evaluate(() => localStorage.getItem('ck-theme'))).toBe('dark');
 
   await page.getByRole('link', { name: 'View the product example' }).click();
   await expect(page).toHaveURL(dashboard);

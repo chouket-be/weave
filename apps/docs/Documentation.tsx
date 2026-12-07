@@ -23,6 +23,7 @@ import {
   Status,
   StatusPill,
   Text,
+  ThemeSelect,
 } from "@chouket/weave-ui/components";
 import {
   DocumentationArticle,
@@ -201,16 +202,19 @@ export function Documentation({ page }: { page: string }) {
         current: slug === page,
       }))}
       tools={
-        <DocumentationSearch action={docsPath("/search/")}>
-          <Input
-            type="search"
-            name="q"
-            aria-label="Search the guides"
-            placeholder="Word or phrase"
-            required
-          />
-          <Button type="submit">Search</Button>
-        </DocumentationSearch>
+        <div className="weave-documentation-tools">
+          <DocumentationSearch action={docsPath("/search/")}>
+            <Input
+              type="search"
+              name="q"
+              aria-label="Search the guides"
+              placeholder="Word or phrase"
+              required
+            />
+            <Button type="submit">Search</Button>
+          </DocumentationSearch>
+          <ThemeSelect />
+        </div>
       }
     >
       <div

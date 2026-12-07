@@ -5,12 +5,10 @@ import {
   ContentList,
   Disclosure,
   DocumentLayout,
-  Field,
-  Inline,
   PageHead,
   Section,
-  Select,
   Text,
+  ThemeSelect,
 } from "@chouket/weave-ui/components";
 import mark from "@chouket/weave-brand/vector/chouket-mark.svg?url";
 import markDark from "@chouket/weave-brand/vector/chouket-mark-dark.svg?url";
@@ -19,8 +17,6 @@ import { Authoring } from "./ui-authoring";
 import { Patterns } from "./ui-docs-patterns";
 import { Reference } from "./ui-reference";
 import "@chouket/weave-ui/styles.css";
-
-type Theme = "system" | "light" | "dark";
 
 function GettingStarted({ text }: { text: Copy }) {
   return (
@@ -42,10 +38,6 @@ export function App() {
 
 function Guide() {
   const language: Language = "en";
-  const [theme, setTheme] = useState<Theme>(() => {
-    const saved = localStorage.getItem("ck-docs-theme");
-    return saved === "light" || saved === "dark" ? saved : "system";
-  });
   const [fragment, setFragment] = useState(() => location.hash);
   const text = copy[language];
   const links = [
@@ -63,12 +55,6 @@ function Guide() {
   }));
 
   useEffect(() => {
-    if (theme === "system") delete document.documentElement.dataset.theme;
-    else document.documentElement.dataset.theme = theme;
-    localStorage.setItem("ck-docs-theme", theme);
-  }, [theme]);
-
-  useEffect(() => {
     const sync = () => setFragment(location.hash);
     window.addEventListener("hashchange", sync);
     return () => window.removeEventListener("hashchange", sync);
@@ -81,18 +67,14 @@ function Guide() {
       skipLabel={text.skip}
       links={links}
       tools={
-        <Inline>
-          <Field label={text.theme} inline>
-            <Select
-              value={theme}
-              options={["system", "light", "dark"].map((value, index) => ({
-                value,
-                label: text.modes[index],
-              }))}
-              onChange={(event) => setTheme(event.target.value as Theme)}
-            />
-          </Field>
-        </Inline>
+        <ThemeSelect
+          label={text.theme}
+          choices={{
+            system: text.modes[0],
+            light: text.modes[1],
+            dark: text.modes[2],
+          }}
+        />
       }
     >
       <PageHead title="Chouket UI" lead={text.introduction} editorial />

@@ -472,4 +472,17 @@ export declare function Disclosure({ summary, children, }: {
     summary: ReactNode;
     children: ReactNode;
 }): React.JSX.Element;
+export type ThemeChoice = "system" | "light" | "dark";
+/** The storage key shared by every page that offers a ThemeSelect, so a choice carries from page to page. */
+export declare const themeStorageKey = "ck-theme";
+/**
+ * Chooses the light or dark theme, or follows the system, and remembers the choice under `storageKey`. Place it
+ * in the header. To avoid a flash of the wrong theme, set `data-theme` on `<html>` from the same key before the
+ * page renders.
+ */
+export declare function ThemeSelect({ label, choices, storageKey, }: {
+    label?: string;
+    choices?: Record<ThemeChoice, string>;
+    storageKey?: string;
+}): React.JSX.Element;
 export {};

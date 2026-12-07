@@ -8,7 +8,10 @@
   <link rel="icon" href="../../../packages/brand/vector/chouket-mark-dark.svg" type="image/svg+xml" media="(prefers-color-scheme: dark)">
   <link rel="stylesheet" href="../../../packages/ui/styles/index.css">
   <link rel="stylesheet" href="./site.css">
+  <!-- Apply the saved theme before the first paint (ThemeSelect, key ck-theme). -->
+  <script>try{var t=localStorage.getItem("ck-theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}</script>
   <script type="module" src="./site.js"></script>
+  <script type="module" src="./theme-select.tsx"></script>
 </head>
 <body id="top">
   <a class="ck-skip" href="#main">Skip to content</a>
@@ -24,7 +27,7 @@
         <a href="#components">Components</a>
         <a href="#patterns">Patterns</a>
       </nav>
-      <button class="ck-btn ck-btn--outline ck-btn--sm" type="button" data-theme-toggle aria-label="Switch to dark theme"><span data-theme-label>Dark</span></button>
+      <div class="ck-ui showroom-theme" id="theme-select"></div>
     </div>
     <div class="showroom-progress" aria-hidden="true"></div>
   </header>

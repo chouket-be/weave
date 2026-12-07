@@ -190,5 +190,11 @@
   },
   "useDisclosure": {
     "en": "Control a custom disclosure that closes on Escape or an outside click. Attach the root and toggle refs."
+  },
+  "ThemeSelect": {
+    "en": "Let people choose the light or dark theme, or follow the system, from the header. The choice is stored under themeStorageKey so it carries across pages; set data-theme on <html> from that key before the first paint to avoid a flash. Give label and choices in the application's language."
+  },
+  "themeStorageKey": {
+    "en": "The localStorage key where ThemeSelect remembers the theme. Read it in an inline script in <head> to apply the saved theme before the page renders."
   }
 }

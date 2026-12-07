@@ -134,3 +134,27 @@
 .ck-ui .weave-documentation-article .ck-ui-card .ck-ui-link:hover {
   text-decoration: underline;
 }
+
+/* Search and theme share the header: on one row from 900 px; on phones the theme joins the brand row. */
+.ck-ui .weave-documentation-tools {
+  display: contents;
+}
+
+@media (width < 900px) {
+  .ck-ui .weave-documentation-tools .weave-documentation-search {
+    order: 2;
+    inline-size: 100%;
+  }
+}
+
+@media (min-width: 900px) {
+  .ck-ui .weave-documentation-tools {
+    display: flex;
+    align-items: center;
+    gap: var(--ck-space-5);
+  }
+
+  .ck-ui .weave-documentation-tools .weave-documentation-search {
+    inline-size: var(--ck-layout-menu-wide);
+  }
+}
