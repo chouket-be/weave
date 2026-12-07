@@ -314,6 +314,7 @@
   padding-inline: var(--ck-space-4);
   border-radius: var(--ck-radius-pill);
   color: var(--ck-text-muted);
+  font-size: var(--ck-font-size-sm);
   font-weight: 650;
   text-decoration: none;
   overflow-wrap: anywhere;
@@ -987,6 +988,7 @@
   background: transparent;
   color: var(--ck-text);
   font: inherit;
+  font-size: var(--ck-font-size-sm);
   font-weight: 650;
   text-align: start;
   text-decoration: none;

@@ -2,7 +2,7 @@
 .ck-ui {
   color: var(--ck-text);
   background: var(--ck-bg);
-  font: 400 var(--ck-font-size-sm)/1.5 var(--ck-font-sans);
+  font-family: var(--ck-font-sans);
 }
 
 .ck-ui :focus-visible {

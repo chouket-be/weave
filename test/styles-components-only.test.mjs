@@ -17,3 +17,8 @@ test("foundation.css still provides the tokens, the fonts and the base of body",
   assert.match(foundation, /--ck-text\s*:/);
   assert.match(foundation, /^body\s*\{/m);
 });
+
+test("the .ck-ui surface sets no text size or line height: it inherits the body's", async () => {
+  const rule = (await readFile(new URL("../packages/ui/foundation.css", import.meta.url), "utf8")).match(/^\.ck-ui \{[^}]*\}/m)[0];
+  assert.doesNotMatch(rule, /font(-size)?\s*:\s*[^;]*\d|line-height/);
+});
