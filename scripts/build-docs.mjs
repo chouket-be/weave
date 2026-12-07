@@ -67,6 +67,13 @@ await cp(
   { recursive: true },
 );
 
+// The Weave signatures shown and linked by the Weave UI guide.
+await cp(
+  new URL("../packages/brand/weave/", import.meta.url),
+  join(outDir, "assets", "brand", "weave"),
+  { recursive: true },
+);
+
 for (const name of ["instrument-sans.OFL", "newsreader.OFL"]) {
   await cp(
     new URL(`../packages/ui/fonts/${name}`, import.meta.url),

@@ -96,6 +96,9 @@ export const guides = [
 
 export function resolveDocumentationHref(href: string) {
   if (href.startsWith("screenshots/")) return `/${href}`;
+  if (href.startsWith("../packages/brand/weave/")) {
+    return href.replace("../packages/brand/weave/", "/assets/brand/weave/");
+  }
   const [path, fragment] = href.split("#", 2);
   const guide = guides.find(({ slug }) => `${slug}.md` === path);
   return guide ? guide.href + (fragment ? `#${fragment}` : "") : href;
