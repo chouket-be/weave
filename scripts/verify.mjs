@@ -248,6 +248,8 @@ try {
   await win.getByLabel("Heading", { exact: true }).waitFor();
   const list = win.locator(".placement-list");
   const rows = list.locator(".placement-row");
+  // Start from the top of the page: near the top edge of a short window, a drag auto-scrolls and misses its target.
+  await win.evaluate(() => window.scrollTo(0, 0));
   // Scroll first, then measure both ends: a box measured before a scroll is stale after it.
   const source = await middle(list.locator('[data-block-drag="Your message"]'));
   const target = await rows.first().boundingBox();
