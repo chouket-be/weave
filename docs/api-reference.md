@@ -1,6 +1,6 @@
 # API reference
 
-Find the components, functions, types and values exported by Weave. The signatures below are generated from the entry points declared by the repository's packages. The imports work in a Weave checkout with npm workspaces. To write and try code right away, follow [Code a first project](first-code-project.md).
+Find the components, functions, types and values exported by Weave. The signatures below are generated from the entry points declared by the repository's packages. The imports work in a Weave checkout with npm workspaces. To write and check a project field and action, follow [Create a Weave component](create-a-weave-component.md).
 
 ## Choose an import
 
@@ -11,8 +11,8 @@ Find the components, functions, types and values exported by Weave. The signatur
 | `@chouket/weave-ui` | Render a project in React with `Page`. The application supplies the asynchronous function `submit(action, data, blockId)` and, if needed, its labels. |
 | `@chouket/weave-ui/styles.css` | Load the components and the styles of the rendered blocks. It needs `foundation.css` (or `tokens.css` and the fonts) loaded first. |
 | `@chouket/weave-ui/foundation.css` | Load the full foundation of a static site: tokens, fonts, primitives, brand styles and baseline styles for `body`. |
-| `@chouket/weave-ui/studio.css`, `@chouket/weave-ui/documentation.css` | Add the styles of the Studio workspace or of the documentation, after `styles.css`. |
-| `@chouket/weave-ui/studio` | Compose the Studio workspace with an action bar, a section list, central content and an inspector. |
+| `@chouket/weave-ui/studio.css`, `@chouket/weave-ui/documentation.css` | Add the styles of the editor workspace or of the documentation, after `styles.css`. |
+| `@chouket/weave-ui/studio` | Compose the editor workspace with an action bar, a section list, central content and an inspector. |
 | `@chouket/weave-ui/components` | Compose the interface with the Weave UI components. |
 | `@chouket/weave-ui/documentation` | Present an article, a table, a screenshot and a search form in the documentation. |
 | `@chouket/weave-tokens` | Read the design tokens from JavaScript, or load `@chouket/weave-tokens/tokens.css`. |
@@ -22,7 +22,7 @@ Find the components, functions, types and values exported by Weave. The signatur
 | Key | Role |
 | --- | --- |
 | `version` | Format version. For a new project, use `3`. `validate` normalizes the supported earlier versions. |
-| `name` | Name shown in Studio. |
+| `name` | Name shown in editors. |
 | `components` | Definitions addressed by identifier. A definition has the type `text` or `form`, a `label` and an `editable` list. A form can declare `field: { name, entry }`. |
 | `actions` | List of actions `{ id, label, entry? }`. The built-in delivery action is `contact.submit`. A TypeScript action declares its `entry` file. |
 | `flows` | Interactions addressed by identifier. Each interaction names an action, connections and the feedback texts. `layout` keeps the canvas positions when they are set. |
