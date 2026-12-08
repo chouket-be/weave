@@ -16,7 +16,11 @@ Copy the `templates/bookings` folder into a working folder. Its project declares
 npm install @chouket/weave-server
 ```
 
-Before that release, skip the install and run the built server of a repository checkout with `node packages/server/dist/cli.js` in place of the `npx` command below.
+Before that release, skip the install and run the built server of your repository checkout. Run it from the repository root and give the path of the copied project, for example:
+
+```sh
+WEAVE_TOKEN="a secret of at least 32 characters" node packages/server/dist/cli.js --project /path/to/working-folder/weave.json
+```
 
 Choose a secret of at least 32 characters and give it to the server in `WEAVE_TOKEN`. The server never reads it from the command line.
 
@@ -28,9 +32,13 @@ The server prints its address, `http://127.0.0.1:4310` by default, and refuses t
 
 ## 3. Sign in
 
-Open the address in a browser and enter the token. The client keeps a session cookie, so you sign in once. The session ends when you close the browser or when the server restarts, since sessions live in memory. A script can skip the session and send `Authorization: Bearer <token>` instead.
+Open the address in a browser and enter the token. The client keeps a session cookie, so you sign in once. **Sign out** ends the session. Otherwise it lasts until you close the browser or the server restarts, since sessions live in memory; the server does not yet expire sessions on its own. A script can skip the session and send `Authorization: Bearer <token>` instead.
+
+Browsers share cookies between the ports of one host, so two servers on the same host share the session cookie: signing in to one signs you out of the other.
 
 The page shows the list of bookings and the form to add one. A new booking appears in the list. Stop the server with `Ctrl+C` and start it again: the records are still there.
+
+The server runs no project code, so form blocks (their flows and actions) do not run there: submitting a form ends on its failure feedback. List and entry blocks work, since the server stores their records.
 
 ## 4. Choose the address
 
@@ -44,7 +52,9 @@ The server does not speak HTTPS. Before exposing it beyond a network you trust, 
 
 ## Change the model
 
-Edit `data` in `weave.json` and restart. Renaming a label is free, and deleting a field hides its values without erasing them. The server refuses to delete an object that has records, or to change the type of one of its fields.
+The server checks model changes saved through its API (`PUT /api/project`). Renaming a label is free, and deleting a field hides its values without erasing them. While an object has records, the server refuses to delete it or to change the type of one of its fields, also when a deleted field comes back under the same key with another type: the record store remembers the type of every field key.
+
+Editing `weave.json` by hand bypasses these checks; the server reads the file again on every request. The records of a removed object are kept but no page reaches them, and a retyped field shows its stored values as they were. The store keeps the type it remembered, so saves through the API that keep the new type are refused until the field has its former type again.
 
 ## Use your own storage
 
