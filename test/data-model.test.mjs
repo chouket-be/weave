@@ -535,18 +535,32 @@ test("detail blocks follow their object", async () => {
   // An entry with link fills a link to the browsed object.
   refused((p) => (requestDetail(p)[3].link = "body"), /: New message\b/);
   refused((p) => (contactDetail(p)[2].link = "subject"), /: New request\b/);
+  // The link must point to the browsed object, even when it is not one of the fields.
+  refused((p) => {
+    contactDetail(p)[2].fields = ["subject", "status"];
+    contactDetail(p)[2].link = "source";
+  }, /^Error: Invalid data connection: New request$/);
+  refused(
+    (p) =>
+      requestDetail(p).push({
+        ...structuredClone(contactDetail(p)[2]),
+        id: "follow-up",
+        title: "Follow-up request",
+      }),
+    /^Error: Invalid data connection: Follow-up request$/,
+  );
   // Outside a browse, record, related and entry.link are refused.
   refused(
     (p) => p.screens.contacts.blocks.push({ ...requestDetail(p)[0], id: "loose" }),
-    /: Request\b/,
+    /^Error: Invalid detail: Request · only inside a browse block$/,
   );
   refused(
     (p) => p.screens.contacts.blocks.push({ ...requestDetail(p)[2], id: "loose" }),
-    /: Messages\b/,
+    /^Error: Invalid detail: Messages · only inside a browse block$/,
   );
   refused(
     (p) => (p.screens.contacts.blocks[1].link = "contact"),
-    /: New contact\b/,
+    /^Error: Invalid detail: New contact · only inside a browse block$/,
   );
   // Without its link, the entry must list the required link field again.
   refused(
@@ -675,4 +689,25 @@ test("an entry link is not one of its fields", async () => {
   const project = await requests();
   project.screens.requests.blocks[0].detail[3].fields.push("request");
   assert.throws(() => validate(project), /: New message\b/);
+});
+
+test("renderedBlocks includes detail blocks after their browse block", async () => {
+  const project = validate(await requests());
+  assert.deepEqual(
+    renderedBlocks(project).map((block) => block.id),
+    [
+      "requests",
+      "request",
+      "request-contact",
+      "request-messages",
+      "new-message",
+      "contacts",
+      "contact",
+      "contact-requests",
+      "new-request",
+      "new-contact",
+    ],
+  );
+  // Detail blocks hold no form: publication has nothing more to check.
+  assert.equal(validatePublication(project), project);
 });

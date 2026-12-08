@@ -686,10 +686,17 @@ export function screenPlacements(project: Project, screen: string): Placement[] 
   return project.screens[screen].blocks;
 }
 
-/** Returns the rendered sections of every screen, in screen order then placement order. */
+/**
+ * Returns the rendered sections of every screen, in screen order then placement order. A browse
+ * block is followed by its detail blocks.
+ */
 export function renderedBlocks(project: Project): Block[] {
   return Object.values(project.screens).flatMap((screen) =>
-    screen.blocks.flatMap((placement) => placementBlocks(project, placement)),
+    screen.blocks.flatMap((placement) =>
+      placementBlocks(project, placement).flatMap((block) =>
+        block.type === "browse" ? [block, ...block.detail] : [block],
+      ),
+    ),
   );
 }
 
