@@ -1,9 +1,8 @@
-import React, { useEffect, useRef, useState, type ReactNode } from "react";
+import React, { useRef, useState, type ReactNode } from "react";
 import {
   ActionBar,
   Button,
   Card,
-  DataTable,
   Field,
   Form,
   FormGrid,
@@ -12,10 +11,18 @@ import {
   Section,
   Select,
   Stack,
+  Tabs,
   Text,
   Textarea,
 } from "./components";
 import { ProjectField } from "./ProjectField";
+import {
+  RecordList,
+  followRoute,
+  routeHref,
+  type RecordsAdapter,
+  type Route,
+} from "./RecordList";
 import {
   placementBlocks,
   screenPlacements,
@@ -41,85 +48,18 @@ const defaultLabels = {
   noRecords: "Nothing here yet.",
   recordsUnavailable: "These records are not available.",
   chooseOption: "Choose…",
+  screens: "Screens",
+  noScreen: "This app has no screen yet.",
+  emptyScreen: "This screen is empty.",
+  all: "All",
+  search: "Search",
+  more: "Show more",
 };
 export type PageLabels = typeof defaultLabels;
 
-/** Where a page reads and writes the records of its list and entry blocks. A rejected promise carries the message shown to the visitor. */
-export type RecordsAdapter = {
-  list(
-    object: string,
-  ): Promise<{ id: string; values: Record<string, string | number> }[]>;
-  create(object: string, values: Record<string, string>): Promise<void>;
-};
+export type { RecordQuery, RecordsAdapter, Route, StoredRecord } from "./RecordList";
 
 type DataObject = Project["data"][string];
-
-function ListBlock({
-  block,
-  object,
-  records,
-  version,
-  labels,
-}: {
-  block: Extract<Block, { type: "list" }>;
-  object: DataObject;
-  records?: RecordsAdapter;
-  version: number;
-  labels: PageLabels;
-}) {
-  const [state, setState] = useState<
-    | { status: "loading" }
-    | { status: "failed" }
-    | { status: "ready"; rows: Awaited<ReturnType<RecordsAdapter["list"]>> }
-  >({ status: "loading" });
-  useEffect(() => {
-    if (!records) return;
-    let current = true;
-    records.list(block.object).then(
-      (rows) => current && setState({ status: "ready", rows }),
-      () => current && setState({ status: "failed" }),
-    );
-    return () => {
-      current = false;
-    };
-  }, [records, block.object, version]);
-  const keys = block.columns.filter((key) => Object.hasOwn(object.fields, key));
-  return (
-    <Card>
-      <Section title={block.title}>
-        {!records || state.status === "failed" ? (
-          <Notice>{labels.recordsUnavailable}</Notice>
-        ) : (
-          <DataTable
-            caption={block.title}
-            columns={keys.map((key) => ({
-              key,
-              label: object.fields[key]!.label,
-            }))}
-            rows={
-              state.status === "ready"
-                ? state.rows.map((row) => ({
-                    id: row.id,
-                    cells: Object.fromEntries(
-                      keys.map((key) => [
-                        key,
-                        Object.hasOwn(row.values, key)
-                          ? String(row.values[key])
-                          : "",
-                      ]),
-                    ),
-                  }))
-                : []
-            }
-            empty={
-              state.status === "loading" ? labels.loading : labels.noRecords
-            }
-          />
-        )}
-      </Section>
-    </Card>
-  );
-}
 
 function EntryBlock({
   block,
@@ -346,6 +286,8 @@ export function Page({
   project,
   submit,
   records,
+  route,
+  onNavigate,
   selected,
   onSelect,
   placementHandle,
@@ -359,6 +301,10 @@ export function Page({
   submit: Submit;
   /** Reads and writes the records of list and entry blocks; without it those blocks show that records are unavailable. */
   records?: RecordsAdapter;
+  /** The screen and record shown. Without it, the page keeps its own route, starting on the first screen. */
+  route?: Route;
+  /** Called when a screen tab or a list row is chosen. With `route` and without it, links follow their address. */
+  onNavigate?: (route: Route) => void;
   selected?: string;
   onSelect?: (id: string) => void;
   placementHandle?: (placement: Placement) => ReactNode;
@@ -367,10 +313,22 @@ export function Page({
   showcaseHeading?: 1 | 2;
 }) {
   const showcase = project.presentation === "showcase";
-  // Until the page follows a route, it shows the first screen.
-  const [firstScreen] = Object.keys(project.screens);
+  const screenIds = Object.keys(project.screens);
+  const [ownRoute, setOwnRoute] = useState<Route>();
+  const wanted = (route ?? ownRoute)?.screen;
+  const screen =
+    wanted !== undefined && Object.hasOwn(project.screens, wanted)
+      ? wanted
+      : screenIds[0];
+  const navigate =
+    route && !onNavigate
+      ? undefined
+      : (next: Route) => {
+          if (!route) setOwnRoute(next);
+          onNavigate?.(next);
+        };
   const placements =
-    firstScreen === undefined ? [] : screenPlacements(project, firstScreen);
+    screen === undefined ? [] : screenPlacements(project, screen);
   const hero =
     showcase && placements[0]?.type === "text" ? placements[0].id : undefined;
   const firstForm = showcase
@@ -393,7 +351,24 @@ export function Page({
           )}
         </header>
       )}
-      <Stack>
+      {screenIds.length > 1 && (
+        <Tabs
+          label={labels.screens}
+          className="weave-screens"
+          views={screenIds.map((id) => ({
+            href: routeHref({ screen: id }),
+            label: project.screens[id]!.label,
+            current: id === screen,
+            onClick: (event) => followRoute(event, { screen: id }, navigate),
+          }))}
+        />
+      )}
+      {screen === undefined ? (
+        <Notice>{labels.noScreen}</Notice>
+      ) : placements.length === 0 ? (
+        <Notice>{labels.emptyScreen}</Notice>
+      ) : null}
+      <Stack key={screen}>
         {placements.map((placement) => (
           <div
             key={placement.id}
@@ -434,12 +409,13 @@ export function Page({
                   : undefined;
                 if (!object) return null;
                 return block.type === "list" ? (
-                  <ListBlock
+                  <RecordList
                     key={block.id}
                     block={block}
-                    object={object}
+                    project={project}
                     records={records}
                     version={recordsVersion}
+                    navigate={navigate}
                     labels={labels}
                   />
                 ) : (

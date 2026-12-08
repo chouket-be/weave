@@ -50,24 +50,81 @@ export function ProjectPreview({ project, submit }: PreviewProps) {
 
 `submit` receives the action identifier, the form fields and the block identifier. A resolved promise follows the success connection. A rejected promise follows the failure connection, and the template's flow keeps the input.
 
-The `records` property connects the list and entry blocks of a project to its data. It is an object with two asynchronous functions: one lists the records of an object as `{ id, values }`, the other creates a record.
+A project shows one screen at a time. With two screens or more, `Page` shows them as tabs, the current one marked as the current page. Without a route, the page keeps its own and starts on the first screen. To keep the screen and the chosen record in the address, the host passes two properties:
 
-A list block shows its records in a table and reloads after an entry block on the same page creates a record. An entry block shows its confirmation on success. When creating fails, it shows the error message and keeps the input.
+- `route`: the screen shown and the chosen record, `{ screen, record? }`.
+- `onNavigate`: called with the next route when a screen tab or a list row is chosen. The host updates `route`.
 
-Without records, list blocks say the records are not available and entry buttons are disabled. The labels for loading, empty lists, unavailable records and the first choice of a list are properties of `labels`.
+Tabs and rows are links to `?screen=<id>&record=<id>`, so opening them in a new tab works when the host reads that address. A project without screens and an empty screen each show a sentence from `labels`.
+
+The `records` property connects the list and entry blocks of a project to its data. It implements `RecordsAdapter`:
+
+| Method | Returns |
+| --- | --- |
+| `list(object, query?)` | `{ records, total }`: the records that match, as `{ id, values, created }`, and how many match before paging. |
+| `get(object, id)` | The record, or `null` when there is none. |
+| `create(object, values)`, `update(object, id, values)` | The stored record. |
+| `remove(object, id)` | Nothing. |
+| `counts(object, field, query?)` | The number of records for each option of a choice field. |
+
+A `RecordQuery` follows the routes of the Weave server:
+
+- `where`: field values to match.
+- `q`: text to search in the text fields.
+- `sort`: `field` ascending or `-field` descending; `created` is the creation time.
+- `limit` and `offset`: the page of records.
+
+A rejected promise carries the message shown to the visitor.
+
+A list block shows its records in a table, newest first unless it sets a sort, 50 at a time with a button for the next ones. Its options add controls above the table:
+
+- `filter`: buttons that narrow the list to one option of a choice field, each with its number of records, after one that shows them all.
+- `search`: a search field over the text fields.
+- `opens`: each row's first cell links to the record on that screen.
+
+A `link` column shows the title of the record it points to. Lists and counts reload after an entry block on the same page creates a record. An entry block shows its confirmation on success. When creating fails, it shows the error message and keeps the input.
+
+Without records, list blocks say the records are not available and entry buttons are disabled. The labels for loading, empty lists, unavailable records, the first choice of a list, the screen tabs, filters, search and paging are properties of `labels`.
 
 ```tsx
-import type { RecordsAdapter } from "@chouket/weave-ui";
+import type { RecordQuery, RecordsAdapter } from "@chouket/weave-ui";
+
+const base = (object: string, id?: string) =>
+  `/api/records/${encodeURIComponent(object)}` + (id === undefined ? "" : `/${encodeURIComponent(id)}`);
+const params = ({ where = {}, ...rest }: RecordQuery = {}) =>
+  new URLSearchParams([
+    ...Object.entries(where).map(([key, value]) => [`where.${key}`, value]),
+    ...Object.entries(rest).flatMap(([key, value]) => (value === undefined ? [] : [[key, String(value)]])),
+  ]);
+async function send(path: string, init?: RequestInit) {
+  const response = await fetch(path, init);
+  if (!response.ok) throw new Error((await response.json()).error);
+  return response;
+}
+const write = (method: string, values: Record<string, string>) => ({
+  method,
+  headers: { "content-type": "application/json" },
+  body: JSON.stringify(values),
+});
 
 const records: RecordsAdapter = {
-  list: async (object) => (await fetch(`/api/records/${object}`)).json(),
-  create: async (object, values) => {
-    const response = await fetch(`/api/records/${object}`, {
-      method: "POST",
-      headers: { "content-type": "application/json" },
-      body: JSON.stringify(values),
-    });
+  list: async (object, query) => {
+    const response = await send(`${base(object)}?${params(query)}`);
+    return { records: await response.json(), total: Number(response.headers.get("X-Total-Count")) };
+  },
+  get: async (object, id) => {
+    const response = await fetch(base(object, id));
+    if (response.status === 404) return null;
     if (!response.ok) throw new Error((await response.json()).error);
+    return response.json();
+  },
+  create: async (object, values) => (await send(base(object), write("POST", values))).json(),
+  update: async (object, id, values) => (await send(base(object, id), write("PUT", values))).json(),
+  remove: async (object, id) => void (await send(base(object, id), { method: "DELETE" })),
+  counts: async (object, field, query) => {
+    const search = params(query);
+    search.set("field", field);
+    return (await send(`${base(object, "counts")}?${search}`)).json();
   },
 };
 ```

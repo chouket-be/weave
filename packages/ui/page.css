@@ -82,3 +82,53 @@
 .weave-showcase #weave-showcase-contact {
   scroll-margin-block-start: var(--ck-space-5);
 }
+
+.weave-screens {
+  margin-block-end: var(--ck-space-4);
+}
+
+.weave-list-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  justify-content: space-between;
+  gap: var(--ck-space-3) var(--ck-space-4);
+  min-inline-size: 0;
+}
+
+.weave-list-tools .ck-ui-filters {
+  flex: 1 1 20rem;
+}
+
+.weave-list-tools .ck-ui-field {
+  flex: 0 1 18rem;
+  min-inline-size: 0;
+}
+
+.weave-list-rows {
+  min-inline-size: 0;
+}
+
+/* A row that opens a record keeps a full-size link: the other cells line up with it. */
+.weave-list-rows .ck-ui-data-table td:has(> .ck-ui-link) ~ td,
+.weave-list-rows .ck-ui-data-table td:has(> .ck-ui-link) {
+  vertical-align: middle;
+}
+
+@media (width < 900px) {
+  .ck-ui .weave-screens ul {
+    display: flex;
+    flex-wrap: nowrap;
+    max-inline-size: 100%;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+  }
+
+  .ck-ui .weave-screens li {
+    flex: none;
+  }
+
+  .ck-ui .weave-screens a {
+    white-space: nowrap;
+  }
+}

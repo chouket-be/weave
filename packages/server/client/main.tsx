@@ -3,7 +3,7 @@
 import React, { StrictMode, useCallback, useEffect, useMemo, useState } from "react";
 import { createRoot } from "react-dom/client";
 import type { Project } from "@chouket/weave";
-import { Page, type RecordsAdapter } from "@chouket/weave-ui";
+import { Page, type RecordQuery, type RecordsAdapter, type StoredRecord } from "@chouket/weave-ui";
 import { ActionBar, Button, Card, Field, Form, Input, Notice, PageHead, Stack } from "@chouket/weave-ui/components";
 import "@chouket/weave-ui/foundation.css";
 import "@chouket/weave-ui/styles.css";
@@ -115,8 +115,10 @@ function App() {
 
   // A refused session during use sends the visitor back to sign-in.
   const records = useMemo<RecordsAdapter>(() => {
-    async function call(path: string, init?: RequestInit) {
+    // `missing` lets a 404 through, for a record that does not exist.
+    async function call(path: string, init?: RequestInit, missing = false) {
       const response = await request(path, init);
+      if (missing && response.status === 404) return response;
       if (response.status === 401) {
         setState({ status: "signed-out", error: labels.signedOut });
         throw new Error(labels.signedOut);
@@ -124,10 +126,40 @@ function App() {
       if (!response.ok) throw new Error(await refusal(response));
       return response;
     }
-    const path = (object: string) => "/api/records/" + encodeURIComponent(object);
+    const path = (object: string, id?: string) =>
+      "/api/records/" + encodeURIComponent(object) + (id === undefined ? "" : "/" + encodeURIComponent(id));
+    // The query string of a list or counts request, as the server reads it.
+    const search = (query: RecordQuery = {}, extra: Record<string, string> = {}) => {
+      const params = new URLSearchParams(extra);
+      for (const [key, value] of Object.entries(query.where ?? {})) params.set("where." + key, value);
+      if (query.q) params.set("q", query.q);
+      if (query.sort) params.set("sort", query.sort);
+      if (query.limit !== undefined) params.set("limit", String(query.limit));
+      if (query.offset !== undefined) params.set("offset", String(query.offset));
+      const text = params.toString();
+      return text ? "?" + text : "";
+    };
+    const send = (method: string, values: Record<string, string>): RequestInit => ({ ...json(values), method });
     return {
-      list: async (object) => (await (await call(path(object))).json()) as Awaited<ReturnType<RecordsAdapter["list"]>>,
-      create: async (object, values) => void (await call(path(object), json(values))),
+      list: async (object, query) => {
+        const response = await call(path(object) + search(query));
+        const records = (await response.json()) as StoredRecord[];
+        const total = Number(response.headers.get("X-Total-Count"));
+        return { records, total: Number.isFinite(total) ? total : records.length };
+      },
+      get: async (object, id) => {
+        const response = await call(path(object, id), undefined, true);
+        return response.status === 404 ? null : ((await response.json()) as StoredRecord);
+      },
+      create: async (object, values) => (await (await call(path(object), json(values))).json()) as StoredRecord,
+      update: async (object, id, values) =>
+        (await (await call(path(object, id), send("PUT", values))).json()) as StoredRecord,
+      remove: async (object, id) => void (await call(path(object, id), { method: "DELETE" })),
+      counts: async (object, field, query) =>
+        (await (await call(path(object, "counts") + search({ q: query?.q, where: query?.where }, { field }))).json()) as Record<
+          string,
+          number
+        >,
     };
   }, []);
 

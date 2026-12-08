@@ -1207,7 +1207,15 @@
   border-color: var(--ck-petrol-ink);
 }
 
-.ck-ui .ck-ui-filters__link[aria-current="page"] {
+.ck-ui button.ck-ui-filters__link {
+  background: transparent;
+  font: inherit;
+  font-weight: 650;
+  cursor: pointer;
+}
+
+.ck-ui .ck-ui-filters__link[aria-current="page"],
+.ck-ui .ck-ui-filters__link[aria-pressed="true"] {
   border-color: var(--ck-showcase);
   background: var(--ck-showcase);
   color: var(--ck-on-showcase);
@@ -1215,6 +1223,14 @@
 
 .ck-ui .ck-ui-filters__count {
   font-variant-numeric: tabular-nums;
+}
+
+@media (forced-colors: active) {
+  .ck-ui .ck-ui-filters__link[aria-pressed="true"] {
+    forced-color-adjust: none;
+    background: Highlight;
+    color: HighlightText;
+  }
 }
 
 @media (width < 900px) {
