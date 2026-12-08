@@ -2,7 +2,7 @@
   "$schema": "../node_modules/@changesets/config/schema.json",
   "changelog": ["@changesets/changelog-github", { "repo": "chouket-be/weave" }],
   "commit": false,
-  "fixed": [["@chouket/weave-tokens", "@chouket/weave-ui", "@chouket/weave", "@chouket/weave-brand"]],
+  "fixed": [["@chouket/weave-tokens", "@chouket/weave-ui", "@chouket/weave", "@chouket/weave-brand", "@chouket/weave-server"]],
   "access": "public",
   "baseBranch": "main",
   "updateInternalDependencies": "patch",

@@ -91,9 +91,9 @@ test("Weave UI accepts any React 19 and has no transition alias", () => {
   assert.ok(!("./chouket" in manifest.exports), "./chouket alias is still exported");
 });
 
-test("the four packages share one version and depend on that exact version", () => {
+test("the packages share one version and depend on that exact version", () => {
   const problems = [];
-  // Changesets raises the four versions together (fixed group): compare them to each other.
+  // Changesets raises the versions together (fixed group): compare them to each other.
   const versions = new Set(Object.values(manifests).map(({ manifest }) => manifest.version));
   if (versions.size !== 1) problems.push(`versions differ: ${[...versions].join(", ")}`);
   for (const [name, { manifest }] of Object.entries(manifests)) {

@@ -1,4 +1,4 @@
-// Checks the four packages as npm would publish them, then uses them like an outside developer:
+// Checks the five packages as npm would publish them, then uses them like an outside developer:
 // build, pack, lint each archive, refuse unexpected files and run a
 // fresh React + Vite application against the archives in Chromium.
 import { execFile, spawn } from "node:child_process";
@@ -12,7 +12,7 @@ const root = fileURLToPath(new URL("..", import.meta.url));
 const run = promisify(execFile);
 const npm = process.platform === "win32" ? "npm.cmd" : "npm";
 const npx = process.platform === "win32" ? "npx.cmd" : "npx";
-export const workspaces = ["@chouket/weave-tokens", "@chouket/weave", "@chouket/weave-ui", "@chouket/weave-brand"];
+export const workspaces = ["@chouket/weave-tokens", "@chouket/weave", "@chouket/weave-ui", "@chouket/weave-brand", "@chouket/weave-server"];
 const untyped = new Set(["@chouket/weave-brand"]);
 // Exports that are not code: attw has no types to check there.
 const assetEntry = /\.(css|svg)$|^\.\/package\.json$/;
@@ -39,7 +39,7 @@ export function forbiddenFile(path) {
   );
 }
 
-/** Builds and packs the four packages; returns `{ name, version, file, files }` for each archive. */
+/** Builds and packs the five packages; returns `{ name, version, file, files }` for each archive. */
 export async function packPackages(destination) {
   await mkdir(destination, { recursive: true });
   await exec(npm, ["run", "build:packages"]);
@@ -180,7 +180,7 @@ async function main() {
   const work = await mkdtemp(join(tmpdir(), "weave-pack-check-"));
   try {
     let archives;
-    await step("build and pack the four packages", async () => {
+    await step("build and pack the five packages", async () => {
       archives = await packPackages(join(work, "archives"));
     });
     for (const archive of archives) {

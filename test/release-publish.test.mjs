@@ -15,11 +15,12 @@ test("a package is published after the packages it depends on", () => {
   }
 });
 
-test("the real packages come out with Weave UI last", async () => {
+test("the real packages come out with Weave UI, then the server, last", async () => {
   const manifests = await Promise.all(
     (await publishablePackages()).map(async ({ dir }) => JSON.parse(await readFile(`${dir}/package.json`, "utf8"))),
   );
-  assert.equal(dependencyOrder(manifests).at(-1).name, "@chouket/weave-ui");
+  const order = dependencyOrder(manifests).map(({ name }) => name);
+  assert.deepEqual(order.slice(-2), ["@chouket/weave-ui", "@chouket/weave-server"]);
 });
 
 test("the release workflow publishes in order and installs from the registry afterwards", async () => {

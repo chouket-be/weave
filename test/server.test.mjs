@@ -1,0 +1,430 @@
+// The Weave server: sign-in, the project and record API, the SQLite store and the static client.
+import test from "node:test";
+import assert from "node:assert/strict";
+import { execFile, spawn } from "node:child_process";
+import { randomBytes } from "node:crypto";
+import { existsSync } from "node:fs";
+import { cp, mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
+import { request } from "node:http";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { fileURLToPath } from "node:url";
+import { promisify } from "node:util";
+import { startServer } from "../packages/server/index.mjs";
+
+const root = fileURLToPath(new URL("..", import.meta.url));
+const token = randomBytes(30).toString("base64url");
+const json = { "Content-Type": "application/json" };
+const bearer = { Authorization: `Bearer ${token}` };
+const limit = 1024 * 1024;
+
+/** A temp copy of a template with a client folder; the server starts on demand and stops after the test. */
+async function workspace(t, template = "bookings") {
+  const dir = await mkdtemp(join(tmpdir(), "weave-server-test-"));
+  const projectFile = join(dir, "weave.json");
+  const dataFile = join(dir, "weave-data.sqlite");
+  const clientDir = join(dir, "client");
+  await cp(join(root, "templates", template, "weave.json"), projectFile);
+  await mkdir(join(clientDir, "assets"), { recursive: true });
+  await writeFile(join(clientDir, "index.html"), "<!doctype html><title>Weave client</title>\n");
+  await writeFile(join(clientDir, "assets", "app.js"), "console.log('app');\n");
+  // A file next to the client folder that must never be served.
+  await writeFile(join(dir, "package.json"), '{ "secret": "outside the client folder" }\n');
+  const running = [];
+  t.after(async () => {
+    for (const server of running) await server.close();
+    await rm(dir, { recursive: true, force: true });
+  });
+  const start = async (options = {}) => {
+    const server = await startServer({ projectFile, dataFile, token, clientDir, ...options });
+    running.push(server);
+    const stop = server.close;
+    server.close = async () => {
+      running.splice(running.indexOf(server), 1);
+      await stop();
+    };
+    return server;
+  };
+  return { dir, projectFile, dataFile, clientDir, start };
+}
+
+/** Sends a request with the path exactly as given (fetch would normalize `..`). */
+function raw(url, path, { method = "GET", headers = {}, body } = {}) {
+  return new Promise((resolve, reject) => {
+    const { hostname, port } = new URL(url);
+    const outgoing = request({ hostname, port, path, method, headers }, (response) => {
+      const chunks = [];
+      response.on("data", (chunk) => chunks.push(chunk));
+      response.on("end", () =>
+        resolve({ status: response.statusCode, headers: response.headers, text: Buffer.concat(chunks).toString("utf8") }),
+      );
+      response.on("error", reject);
+    });
+    outgoing.on("error", reject);
+    if (typeof body === "function") body(outgoing);
+    else outgoing.end(body);
+  });
+}
+
+const protectedRoutes = [
+  ["GET", "/api/project"],
+  ["PUT", "/api/project"],
+  ["GET", "/api/records/booking"],
+  ["POST", "/api/records/booking"],
+  ["DELETE", "/api/session"],
+];
+
+async function signIn(url, headers = {}) {
+  const response = await fetch(`${url}/api/session`, {
+    method: "POST",
+    headers: { ...json, ...headers },
+    body: JSON.stringify({ token }),
+  });
+  assert.equal(response.status, 204);
+  const [cookie] = response.headers.getSetCookie();
+  return { cookie, session: cookie.split(";")[0] };
+}
+
+test("every API route refuses without credentials", async (t) => {
+  const { start, projectFile } = await workspace(t);
+  const { url } = await start();
+  const before = await readFile(projectFile);
+  const attempts = {
+    "no credentials": {},
+    "wrong bearer": { Authorization: `Bearer ${randomBytes(30).toString("base64url")}` },
+    "short token": { Authorization: "Bearer x" },
+    "token prefix": { Authorization: `Bearer ${token.slice(0, -1)}` },
+    "token without scheme": { Authorization: token },
+    "forged cookie": { Cookie: `weave_session=${randomBytes(32).toString("base64url")}` },
+  };
+  for (const [name, headers] of Object.entries(attempts)) {
+    for (const [method, path] of [...protectedRoutes, ["GET", "/api/unknown"], ["GET", "/api"]]) {
+      const body = method === "PUT" || method === "POST" ? JSON.stringify({ client: "A", date: "2026-12-12" }) : undefined;
+      const response = await fetch(url + path, { method, headers: { ...json, ...headers }, body });
+      assert.equal(response.status, 401, `${name}: ${method} ${path}`);
+      assert.equal(typeof (await response.json()).error, "string");
+      assert.equal(response.headers.get("cache-control"), "no-store");
+      assert.equal(response.headers.get("x-content-type-options"), "nosniff");
+    }
+  }
+  // Credentials are checked before the content type and before the body.
+  const plain = await fetch(`${url}/api/project`, { method: "PUT", headers: { "Content-Type": "text/plain" }, body: "x" });
+  assert.equal(plain.status, 401);
+  const huge = await fetch(`${url}/api/records/booking`, { method: "POST", headers: json, body: "x".repeat(limit + 1) });
+  assert.equal(huge.status, 401);
+
+  assert.deepEqual(await readFile(projectFile), before);
+  const listed = await fetch(`${url}/api/records/booking`, { headers: bearer });
+  assert.deepEqual(await listed.json(), []);
+});
+
+test("a token signs in and the session reaches the API", async (t) => {
+  const { start } = await workspace(t);
+  const { url } = await start();
+
+  const wrong = await fetch(`${url}/api/session`, {
+    method: "POST",
+    headers: json,
+    body: JSON.stringify({ token: randomBytes(30).toString("base64url") }),
+  });
+  assert.equal(wrong.status, 401);
+  assert.deepEqual(wrong.headers.getSetCookie(), []);
+  const missing = await fetch(`${url}/api/session`, { method: "POST", headers: json, body: "{}" });
+  assert.equal(missing.status, 401);
+
+  const { cookie, session } = await signIn(url);
+  const attributes = cookie.split(";").map((part) => part.trim());
+  assert.match(attributes[0], /^weave_session=[A-Za-z0-9_-]{43}$/);
+  for (const attribute of ["HttpOnly", "SameSite=Strict", "Path=/"]) assert.ok(attributes.includes(attribute), attribute);
+  assert.ok(!attributes.includes("Secure"), "Secure only over HTTPS");
+
+  const project = await fetch(`${url}/api/project`, { headers: { Cookie: `theme=dark; ${session}` } });
+  assert.equal(project.status, 200);
+  assert.equal((await project.json()).name, "Bookings");
+
+  const secure = await signIn(url, { "X-Forwarded-Proto": "https" });
+  assert.ok(secure.cookie.split(";").map((part) => part.trim()).includes("Secure"));
+  assert.notEqual(secure.session, session);
+
+  const byBearer = await fetch(`${url}/api/project`, { headers: bearer });
+  assert.equal(byBearer.status, 200);
+
+  const signOut = await fetch(`${url}/api/session`, { method: "DELETE", headers: { Cookie: session } });
+  assert.equal(signOut.status, 204);
+  const [cleared] = signOut.headers.getSetCookie();
+  assert.match(cleared, /^weave_session=;/);
+  assert.match(cleared, /Max-Age=0/);
+  const after = await fetch(`${url}/api/project`, { headers: { Cookie: session } });
+  assert.equal(after.status, 401);
+  const other = await fetch(`${url}/api/project`, { headers: { Cookie: secure.session } });
+  assert.equal(other.status, 200, "signing out ends only that session");
+});
+
+test("records are stored, listed and survive a restart", async (t) => {
+  const { start } = await workspace(t);
+  const first = await start();
+  const created = [];
+  for (const values of [
+    { client: "A. Martin", date: "2026-12-12", status: "Pending" },
+    { client: "B. Dubois", date: "2026-12-13", status: "" },
+  ]) {
+    const response = await fetch(`${first.url}/api/records/booking`, {
+      method: "POST",
+      headers: { ...json, ...bearer },
+      body: JSON.stringify(values),
+    });
+    assert.equal(response.status, 201);
+    const record = await response.json();
+    assert.match(record.id, /^[0-9a-f-]{36}$/);
+    assert.ok(!Number.isNaN(Date.parse(record.created)));
+    created.push(record);
+  }
+  assert.deepEqual(created[0].values, { client: "A. Martin", date: "2026-12-12", status: "Pending" });
+  assert.deepEqual(created[1].values, { client: "B. Dubois", date: "2026-12-13" });
+  await first.close();
+
+  const second = await start();
+  const response = await fetch(`${second.url}/api/records/booking`, { headers: bearer });
+  assert.equal(response.status, 200);
+  const listed = await response.json();
+  const order = (records) => records.toSorted((a, b) => a.created.localeCompare(b.created) || a.id.localeCompare(b.id));
+  assert.deepEqual(listed, order(created));
+
+  for (const object of ["nothing", "__proto__", "constructor", "toString"]) {
+    const unknown = await fetch(`${second.url}/api/records/${object}`, { headers: bearer });
+    assert.equal(unknown.status, 404, object);
+    const posted = await fetch(`${second.url}/api/records/${object}`, {
+      method: "POST",
+      headers: { ...json, ...bearer },
+      body: JSON.stringify({ client: "A" }),
+    });
+    assert.equal(posted.status, 404, object);
+  }
+});
+
+test("invalid records are refused and nothing is stored", async (t) => {
+  const { start } = await workspace(t);
+  const { url } = await start();
+  const refusals = [
+    [{ date: "2026-12-12" }, /Client/],
+    [{ client: "A. Martin", date: "2026-02-30" }, /Date/],
+    [{ client: "A. Martin", date: "2026-12-12", status: "Maybe" }, /Status/],
+    [{ client: "A. Martin", date: "2026-12-12", room: "4" }, /room/],
+    [["A. Martin"], /Booking/],
+  ];
+  for (const [values, field] of refusals) {
+    const response = await fetch(`${url}/api/records/booking`, {
+      method: "POST",
+      headers: { ...json, ...bearer },
+      body: JSON.stringify(values),
+    });
+    assert.equal(response.status, 400, JSON.stringify(values));
+    assert.match((await response.json()).error, field);
+  }
+  const malformed = await fetch(`${url}/api/records/booking`, {
+    method: "POST",
+    headers: { ...json, ...bearer },
+    body: "{ client:",
+  });
+  assert.equal(malformed.status, 400);
+  const listed = await fetch(`${url}/api/records/booking`, { headers: bearer });
+  assert.deepEqual(await listed.json(), []);
+});
+
+test("a refused model change leaves the file untouched", async (t) => {
+  const { start, projectFile } = await workspace(t);
+  const { url } = await start();
+  const project = await (await fetch(`${url}/api/project`, { headers: bearer })).json();
+  const changed = structuredClone(project);
+  changed.data.booking.fields.client.type = "number";
+
+  // Without records the change is accepted.
+  const free = await fetch(`${url}/api/project`, { method: "PUT", headers: { ...json, ...bearer }, body: JSON.stringify(changed) });
+  assert.equal(free.status, 200);
+  assert.equal((await free.json()).data.booking.fields.client.type, "number");
+  const restored = await fetch(`${url}/api/project`, { method: "PUT", headers: { ...json, ...bearer }, body: JSON.stringify(project) });
+  assert.equal(restored.status, 200);
+
+  const record = await fetch(`${url}/api/records/booking`, {
+    method: "POST",
+    headers: { ...json, ...bearer },
+    body: JSON.stringify({ client: "A. Martin", date: "2026-12-12" }),
+  });
+  assert.equal(record.status, 201);
+  const before = await readFile(projectFile);
+  const refused = await fetch(`${url}/api/project`, { method: "PUT", headers: { ...json, ...bearer }, body: JSON.stringify(changed) });
+  assert.equal(refused.status, 409);
+  assert.equal((await refused.json()).error, "Booking · Client has records: its type cannot change.");
+  assert.deepEqual(await readFile(projectFile), before);
+
+  const invalid = await fetch(`${url}/api/project`, {
+    method: "PUT",
+    headers: { ...json, ...bearer },
+    body: JSON.stringify({ version: 9 }),
+  });
+  assert.equal(invalid.status, 400);
+  assert.equal((await invalid.json()).error, "Unknown project format.");
+  assert.deepEqual(await readFile(projectFile), before);
+});
+
+test("a saved v3 project round-trips", async (t) => {
+  const { start, projectFile } = await workspace(t);
+  const { url } = await start();
+  const v2 = JSON.parse(await readFile(join(root, "templates/contact-page/weave.json"), "utf8"));
+  const v3 = { ...v2, version: 3, groups: {} };
+  const saved = await fetch(`${url}/api/project`, { method: "PUT", headers: { ...json, ...bearer }, body: JSON.stringify(v3) });
+  assert.equal(saved.status, 200);
+  assert.equal((await saved.json()).version, 4);
+
+  const project = await (await fetch(`${url}/api/project`, { headers: bearer })).json();
+  assert.equal(project.version, 4);
+  assert.deepEqual(project.data, {});
+  assert.deepEqual(project.blocks, v3.blocks);
+  assert.deepEqual(project.flows, v3.flows);
+  const onDisk = JSON.parse(await readFile(projectFile, "utf8"));
+  assert.equal(onDisk.version, 4);
+  assert.deepEqual(onDisk.blocks, v3.blocks);
+});
+
+test("oversized or non-JSON bodies are refused", async (t) => {
+  const { start, projectFile } = await workspace(t);
+  const { url } = await start();
+  const before = await readFile(projectFile);
+  const oversized = "x".repeat(limit + 1);
+
+  for (const [path, headers] of [
+    ["/api/session", json],
+    ["/api/records/booking", { ...json, ...bearer }],
+  ]) {
+    const response = await raw(url, path, { method: "POST", headers: { ...headers, "Content-Length": oversized.length }, body: oversized });
+    assert.equal(response.status, 413, path);
+    assert.equal(typeof JSON.parse(response.text).error, "string");
+  }
+  // Without a declared length, the limit is enforced while the body streams in.
+  const streamed = await raw(url, "/api/project", {
+    method: "PUT",
+    headers: { ...json, ...bearer, "Transfer-Encoding": "chunked" },
+    body: (outgoing) => {
+      const chunk = "x".repeat(64 * 1024);
+      let sent = 0;
+      const write = () => {
+        while (sent <= limit) {
+          sent += chunk.length;
+          if (!outgoing.write(chunk)) return outgoing.once("drain", write);
+        }
+        outgoing.end();
+      };
+      outgoing.on("error", () => {});
+      write();
+    },
+  });
+  assert.equal(streamed.status, 413);
+  assert.deepEqual(await readFile(projectFile), before);
+
+  const exactly = JSON.stringify({ client: "A".repeat(limit - 40), date: "2026-12-12" });
+  assert.ok(exactly.length <= limit);
+  const accepted = await fetch(`${url}/api/records/booking`, { method: "POST", headers: { ...json, ...bearer }, body: exactly });
+  assert.equal(accepted.status, 201);
+
+  for (const type of ["text/plain", "application/x-www-form-urlencoded", "multipart/form-data; boundary=x", undefined]) {
+    const headers = { ...bearer, ...(type ? { "Content-Type": type } : {}) };
+    const response = await fetch(`${url}/api/records/booking`, {
+      method: "POST",
+      headers,
+      body: new Blob([JSON.stringify({ client: "A", date: "2026-12-12" })]),
+    });
+    assert.equal(response.status, 415, String(type));
+  }
+  const signInAsForm = await fetch(`${url}/api/session`, { method: "POST", headers: { "Content-Type": "text/plain" }, body: JSON.stringify({ token }) });
+  assert.equal(signInAsForm.status, 415);
+  const charset = await fetch(`${url}/api/records/booking`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json; charset=utf-8", ...bearer },
+    body: JSON.stringify({ client: "B", date: "2026-12-12" }),
+  });
+  assert.equal(charset.status, 201);
+});
+
+test("the server refuses a short token before listening", async (t) => {
+  const { start, dataFile } = await workspace(t);
+  for (const short of [undefined, "", "x".repeat(31)]) {
+    await assert.rejects(start({ token: short }), /at least 32 characters/);
+  }
+  assert.equal(existsSync(dataFile), false, "the store is not opened");
+  const { url } = await start({ token: "x".repeat(32) });
+  assert.match(url, /^http:\/\/127\.0\.0\.1:\d+$/);
+});
+
+test("static files stay inside the client folder", async (t) => {
+  const { start, dir } = await workspace(t);
+  const { url } = await start();
+
+  const index = await fetch(`${url}/`);
+  assert.equal(index.status, 200);
+  assert.match(index.headers.get("content-type"), /^text\/html/);
+  assert.equal(index.headers.get("x-content-type-options"), "nosniff");
+  assert.match(await index.text(), /Weave client/);
+  const script = await fetch(`${url}/assets/app.js`);
+  assert.match(script.headers.get("content-type"), /^text\/javascript/);
+  assert.equal(await script.text(), "console.log('app');\n");
+  const deep = await fetch(`${url}/bookings/new`);
+  assert.equal(deep.status, 200);
+  assert.match(await deep.text(), /Weave client/);
+
+  for (const path of [
+    "/../package.json",
+    "/%2e%2e/package.json",
+    "/%2E%2E/package.json",
+    "/..%2fpackage.json",
+    "/%2e%2e%2fpackage.json",
+    "/assets/../../package.json",
+    "/assets/%2e%2e/%2e%2e/package.json",
+    "/..%5cpackage.json",
+    `/${encodeURIComponent(join(dir, "package.json"))}`,
+    `/${join(dir, "package.json")}`,
+    "/%00",
+    "/%E0%A4%A",
+  ]) {
+    const response = await raw(url, path);
+    assert.ok(response.status === 404 || (response.status === 200 && /Weave client/.test(response.text)), `${path}: ${response.status}`);
+    assert.doesNotMatch(response.text, /outside the client folder/, path);
+  }
+});
+
+test("a missing client folder answers 404 without stopping the server", async (t) => {
+  const { start, dir } = await workspace(t);
+  const { url } = await start({ clientDir: join(dir, "not-built") });
+  assert.equal((await fetch(`${url}/`)).status, 404);
+  assert.equal((await fetch(`${url}/api/project`, { headers: bearer })).status, 200);
+});
+
+test("weave-server starts from WEAVE_TOKEN and refuses a short one", async (t) => {
+  const { projectFile, dir } = await workspace(t);
+  const cli = join(root, "packages/server/cli.mjs");
+  const failed = await promisify(execFile)(process.execPath, [cli, "--project", projectFile], {
+    env: { ...process.env, WEAVE_TOKEN: "short" },
+  }).catch((error) => error);
+  assert.equal(failed.code, 1);
+  assert.match(failed.stderr, /at least 32 characters/);
+
+  const child = spawn(process.execPath, [cli, "--project", projectFile, "--port", "0"], {
+    env: { ...process.env, WEAVE_TOKEN: token },
+    stdio: ["ignore", "pipe", "pipe"],
+  });
+  t.after(() => child.kill());
+  let output = "";
+  const url = await new Promise((resolve, reject) => {
+    child.stdout.on("data", (chunk) => {
+      output += chunk;
+      const match = /Weave server: (http:\/\/127\.0\.0\.1:\d+)\n/.exec(output);
+      if (match) resolve(match[1]);
+    });
+    child.on("exit", (code) => reject(Error(`exited with ${code}: ${output}`)));
+  });
+  const response = await fetch(`${url}/api/project`, { headers: bearer });
+  assert.equal(response.status, 200);
+  assert.ok(existsSync(join(dir, "weave-data.sqlite")), "the data file defaults to the project folder");
+  const exited = new Promise((resolve) => child.on("exit", (code, signal) => resolve(code ?? signal)));
+  child.kill("SIGTERM");
+  assert.equal(await exited, 0);
+});

@@ -137,6 +137,10 @@ const packages = {
     },
     copy: ["icons.svg", "fonts/instrument-sans.OFL", "fonts/newsreader.OFL"],
   },
+  server: {
+    entries: { index: "index.mjs", cli: "cli.mjs" },
+    external: (id) => !id.startsWith(".") && !id.startsWith("/") && !id.startsWith("\0"),
+  },
 };
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {

@@ -1,0 +1,37 @@
+# @chouket/weave-server
+
+> **Alpha.** Weave 0.x may change between minor versions. Pin the exact version.
+
+The Weave server runs one `weave.json` project: it serves the project and its records over a small JSON API, keeps the records in a SQLite file (`node:sqlite`, no extra dependency) and signs in with a token. Node 26 or later.
+
+## Run
+
+```sh
+npm install @chouket/weave-server
+WEAVE_TOKEN="a secret of at least 32 characters" npx weave-server --project weave.json
+```
+
+| Option | Default |
+| --- | --- |
+| `--project <weave.json>` | Required. |
+| `--data <file>` | `weave-data.sqlite` next to the project. |
+| `--host <address>` | `127.0.0.1`. |
+| `--port <n>` | `4310`. |
+
+The server listens on `127.0.0.1` unless told otherwise. Put an HTTPS edge in front of it before exposing it beyond the machine; it marks the session cookie `Secure` when that edge sends `X-Forwarded-Proto: https`.
+
+## Use from Node
+
+```js
+import { startServer } from "@chouket/weave-server";
+
+const server = await startServer({ projectFile: "weave.json", token: process.env.WEAVE_TOKEN });
+console.log(server.url);
+await server.close();
+```
+
+Documentation: https://weave.chouket.be/docs/
+
+## License
+
+Apache-2.0 (`LICENSE`, `NOTICE`).

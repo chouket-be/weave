@@ -3,9 +3,9 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { publishablePackages, unpublishedPackages } from "../scripts/unpublished.mjs";
 
-test("the four public packages are publishable, the monorepo root is not", async () => {
+test("the five public packages are publishable, the monorepo root is not", async () => {
   const names = (await publishablePackages()).map(({ name }) => name).sort();
-  assert.deepEqual(names, ["@chouket/weave", "@chouket/weave-brand", "@chouket/weave-tokens", "@chouket/weave-ui"]);
+  assert.deepEqual(names, ["@chouket/weave", "@chouket/weave-brand", "@chouket/weave-server", "@chouket/weave-tokens", "@chouket/weave-ui"]);
 });
 
 test("a version missing from the registry is reported, an existing one is not", async () => {

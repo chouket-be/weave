@@ -13,7 +13,7 @@ test("each published package gets a 0.0.0 placeholder without provenance", async
   try {
     await reserveNames(destination);
     const packages = await publishablePackages();
-    assert.equal(packages.length, 4);
+    assert.equal(packages.length, 5);
     const folders = await readdir(destination);
     assert.equal(folders.length, packages.length);
 

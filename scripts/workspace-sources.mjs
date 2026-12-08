@@ -3,7 +3,7 @@
 // sources through Vite aliases and TypeScript `paths`, so hot reload keeps working.
 import { resolve } from "node:path";
 
-export const compiledPackages = ["runtime", "ui"];
+export const compiledPackages = ["runtime", "ui", "server"];
 
 export const workspaceSources = {
   "@chouket/weave": "packages/runtime/index.ts",
@@ -17,6 +17,7 @@ export const workspaceSources = {
   "@chouket/weave-ui/studio.css": "packages/ui/studio.css",
   "@chouket/weave-ui/documentation.css": "packages/ui/documentation.css",
   "@chouket/weave-ui/icons.svg": "packages/ui/icons.svg",
+  "@chouket/weave-server": "packages/server/index.mjs",
 };
 
 const escape = (text) => text.replace(/[.*+?^${}()|[\]\\/]/g, "\\$&");
