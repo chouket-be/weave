@@ -212,6 +212,7 @@ export function EmptyState({
 const iconPaths = {
   grid: <><rect x="4" y="4" width="6" height="6" rx="1.5" /><rect x="14" y="4" width="6" height="6" rx="1.5" /><rect x="4" y="14" width="6" height="6" rx="1.5" /><rect x="14" y="14" width="6" height="6" rx="1.5" /></>,
   close: <path d="M6 6l12 12M18 6 6 18" />,
+  menu: <path d="M4 7h16M4 12h16M4 17h16" />,
   pin: <><path d="M9 3h6l-1 6 3 3v2H7v-2l3-3z" /><path d="M12 14v7" /></>,
   search: <><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></>,
   plus: <path d="M12 5v14M5 12h14" />,
@@ -913,11 +914,14 @@ export function FormGrid({
 export function DocumentHeader({
   brand,
   status,
+  menu,
   tools,
 }: {
   brand: DocumentBrand;
   /** Shown once beside the brand, such as the version and its release status. */
   status?: ReactNode;
+  /** Phone navigation control placed beside the brand below tablet width. */
+  menu?: ReactNode;
   tools?: ReactNode;
 }) {
   const identity = (
@@ -946,6 +950,7 @@ export function DocumentHeader({
   return (
     <header className="ck-ui-document__header">
       <div className="ck-ui-document__bar">
+        {menu}
         <div className="ck-ui-document__brand">
           {brand.href ? (
             <HostLink className="ck-ui-document__home" href={brand.href}>

@@ -135,12 +135,16 @@
   text-decoration: underline;
 }
 
-/* Search and theme share the header: on one row from 900 px; on phones the theme joins the brand row. */
+/* Search and theme share the header: on one row from 900 px; on phones the search opens from its button. */
 .ck-ui .weave-documentation-tools {
   display: contents;
 }
 
 @media (width < 900px) {
+  .ck-ui .weave-documentation-tools:not([data-search-open]) .weave-documentation-search {
+    display: none;
+  }
+
   .ck-ui .weave-documentation-tools .weave-documentation-search {
     order: 2;
     inline-size: 100%;
@@ -152,6 +156,10 @@
     display: flex;
     align-items: center;
     gap: var(--ck-space-5);
+  }
+
+  .ck-ui .weave-documentation-tools .weave-documentation-search-toggle {
+    display: none;
   }
 
   .ck-ui .weave-documentation-tools .weave-documentation-search {

@@ -53,6 +53,7 @@ export declare function EmptyState({ heading, children, actions, }: {
 declare const iconPaths: {
     grid: React.JSX.Element;
     close: React.JSX.Element;
+    menu: React.JSX.Element;
     pin: React.JSX.Element;
     search: React.JSX.Element;
     plus: React.JSX.Element;
@@ -317,10 +318,12 @@ export declare function FormGrid({ children, className, }: {
  * The header of a `DocumentLayout`: brand, status and tools. Use it alone to give a page that is not built with
  * `DocumentLayout` the same header as the rest of the site.
  */
-export declare function DocumentHeader({ brand, status, tools, }: {
+export declare function DocumentHeader({ brand, status, menu, tools, }: {
     brand: DocumentBrand;
     /** Shown once beside the brand, such as the version and its release status. */
     status?: ReactNode;
+    /** Phone navigation control placed beside the brand below tablet width. */
+    menu?: ReactNode;
     tools?: ReactNode;
 }): React.JSX.Element;
 export declare function Text({ as: Tag, tone, className, ...props }: ComponentProps<"p"> & {
@@ -420,6 +423,8 @@ type MenuProps = {
     id: string;
     /** What the button shows: an icon, a label, initials. Its accessible name goes inside, visually hidden if need be. */
     button: ReactNode;
+    /** Accessible name of the button when its visible content is an icon. */
+    buttonLabel?: string;
     /** The button's class: the application's own look for it. */
     className?: string;
     /** Changes to this key close the disclosure after application navigation. */
@@ -440,7 +445,7 @@ type MenuProps = {
  * unfolds under the button, or, for a button in the phone's tab bar (`rise`), rises above the bar. Escape, a click
  * outside and a new page close it.
  */
-export declare function Menu({ id, button, className, navigationKey, align, wide, rise, above, children, }: MenuProps): React.JSX.Element;
+export declare function Menu({ id, button, buttonLabel, className, navigationKey, align, wide, rise, above, children, }: MenuProps): React.JSX.Element;
 export declare function SplitView({ list, listLabel, detail, detailLabel, detailId, detailOpen, backLabel, onBack, className, }: {
     list: ReactNode;
     listLabel: string;
