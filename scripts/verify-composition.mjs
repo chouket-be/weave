@@ -43,7 +43,7 @@ async function startStudio({ first = false } = {}) {
   const win = await studio.firstWindow();
   win.setDefaultTimeout(15000);
   await win.emulateMedia({ colorScheme: "light" });
-  await win.getByRole("heading", { name: "Open a Weave project" }).waitFor();
+  await win.getByText("Open a Weave project", { exact: true }).waitFor();
   assert.ok(
     await win
       .locator(".studio-identity img")
