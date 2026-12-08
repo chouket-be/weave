@@ -23,8 +23,8 @@ test('necessary tokens and dark mode exist',()=>{
 });
 test('essential contrast pairs meet AA normal text (4.5:1)',()=>{
   for(const [mode,t] of Object.entries(data.modes)){
-    for(const [a,b] of [['text','bg'],['text','surface'],['text-muted','bg'],['heading','bg'],['primary','bg'],
-      ['primary-text','primary'],['secondary-text','secondary'],['danger','surface'],['on-showcase','showcase'],['primary-text','accent'],
+    for(const [a,b] of [['text','bg'],['text','surface'],['text-muted','bg'],['heading','bg'],
+      ['primary-text','primary'],['primary-text','primary-hover'],['secondary-text','secondary'],['danger','surface'],['on-showcase','showcase'],['on-accent','accent'],
       ['petrol-ink','bg'],['petrol-ink','surface-raised'],['accent-ink','bg'],['accent-ink','surface-raised']]){
       assert.ok(contrast(t[a],t[b])>=4.5,`${mode}: ${a}/${b} ${contrast(t[a],t[b]).toFixed(2)} < 4.5`);
     }
@@ -59,7 +59,7 @@ test('application roles resolve to readable foreground and surface pairs', async
 test('switch thumb and track remain distinguishable in both modes', () => {
   for (const [mode, values] of Object.entries(data.modes)) {
     for (const [a,b] of [
-      ['primary-text', 'border-strong'],
+      ['surface-raised', 'border-strong'],
       ['on-showcase', 'showcase'],
       ...['bg', 'surface', 'surface-soft', 'surface-raised'].map(surface => ['border-strong', surface]),
     ]) {

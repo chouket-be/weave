@@ -1,7 +1,7 @@
 /* Chouket signature brand treatments. Requires dist/tokens.css first. */
 .ck-display { font-family: var(--ck-font-serif);font-size:var(--ck-font-size-display);line-height:1;letter-spacing:-.04em;font-weight:650;color:var(--ck-heading); }
-.ck-display em { color:var(--ck-primary);font-weight:500; }
-.ck-eyebrow { display:inline-flex;align-items:center;gap:.8rem;font-size:var(--ck-font-size-xs);letter-spacing:.23em;text-transform:uppercase;font-weight:750;color:var(--ck-primary); }
+.ck-display em { color:var(--ck-petrol-ink);font-weight:500; }
+.ck-eyebrow { display:inline-flex;align-items:center;gap:.8rem;font-size:var(--ck-font-size-xs);letter-spacing:.23em;text-transform:uppercase;font-weight:750;color:var(--ck-petrol-ink); }
 .ck-eyebrow::after { content:"";width:2.25rem;height:1px;background:var(--ck-accent); }
 .ck-brandmark { width:3rem;height:3rem;object-fit:contain; }
 /* Pair a light and a dark logo: the dark one shows only in the dark theme. */

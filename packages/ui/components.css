@@ -182,7 +182,7 @@
   inline-size: var(--ck-space-6);
   block-size: var(--ck-space-6);
   border-radius: var(--ck-radius-pill);
-  background: var(--ck-primary-text);
+  background: var(--ck-surface-raised);
 }
 
 .ck-ui .ck-ui-switch[aria-checked="true"] .ck-ui-switch__track {
