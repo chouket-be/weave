@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
-import { dependencyOrder } from "../scripts/release-publish.mjs";
+import { dependencyOrder, waitForRegistry } from "../scripts/release-publish.mjs";
 import { publishablePackages } from "../scripts/unpublished.mjs";
 
 test("a package is published after the packages it depends on", () => {
@@ -26,4 +26,11 @@ test("the release workflow publishes in order and installs from the registry aft
   const workflow = await readFile(new URL("../.github/workflows/release.yml", import.meta.url), "utf8");
   assert.match(workflow, /publish-script: node scripts\/release-publish\.mjs/);
   assert.match(workflow, /run: node scripts\/verify-registry\.mjs/);
+});
+
+test("the registry wait outlasts a slow propagation and still fails when the version never appears", async () => {
+  let calls = 0;
+  await waitForRegistry("a@1", async () => ++calls === 4, { attempts: 5, delay: 1 });
+  assert.equal(calls, 4);
+  await assert.rejects(waitForRegistry("a@1", async () => false, { attempts: 3, delay: 1 }), /still not on the registry/);
 });
