@@ -29,6 +29,9 @@
   "ContentList": {
     "en": "Present guidelines or steps. Set ordered when the sequence matters."
   },
+  "DataTable": {
+    "en": "Show records as a table with one column per field. Give a caption that names the table and an empty state for when there are no rows. The table scrolls sideways inside its own box on a narrow screen."
+  },
   "DetailList": {
     "en": "Show label and value pairs on a record detail screen. A value can be an amount or a link. Use stacked for a single column of pairs."
   },

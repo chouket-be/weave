@@ -354,6 +354,23 @@ export declare function Disclosure({ summary, children, }: {
     summary: ReactNode;
     children: ReactNode;
 }): React.JSX.Element;
+/**
+ * Show records as a table: one row per record, one column per field.
+ * The caption names the table for screen readers; the table scrolls sideways inside its own box on a narrow screen.
+ * `empty` replaces the body when there are no rows.
+ */
+export declare function DataTable({ caption, columns, rows, empty, }: {
+    caption: string;
+    columns: {
+        key: string;
+        label: string;
+    }[];
+    rows: {
+        id: string;
+        cells: Record<string, ReactNode>;
+    }[];
+    empty: ReactNode;
+}): React.JSX.Element;
 export {};
 
 import React, { type ComponentProps, type ReactNode } from "react";

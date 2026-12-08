@@ -1061,3 +1061,57 @@ export function Disclosure({
   );
 }
 
+
+/**
+ * Show records as a table: one row per record, one column per field.
+ * The caption names the table for screen readers; the table scrolls sideways inside its own box on a narrow screen.
+ * `empty` replaces the body when there are no rows.
+ */
+export function DataTable({
+  caption,
+  columns,
+  rows,
+  empty,
+}: {
+  caption: string;
+  columns: { key: string; label: string }[];
+  rows: { id: string; cells: Record<string, ReactNode> }[];
+  empty: ReactNode;
+}) {
+  return (
+    <div
+      className="ck-ui-data-table"
+      role="region"
+      aria-label={caption}
+      tabIndex={0}
+    >
+      <table>
+        <caption className="ck-ui-sr-only">{caption}</caption>
+        <thead>
+          <tr>
+            {columns.map((column) => (
+              <th key={column.key} scope="col">
+                {column.label}
+              </th>
+            ))}
+          </tr>
+        </thead>
+        <tbody>
+          {rows.length ? (
+            rows.map((row) => (
+              <tr key={row.id}>
+                {columns.map((column) => (
+                  <td key={column.key}>{row.cells[column.key]}</td>
+                ))}
+              </tr>
+            ))
+          ) : (
+            <tr>
+              <td colSpan={columns.length || 1}>{empty}</td>
+            </tr>
+          )}
+        </tbody>
+      </table>
+    </div>
+  );
+}

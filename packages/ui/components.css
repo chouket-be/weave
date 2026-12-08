@@ -1718,3 +1718,33 @@
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
+
+/* DataTable (static.tsx): records as a table that scrolls sideways inside its own box.
+   Classes: ck-ui-data-table. */
+.ck-ui .ck-ui-data-table {
+  max-inline-size: 100%;
+  overflow-x: auto;
+  border: 1px solid var(--ck-border);
+  border-radius: var(--ck-radius-xs);
+}
+.ck-ui .ck-ui-data-table table {
+  inline-size: 100%;
+  border-collapse: collapse;
+  font: 400 var(--ck-font-size-sm)/1.5 var(--ck-font-sans);
+  color: var(--ck-text);
+}
+.ck-ui .ck-ui-data-table :is(th, td) {
+  padding: var(--ck-space-2) var(--ck-space-3);
+  border-block-end: 1px solid var(--ck-border);
+  text-align: start;
+  vertical-align: top;
+  white-space: nowrap;
+}
+.ck-ui .ck-ui-data-table th {
+  background: var(--ck-secondary);
+  color: var(--ck-heading);
+  font-weight: 600;
+}
+.ck-ui .ck-ui-data-table tbody tr:last-child td {
+  border-block-end: 0;
+}
