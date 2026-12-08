@@ -1,16 +1,16 @@
 # Run an app
 
-This guide runs a project that keeps records. It starts the Weave server on the bookings template, signs in and adds a booking. The server stores the records in a SQLite file and serves the project in the browser.
+This guide runs a project that keeps related records. It starts the Weave server on the requests template, signs in, adds contacts, requests and messages, and moves between screens. The server stores the records in a SQLite file and serves the project in the browser.
 
 ## 1. Prepare a copy of the project
 
 From the Weave repository, with Node 26, run `npm ci` and then `npm run build:packages`.
 
-Copy the `templates/bookings` folder into a working folder. Its project declares a booking with a client, a date and a status, a list block and an entry block.
+Copy the `templates/requests` folder into a working folder. Its project declares three objects: a contact, a request that links to a contact, and a message that links to a request. It has two screens, **Requests** and **Contacts**, each with a browse block.
 
 ## 2. Start the server
 
-`@chouket/weave-server` is published from version 0.5.0. Install it in the working folder:
+`@chouket/weave-server` is published from version 0.5.0; the screens and links of this guide need 0.6.0. Install it in the working folder:
 
 ```sh
 npm install @chouket/weave-server
@@ -36,11 +36,24 @@ Open the address in a browser and enter the token. The client keeps a session co
 
 Browsers share cookies between the ports of one host, so two servers on the same host share the session cookie: signing in to one signs you out of the other.
 
-The page shows the list of bookings and the form to add one. A new booking appears in the list. Stop the server with `Ctrl+C` and start it again: the records are still there.
+## 4. Add and browse records
 
-The server runs no project code, so form blocks (their flows and actions) do not run there: submitting a form ends on its failure feedback. List and entry blocks work, since the server stores their records.
+The page opens on the first screen, **Requests**, shown as tabs above the content. The address follows what you see: `?screen=contacts&record=<id>`. You can bookmark it, reload it, and use the browser's back and forward buttons.
 
-## 4. Choose the address
+1. Open **Contacts** and add a contact with the **New contact** form. It appears in the list, named by its `name` (the contact's `title`).
+2. Choose the contact in the list. From 900 px wide, its details open beside the list; on a narrower screen they replace it, with a link back. Under the details, **New request** adds a request that is already linked to this contact, and **Contact requests** lists its requests.
+3. Choose a request there to open it on the **Requests** screen. It shows the request, its contact (read only, a link to the contact), its messages as a stack of cards, and **New message** to add one.
+4. On **Requests**, the status buttons above the list narrow it to one status and show how many requests each holds; the first button shows them all. On **Contacts**, the search field looks in the text fields (name, e-mail, phone and so on). The lists show 50 records at a time, with **Show more** for the next ones.
+5. In a record's details, **Edit** turns the fields into a form and **Save** stores them; **Delete** asks for confirmation in place.
+6. Try to delete a contact that has a request: the server refuses and the page shows "Contact is linked from 1 record: it cannot be deleted." Records are never deleted along with the ones that point to them. Delete or reassign the requests first, then the contact can go.
+
+Stop the server with `Ctrl+C` and start it again: the records are still there.
+
+The same records are available to scripts, with the token as a bearer credential. `GET /api/records/request?where.status=New&sort=-created&limit=20` returns the newest new requests as a JSON array, and the `X-Total-Count` header gives how many match. The routes and their parameters are in the [API reference](api-reference.md#record-routes).
+
+The server runs no project code, so form blocks (their flows and actions) do not run there: submitting a form ends on its failure feedback. List, browse, record, related and entry blocks work, since the server stores their records.
+
+## 5. Choose the address
 
 The server listens on `127.0.0.1`, so only the machine itself reaches it. To serve other machines, pass an address of the machine with `--host`, for example an address of a private network:
 

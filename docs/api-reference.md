@@ -21,16 +21,77 @@ Find the components, functions, types and values exported by Weave. The signatur
 
 | Key | Role |
 | --- | --- |
-| `version` | Format version. For a new project, use `4`. `validate` normalizes the supported earlier versions, giving them an empty `data`. |
+| `version` | Format version. For a new project, use `5`. `validate` normalizes the supported earlier versions (1 to 4) to version 5: a project without `data` gets an empty one, and a version 4 project becomes one screen `main`, labelled with the project name, that holds its blocks. |
 | `name` | Name shown in editors. |
-| `data` | The data model: objects addressed by a type identifier, each with a `label` and `fields`. A field is addressed by a key that matches `/^[a-z][a-zA-Z0-9_]*$/` and declares a `label`, a `type` (`text`, `number`, `date` as `YYYY-MM-DD`, or `choice` with its `options`) and optionally `required`. |
-| `components` | Definitions addressed by identifier. A definition has the type `text`, `form`, `list` or `entry`, a `label` and an `editable` list. A form can declare `field: { name, entry }`. |
+| `data` | The data model: objects addressed by a type identifier, each with a `label` and `fields`. A field is addressed by a key that matches `/^[a-z][a-zA-Z0-9_]*$/` and declares a `label`, a `type` and optionally `required`. The types are `text`, `number`, `date` (`YYYY-MM-DD`), `choice` (with its `options`) and `link`, which names its target object in `object` (only for `link`) and stores the id of a record of that object. An object can also set `title`, the key of one of its fields that is not a link: it names a record. Without it, a record is named by its creation date, `YYYY-MM-DD HH:MM` in UTC. |
+| `components` | Definitions addressed by identifier. A definition has the type `text`, `form`, `list`, `entry`, `browse`, `record` or `related`, a `label` and an `editable` list. A form can declare `field: { name, entry }`. |
 | `actions` | List of actions `{ id, label, entry? }`. The built-in delivery action is `contact.submit`. A TypeScript action declares its `entry` file. |
 | `flows` | Interactions addressed by identifier. Each interaction names an action, connections and the feedback texts. `layout` keeps the canvas positions when they are set. |
-| `blocks` | Page placements in render order. A text block references a definition and holds a heading and a body. A form references a definition and an interaction and holds a heading and a button label. A list block names a data `object` and the `columns` to show. An entry block names an `object` and the `fields` to ask, with a `button` label and a `confirmation` text. Columns and fields are listed once each, at least one, and must exist in the object; an entry block asks every required field. |
-| `groups` | Definitions of reusable compositions. A `group` placement references a composition and can override the display properties of its sections. |
+| `screens` | The pages of the project, in order, addressed by identifier: `{ label, blocks }`. A screen's `blocks` are its placements in render order; `Page` shows one screen at a time. A text block references a definition and holds a heading and a body. A form references a definition and an interaction and holds a heading and a button label. See [Data blocks](#data-blocks). A top-level `blocks` is not part of format 5. |
+| `groups` | Definitions of reusable compositions. A `group` placement, in a screen's blocks, references a composition and can override the display properties of its sections. |
+
+### Data blocks
+
+Columns and fields are listed once each, at least one, and must exist in the object. An entry block asks every required field.
+
+| Block | Properties |
+| --- | --- |
+| `list` | `object`, `columns`, and the list options below. A `link` column shows the title of the record it points to. |
+| `entry` | `object`, `fields`, `button`, `confirmation`. With `link`, a link field of the object that takes the chosen record of the enclosing browse; that field is not in `fields`. |
+| `browse` | `object`, `columns`, the list options below, and `detail`: the blocks shown for the chosen record, of the types `record`, `related`, `entry` and `text`. A browse cannot be inside a composition. |
+| `record` | `object`, `fields`. Without `via`, `object` is the browsed object and the block shows the chosen record. With `via`, a link field of the chosen record, `object` is its target and the block shows the record it points to, read only. |
+| `related` | `object`, `link` (a link field of that object that targets the chosen record's object), `columns`, and `display`: `table` or `stack`. The block shows the records of `object` that point to the chosen record. |
+
+The list options of `list` and `browse`:
+
+| Option | Role |
+| --- | --- |
+| `filter` | The key of a `choice` field: buttons that narrow the list to one option, with the number of records. |
+| `search` | `true` adds a search field over the text fields. |
+| `sort` | `{ field, direction }`, with `field` a field key or `created` and `direction` `asc` or `desc`. Without it, records come newest first (`created`, descending). |
+| `opens` | The identifier of a screen that holds a browse over the same object: a row opens its record there. |
+
+Functions of the engine read these properties:
+
+- `recordTitle`: the title of a record.
+- `browseScreen`: the first screen that holds a browse over an object.
+- `screenPlacements`: the placements of one screen, in render order.
+- `composeBlocks(project, screen, ids, label)` and `detachGroup(project, screen, placement)`: take the screen they work on.
+
+The model has two rules about links. An object that a link field targets cannot be removed. Turning a field into or out of `link`, or changing the target of a link, while its object has records is a type change and is refused.
 
 The records themselves are not part of `weave.json`. Weave UI shows them through the `records` property of `Page`, and `@chouket/weave-server` stores them. While an object has records, the model cannot lose it or change the type of one of its fields: a deleted field only hides its values. See [Run an app](run-an-app.md).
+
+### Record routes
+
+`@chouket/weave-server` answers these routes, after sign-in. Errors are JSON, `{ "error": "<message>" }`.
+
+| Route | Answer |
+| --- | --- |
+| `GET /api/records/:object` | A JSON array of records `{ id, values, created }`, with the number of matching records, before paging, in the `X-Total-Count` header. At most 100 records unless `limit` says otherwise. |
+| `POST /api/records/:object` | 201 and the stored record. |
+| `GET /api/records/:object/counts?field=<key>` | An object that gives the number of records for each option of the choice field, 0 when there is none. The query parameters of the list narrow the count. 400 when the field is not a choice field. |
+| `GET /api/records/:object/:id` | The record. |
+| `PUT /api/records/:object/:id` | The replaced record. |
+| `DELETE /api/records/:object/:id` | 204. |
+
+The query parameters of the list and of the counts:
+
+| Parameter | Role |
+| --- | --- |
+| `where.<field>` | Records whose field equals the given value. A `number` field needs a number. |
+| `q=<text>` | Records whose text fields contain the text, case-insensitive. `%` and `_` stand for themselves. |
+| `sort=<field>` or `sort=-<field>` | Ascending or descending order; `created` is the creation time. |
+| `limit=<n>` | At most `n` records: 100 by default, 500 at most. Lists only. |
+| `offset=<n>` | Records skipped before the first one. Lists only. |
+
+A repeated parameter is refused with 400, and so is a field that the object does not declare or a number that is not a whole number of at least 0. Unknown parameters are ignored. The server runs these queries in SQLite and binds every value.
+
+| Status | Message |
+| --- | --- |
+| 400 | `<Field label>: no such record`: a link names no record of its target object. Other 400s name the field or the parameter at fault. |
+| 404 | `Unknown object: <object>.` or `No such record.` |
+| 409 | `<Object label> is linked from <n> records: it cannot be deleted.` (`1 record` for one). Nothing is cascaded. Saving a model change that loses an object with records or retypes one of its fields also answers 409. |
 
 Two functions check a project:
 

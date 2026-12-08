@@ -26,6 +26,20 @@ The server runs no project code: list, browse, record, related and entry blocks 
 
 The client's address holds the screen and the record shown, as `?screen=<id>&record=<id>`: it can be bookmarked or shared, a reload lands on the same record, and the browser's back and forward buttons move between screens and records. An address that names no screen of the project opens the first one.
 
+## Routes
+
+After sign-in, the API serves the project and its records:
+
+| Route | Role |
+| --- | --- |
+| `GET`, `PUT /api/project` | Read the project, or save it after the checks of model changes. |
+| `GET /api/records/:object` | The matching records as a JSON array, at most 100 unless `limit` is given (500 at most), with the number of matches before paging in `X-Total-Count`. |
+| `POST /api/records/:object` | Create a record. |
+| `GET /api/records/:object/counts?field=<key>` | The number of records for each option of a choice field, 0 when there is none. |
+| `GET`, `PUT`, `DELETE /api/records/:object/:id` | Read, replace or delete one record. |
+
+The list and the counts take `where.<field>=<value>`, `q=<text>` (the text fields, case-insensitive), `sort=<field>` or `sort=-<field>` (`created` is the creation time); the list also takes `limit` and `offset`. A repeated parameter or an undeclared field is refused with 400, and unknown parameters are ignored. A link to a record that does not exist is refused with 400. Deleting a record that other records link to is refused with 409, naming the object and the number of linking records; nothing is cascaded. The server runs the queries in SQLite and binds every value. The [API reference](https://weave.chouket.be/docs/) lists the statuses and messages.
+
 ## Use from Node
 
 ```js
