@@ -12,11 +12,13 @@ import { publishablePackages, registryHas } from "./unpublished.mjs";
 const run = promisify(execFile);
 const npm = process.platform === "win32" ? "npm.cmd" : "npm";
 
-/** Orders packages so that each comes after the packages of the list it depends on. */
+/** Orders packages so that each comes after the packages of the list it depends on or is built from (devDependencies). */
 export function dependencyOrder(packages) {
   const names = new Set(packages.map(({ name }) => name));
   const needs = (pkg) =>
-    Object.keys({ ...pkg.dependencies, ...pkg.peerDependencies, ...pkg.optionalDependencies }).filter((name) => names.has(name));
+    Object.keys({ ...pkg.dependencies, ...pkg.peerDependencies, ...pkg.optionalDependencies, ...pkg.devDependencies }).filter(
+      (name) => names.has(name),
+    );
   const ordered = [];
   const visiting = new Set();
   const visit = (pkg) => {

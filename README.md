@@ -6,12 +6,13 @@ Weave is Chouket's framework for building simple business applications and pages
 - **Weave tokens** (`@chouket/weave-tokens`): the design tokens, as CSS variables, JavaScript data and types.
 - **Weave** (`@chouket/weave`): the engine that validates `weave.json` projects, checks their connections and compiles their TypeScript entries.
 - **Weave brand** (`@chouket/weave-brand`): the Chouket and Weave logos and app icons.
+- **Weave server** (`@chouket/weave-server`): runs one project with its records, kept in SQLite, behind a token.
 
 Weave is in **alpha**: versions are `0.x`, and a minor version may break the API. The documentation is at <https://weave.chouket.be/docs/>.
 
 ## Install
 
-The four packages are published on npm and always share one version number. In a React 19 application:
+The packages are published on npm and always share one version number. In a React 19 application:
 
 ```sh
 npm install @chouket/weave-ui
@@ -33,10 +34,11 @@ The packages are compiled ES modules with TypeScript declarations; the CSS bundl
 
 ## Get started
 
-Install Node 26 and run `npm ci`. The templates show the project format: `templates/contact-page` is a page with a contact form, and `templates/callback-request` adds a TypeScript field and action.
+Install Node 26 and run `npm ci`. The templates show the project format: `templates/contact-page` is a page with a contact form, and `templates/callback-request` adds a TypeScript field and action; `templates/bookings` keeps records with a list and an entry form.
 
 - [Build with Weave UI](docs/weave-ui.md)
 - [Create a TypeScript field and action](docs/create-a-weave-component.md)
+- [Run an app with records](docs/run-an-app.md)
 - [Read the API reference](docs/api-reference.md)
 - [Adopt Weave UI in an existing project](docs/migration.md)
 

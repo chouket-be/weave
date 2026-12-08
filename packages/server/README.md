@@ -1,0 +1,41 @@
+# @chouket/weave-server
+
+> **Alpha.** Weave 0.x may change between minor versions. Pin the exact version.
+
+The Weave server runs one `weave.json` project: it serves the project and its records over a small JSON API, keeps the records in a SQLite file (`node:sqlite`, no extra dependency) and signs in with a token. It also serves a browser client, built from Weave UI, that renders the project and its records. Node 26 or later.
+
+## Run
+
+```sh
+npm install @chouket/weave-server
+WEAVE_TOKEN="a secret of at least 32 characters" npx @chouket/weave-server --project weave.json
+```
+
+| Option | Default |
+| --- | --- |
+| `--project <weave.json>` | Required. |
+| `--data <file>` | `weave-data.sqlite` next to the project. |
+| `--host <address>` | `127.0.0.1`. |
+| `--port <n>` | `4310`. |
+
+Set `WEAVE_TOKEN` (at least 32 characters); the server refuses to start without it. Open the printed address and sign in with the token. **Sign out** ends a session; otherwise sessions are kept in memory and last until the server restarts or the browser closes, with no server-side expiry yet. A `<meta>` tag in the client page sets a strict policy: `default-src 'self'`, `style-src 'self' 'unsafe-inline'`, `connect-src 'self'`, `object-src 'none'` and `base-uri 'none'`.
+
+The server listens on `127.0.0.1` unless told otherwise. Put an HTTPS edge in front of it before exposing it beyond the machine; it marks the session cookie `Secure` when that edge sends `X-Forwarded-Proto: https`.
+
+The server runs no project code: list and entry blocks read and write records, but form blocks (flows and actions) do not run, so a form ends on its failure feedback.
+
+## Use from Node
+
+```js
+import { startServer } from "@chouket/weave-server";
+
+const server = await startServer({ projectFile: "weave.json", token: process.env.WEAVE_TOKEN });
+console.log(server.url);
+await server.close();
+```
+
+Documentation: https://weave.chouket.be/docs/
+
+## License
+
+Apache-2.0 (`LICENSE`, `NOTICE`).

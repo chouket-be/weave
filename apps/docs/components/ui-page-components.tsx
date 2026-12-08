@@ -78,6 +78,21 @@ export function PageSpecimens() {
           },
         ]}
       />
+      {[
+        ["Requests", "Messages", "Contacts"],
+        ["Stays", "Mail", "People", "Settings"],
+        ["All", "Open", "Sent", "Draft", "Tags"],
+      ].map((labels) => (
+        <ModuleViews
+          key={labels.length}
+          label={`Module views, ${labels.length}`}
+          views={labels.map((label, index) => ({
+            href: "#page-examples",
+            label,
+            current: index === 1,
+          }))}
+        />
+      ))}
       <MonthNav
         label="Stay months"
         title={monthLink(month).label}

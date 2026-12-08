@@ -4,7 +4,7 @@ Load tokens and fonts before the component and brand styles. The [showroom](/com
 
 | Pattern | Classes and feedback |
 | --- | --- |
-| Main action | `.ck-btn.ck-btn--primary` is a compact graphite button in light mode. |
+| Main action | `.ck-btn.ck-btn--primary` is a compact petrol button in both themes. Inside a `.ck-showcase` panel it inverts, so it never sits petrol on petrol. |
 | Waiting on the user | `.ck-btn.ck-btn--pending` fills with copper for items that wait on a decision (pending proposals, unread changes). Use it sparingly so copper keeps that meaning. |
 | Same tones as `Button` | `.ck-btn--secondary`, `--outline`, `--ghost`, `--danger` and `--danger-fill` match the tones of the React `Button`, from the same tokens, so a form button and a React button look alike. |
 | Secondary action | `.ck-text-action` uses a copper underline and a visible focus outline. |

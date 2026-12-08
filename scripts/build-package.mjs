@@ -1,8 +1,9 @@
 // Compiles a workspace package for npm: ESM with Vite in library mode, self-contained CSS
-// and its assets, then `.d.ts` declarations with TypeScript.
+// and its assets, then `.d.ts` declarations with TypeScript. A package with a browser client gets it
+// built as a self-contained web app in dist/client.
 import { execFile } from "node:child_process";
 import { cp, readFile, readdir, rm, writeFile } from "node:fs/promises";
-import { join } from "node:path";
+import { join, win32 } from "node:path";
 import { promisify } from "node:util";
 import { fileURLToPath } from "node:url";
 import { build } from "vite";
@@ -11,6 +12,14 @@ const root = fileURLToPath(new URL("..", import.meta.url));
 const run = promisify(execFile);
 
 // The "use client" directive of interactive.tsx is kept in its own entry (dist/interactive.js, checked by a test).
+/**
+ * Whether an import is a package left to the consumer. Relative, absolute (POSIX, Windows drive or UNC,
+ * with either slash) and virtual module ids are bundled: on Windows, Rolldown hands resolved ids such as
+ * `D:\a\x.ts` to `external`, and treating them as packages left `export * from "./x.ts"` in dist/.
+ * @param {string} id
+ */
+export const isPackageImport = (id) => !id.startsWith(".") && !id.startsWith("\0") && !win32.isAbsolute(id);
+
 const keepDirective = (warning, defaultHandler) => {
   if (warning.code !== "MODULE_LEVEL_DIRECTIVE") defaultHandler(warning);
 };
@@ -22,8 +31,9 @@ const keepDirective = (warning, defaultHandler) => {
  * @param {(id: string) => boolean} options.external Imports left to the consumer.
  * @param {Record<string, string>} [options.styles] Published CSS name → source stylesheet.
  * @param {string[]} [options.copy] Files copied into dist/assets/ (licenses).
+ * @param {string} [options.client] Folder of a browser client (with its index.html), built into dist/client/.
  */
-export async function buildPackage({ dir, entries, external, styles = {}, copy = [] }) {
+export async function buildPackage({ dir, entries, external, styles = {}, copy = [], client }) {
   const outDir = join(dir, "dist");
   await rm(outDir, { recursive: true, force: true });
   const shared = {
@@ -71,6 +81,20 @@ export async function buildPackage({ dir, entries, external, styles = {}, copy =
     // CSS-only entries leave empty JS stubs behind.
     await rm(join(outDir, "css-stubs"), { recursive: true, force: true });
   }
+  if (client) {
+    // Everything is bundled and served from the server's root: no inline asset, since the CSP allows only 'self'.
+    await build({
+      ...shared,
+      root: join(dir, client),
+      base: "/",
+      build: {
+        outDir: join(outDir, "client"),
+        emptyOutDir: false,
+        assetsInlineLimit: 0,
+        rolldownOptions: { onwarn: keepDirective },
+      },
+    });
+  }
   for (const file of copy) await cp(join(dir, file), join(outDir, "assets", file.split("/").pop()));
 
   for (const file of await readdir(outDir)) {
@@ -115,7 +139,7 @@ async function fixDeclarations(outDir) {
 const packages = {
   runtime: {
     entries: { index: "index.ts", node: "node.mjs" },
-    external: (id) => !id.startsWith(".") && !id.startsWith("/") && !id.startsWith("\0"),
+    external: isPackageImport,
   },
   ui: {
     entries: {
@@ -136,6 +160,13 @@ const packages = {
       documentation: "documentation.css",
     },
     copy: ["icons.svg", "fonts/instrument-sans.OFL", "fonts/newsreader.OFL"],
+  },
+  server: {
+    entries: { index: "index.mjs", cli: "cli.mjs" },
+    external: isPackageImport,
+    client: "client",
+    // The client bundles the Weave UI fonts: their licenses travel with them.
+    copy: ["../ui/fonts/instrument-sans.OFL", "../ui/fonts/newsreader.OFL"],
   },
 };
 

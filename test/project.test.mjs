@@ -98,7 +98,7 @@ test("a v1 project retains shared flows and detached variants after migration an
   await writeFile(file, JSON.stringify(legacy));
   const project = await readProject(file);
   assert.equal(JSON.parse(await readFile(file, "utf8")).version, 1);
-  assert.equal(project.version, 3);
+  assert.equal(project.version, 4);
   assert.deepEqual(project.blocks, legacy.blocks);
   assert.deepEqual(project.flows.variant.feedback, {
     confirmation: "Merci",
@@ -113,7 +113,7 @@ test("a v1 project retains shared flows and detached variants after migration an
   delete project.flows.variant.connections.success;
   await saveProject(file, project);
   assert.deepEqual(await readProject(file), project);
-  assert.equal(JSON.parse(await readFile(file, "utf8")).version, 3);
+  assert.equal(JSON.parse(await readFile(file, "utf8")).version, 4);
   await assert.rejects(
     saveProject(file, {
       ...project,

@@ -14,8 +14,10 @@ Style your interface with the semantic roles below rather than with palette valu
 | `--ck-surface-raised` | Surface of controls above the page | Button, input |
 | `--ck-text` | Body copy | Paragraph |
 | `--ck-text-muted` | Secondary copy | Help text, lead |
-| `--ck-primary` | Background of the main action | Primary button |
+| `--ck-primary` | Background of the main action (petrol) | Primary button |
+| `--ck-primary-hover` | Background of the main action on hover | Primary button on hover |
 | `--ck-primary-text` | Text of the main action | Primary button label |
+| `--ck-on-accent` | Text on the copper accent | Pending button label |
 | `--ck-showcase` | Petrol showcase surface | Demo panel |
 | `--ck-on-showcase` | Text on the showcase surface | Demo panel caption |
 | `--ck-accent` | Copper cue | Section underline |

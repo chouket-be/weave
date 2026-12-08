@@ -1,0 +1,20 @@
+Weave
+Copyright 2026 Matteo Morbée / Chouket (https://chouket.be/)
+
+This product is licensed under the Apache License, Version 2.0 (LICENSE),
+with the following exceptions.
+
+Fonts
+  packages/ui/fonts/newsreader.woff2 and packages/ui/fonts/instrument-sans.woff2
+  are licensed under the SIL Open Font License 1.1. Their license texts are in
+  packages/ui/fonts/newsreader.OFL and packages/ui/fonts/instrument-sans.OFL.
+  The @chouket/weave-ui package publishes copies of these fonts and of their
+  licenses in dist/assets/. The @chouket/weave-server package bundles these
+  fonts in its browser client, in dist/client/assets/, and publishes their
+  licenses in dist/assets/.
+
+Brand assets
+  The files in packages/brand/ (the Chouket and Weave logos, signatures, app
+  icons), and the copies that @chouket/weave-ui publishes in dist/assets/,
+  are not licensed under
+  the Apache License. See TRADEMARKS.md.

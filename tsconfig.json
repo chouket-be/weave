@@ -30,6 +30,9 @@
       ],
       "@chouket/weave-ui/documentation": [
         "./packages/ui/DocumentationArticle.tsx"
+      ],
+      "@chouket/weave-server": [
+        "./packages/server/index.mjs"
       ]
     }
   },

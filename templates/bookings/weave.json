@@ -1,0 +1,53 @@
+{
+  "version": 4,
+  "name": "Bookings",
+  "data": {
+    "booking": {
+      "label": "Booking",
+      "fields": {
+        "client": { "label": "Client", "type": "text", "required": true },
+        "date": { "label": "Date", "type": "date", "required": true },
+        "status": {
+          "label": "Status",
+          "type": "choice",
+          "options": ["Pending", "Confirmed", "Cancelled"]
+        }
+      }
+    }
+  },
+  "components": {
+    "bookingList": {
+      "type": "list",
+      "label": "Bookings list",
+      "editable": ["title"]
+    },
+    "bookingEntry": {
+      "type": "entry",
+      "label": "Booking entry",
+      "editable": ["title", "button"]
+    }
+  },
+  "blocks": [
+    {
+      "id": "bookings",
+      "type": "list",
+      "title": "Bookings list",
+      "object": "booking",
+      "columns": ["client", "date", "status"],
+      "component": "bookingList"
+    },
+    {
+      "id": "new-booking",
+      "type": "entry",
+      "title": "New booking",
+      "button": "Add booking",
+      "object": "booking",
+      "fields": ["client", "date", "status"],
+      "confirmation": "Booking added.",
+      "component": "bookingEntry"
+    }
+  ],
+  "actions": [],
+  "flows": {},
+  "groups": {}
+}

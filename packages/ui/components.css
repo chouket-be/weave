@@ -182,7 +182,7 @@
   inline-size: var(--ck-space-6);
   block-size: var(--ck-space-6);
   border-radius: var(--ck-radius-pill);
-  background: var(--ck-primary-text);
+  background: var(--ck-surface-raised);
 }
 
 .ck-ui .ck-ui-switch[aria-checked="true"] .ck-ui-switch__track {
@@ -473,6 +473,8 @@
   align-items: flex-start;
   gap: 2px;
   min-inline-size: 0;
+  /* The column gives way: a long title or e-mail never widens the row or the page. */
+  contain: inline-size;
 }
 .ck-ui .ck-ui-row__text > * {
   max-inline-size: 100%;
@@ -516,29 +518,16 @@
   text-align: end;
   overflow-wrap: anywhere;
 }
+.ck-ui .ck-ui-row__side > * {
+  max-inline-size: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
 .ck-ui .ck-ui-row__side strong {
   font-size: var(--ck-font-size-md);
   color: var(--ck-text);
   font-variant-numeric: tabular-nums;
-}
-
-@media (max-width: 899px) {
-  .ck-ui .ck-ui-row:has(> .ck-ui-row__side) {
-    display: grid;
-    grid-template-columns: auto minmax(0, 1fr);
-  }
-
-  .ck-ui .ck-ui-row__side {
-    grid-column: 2;
-    align-items: flex-start;
-    max-inline-size: 100%;
-    text-align: start;
-  }
-
-  .ck-ui .ck-ui-row__text:first-child,
-  .ck-ui .ck-ui-row__text:first-child + .ck-ui-row__side {
-    grid-column: 1 / -1;
-  }
 }
 
 .ck-ui .ck-ui-row__dot {
@@ -1117,11 +1106,23 @@
   .ck-ui .ck-ui-head__short {
     display: inline;
   }
+  /* One full-width segmented control: equal columns on one row, never wrapping. */
   .ck-ui .ck-ui-module-views ul {
-    display: flex;
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(0, 1fr);
+    box-sizing: border-box;
+    inline-size: 100%;
+    gap: var(--ck-space-1);
   }
-  .ck-ui .ck-ui-module-views li {
-    flex: 1 1 auto;
+  .ck-ui .ck-ui-module-views a {
+    padding-inline: calc(var(--ck-space-1) / 2);
+    font-size: var(--ck-font-size-xs);
+    text-align: center;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    overflow-wrap: normal;
   }
 
   .ck-ui .ck-ui-menu-root:has(> .ck-ui-menu[data-rise]) {
@@ -1632,6 +1633,18 @@
 }
 
 @media (width < 900px) {
+  .ck-ui .ck-ui-document__bar {
+    gap: var(--ck-space-2);
+  }
+
+  .ck-ui .ck-ui-document__brand {
+    margin-inline-end: auto;
+  }
+
+  .ck-ui .ck-ui-document__status {
+    display: none;
+  }
+
   .ck-ui .ck-ui-document__bar .ck-ui-field[data-inline] {
     display: grid;
     gap: var(--ck-space-1);
@@ -1717,4 +1730,34 @@
   .ck-ui .ck-ui-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
+}
+
+/* DataTable (static.tsx): records as a table that scrolls sideways inside its own box.
+   Classes: ck-ui-data-table. */
+.ck-ui .ck-ui-data-table {
+  max-inline-size: 100%;
+  overflow-x: auto;
+  border: 1px solid var(--ck-border);
+  border-radius: var(--ck-radius-xs);
+}
+.ck-ui .ck-ui-data-table table {
+  inline-size: 100%;
+  border-collapse: collapse;
+  font: 400 var(--ck-font-size-sm)/1.5 var(--ck-font-sans);
+  color: var(--ck-text);
+}
+.ck-ui .ck-ui-data-table :is(th, td) {
+  padding: var(--ck-space-2) var(--ck-space-3);
+  border-block-end: 1px solid var(--ck-border);
+  text-align: start;
+  vertical-align: top;
+  white-space: nowrap;
+}
+.ck-ui .ck-ui-data-table th {
+  background: var(--ck-secondary);
+  color: var(--ck-heading);
+  font-weight: 600;
+}
+.ck-ui .ck-ui-data-table tbody tr:last-child td {
+  border-block-end: 0;
 }

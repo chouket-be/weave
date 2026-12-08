@@ -13,8 +13,20 @@ export type { Flow } from "./interaction.ts";
 export type ComponentCode = Record<string, string>;
 
 type Action = { id: string; label: string; entry?: string };
+export type FieldType = "text" | "number" | "date" | "choice";
+export type DataField = {
+  label: string;
+  type: FieldType;
+  required?: boolean;
+  options?: string[];
+};
+export type DataObject = { label: string; fields: Record<string, DataField> };
+
+const fieldTypes: FieldType[] = ["text", "number", "date", "choice"];
+const identifier = /^[a-z][a-zA-Z0-9_]*$/;
+
 type Component = {
-  type: "form" | "text";
+  type: "form" | "text" | "list" | "entry";
   label: string;
   editable: string[];
   field?: { name: string; entry: string };
@@ -29,6 +41,24 @@ export type Block = { source?: string } & (
       title: string;
       button: string;
       flow: string;
+    }
+  | {
+      id: string;
+      component: string;
+      type: "list";
+      title: string;
+      object: string;
+      columns: string[];
+    }
+  | {
+      id: string;
+      component: string;
+      type: "entry";
+      title: string;
+      button: string;
+      object: string;
+      fields: string[];
+      confirmation: string;
     }
 );
 export type DisplayProperty = "title" | "body" | "button";
@@ -47,7 +77,7 @@ export type GroupBlock = {
 export type Placement = Block | GroupBlock;
 
 export type Project = {
-  version: 3;
+  version: 4;
   name: string;
   presentation?: "showcase";
   actions: Action[];
@@ -55,9 +85,11 @@ export type Project = {
   flows: Record<string, Flow>;
   blocks: Placement[];
   groups: Record<string, Group>;
+  data: Record<string, DataObject>;
 };
 
-type Version2 = Omit<Project, "version" | "groups" | "blocks"> & {
+type Version3 = Omit<Project, "version" | "data"> & { version: 3 };
+type Version2 = Omit<Project, "version" | "groups" | "blocks" | "data"> & {
   version: 2;
   blocks: Block[];
 };
@@ -75,7 +107,7 @@ function isEntry(value: unknown): value is string {
   return typeof value === "string" && /^(?:[\w-]+\/)*[\w-]+\.ts$/.test(value);
 }
 
-function migrate(project: LegacyProject): Project {
+function migrate(project: LegacyProject): Version3 {
   if (
     !Array.isArray(project.actions) ||
     !project.actions.every((id) => typeof id === "string")
@@ -112,9 +144,12 @@ function migrate(project: LegacyProject): Project {
 
 /** Validates the project and normalizes earlier versions to the current format. */
 export function validate(value: unknown): Project {
-  const input = value as Project | Version2 | LegacyProject;
+  const input = value as Project | Version3 | Version2 | LegacyProject;
   if (
-    (input?.version !== 1 && input?.version !== 2 && input?.version !== 3) ||
+    (input?.version !== 1 &&
+      input?.version !== 2 &&
+      input?.version !== 3 &&
+      input?.version !== 4) ||
     typeof input.name !== "string" ||
     !Array.isArray(input.blocks) ||
     !isRecord(input.flows)
@@ -122,11 +157,17 @@ export function validate(value: unknown): Project {
     throw Error("Unknown project format.");
 
   const project: Project =
-    input.version === 1
-      ? migrate(input)
-      : input.version === 2
-        ? { ...input, version: 3, groups: {} }
-        : input;
+    input.version === 4
+      ? input
+      : {
+          ...(input.version === 1
+            ? migrate(input)
+            : input.version === 2
+              ? { ...input, version: 3 as const, groups: {} }
+              : input),
+          version: 4,
+          data: {},
+        };
   if (project.presentation !== undefined && project.presentation !== "showcase")
     throw Error("Unknown project presentation.");
   if (
@@ -172,9 +213,13 @@ export function validate(value: unknown): Project {
     throw Error("Missing block library.");
   for (const [name, component] of Object.entries(project.components)) {
     const allowed =
-      component?.type === "form" ? ["title", "button"] : ["title", "body"];
+      component?.type === "form" || component?.type === "entry"
+        ? ["title", "button"]
+        : component?.type === "list"
+          ? ["title"]
+          : ["title", "body"];
     if (
-      !["form", "text"].includes(component?.type) ||
+      !["form", "text", "list", "entry"].includes(component?.type) ||
       typeof component.label !== "string" ||
       !Array.isArray(component.editable) ||
       !component.editable.every((k) => allowed.includes(k)) ||
@@ -182,7 +227,7 @@ export function validate(value: unknown): Project {
         (component.type !== "form" ||
           !isRecord(component.field) ||
           typeof component.field.name !== "string" ||
-          !/^[a-z][a-zA-Z0-9_]*$/.test(component.field.name) ||
+          !identifier.test(component.field.name) ||
           ["name", "email", "message", "constructor"].includes(
             component.field.name,
           ) ||
@@ -190,6 +235,7 @@ export function validate(value: unknown): Project {
     )
       throw Error("Invalid properties: " + name);
   }
+  validateData(project.data);
   if (!isRecord(project.groups)) throw Error("Missing composed blocks.");
   for (const [id, group] of Object.entries(project.groups)) {
     if (
@@ -251,6 +297,41 @@ export function validate(value: unknown): Project {
   return project;
 }
 
+function validateData(data: Project["data"]) {
+  if (!isRecord(data)) throw Error("Invalid data model.");
+  for (const [type, object] of Object.entries(data)) {
+    if (
+      !identifier.test(type) ||
+      !isRecord(object) ||
+      typeof object.label !== "string" ||
+      !isRecord(object.fields)
+    )
+      throw Error("Invalid data object: " + type);
+    for (const [key, field] of Object.entries(object.fields)) {
+      const where = type + " · " + key;
+      if (!identifier.test(key))
+        throw Error("Invalid field key: " + where);
+      if (
+        !isRecord(field) ||
+        typeof field.label !== "string" ||
+        !fieldTypes.includes(field.type) ||
+        (field.required !== undefined && typeof field.required !== "boolean")
+      )
+        throw Error("Invalid field: " + where);
+      if (field.type !== "choice") {
+        if (field.options !== undefined)
+          throw Error("Invalid field options: " + where);
+      } else if (
+        !Array.isArray(field.options) ||
+        field.options.length === 0 ||
+        !field.options.every((o) => typeof o === "string") ||
+        new Set(field.options).size !== field.options.length
+      )
+        throw Error("Invalid field options: " + where);
+    }
+  }
+}
+
 function validateIdentity(block: Placement, ids: Set<string>) {
   if (
     !block ||
@@ -272,6 +353,32 @@ function validateBlock(project: Project, block: Block) {
   )
     throw Error("Unknown component: " + block.id);
   if (block.type === "text" && typeof block.body === "string") return;
+  if (block.type === "list" || block.type === "entry") {
+    const object = Object.hasOwn(project.data, block.object ?? "")
+      ? project.data[block.object]
+      : undefined;
+    const keys = block.type === "list" ? block.columns : block.fields;
+    const name = block.title || block.id;
+    if (
+      !object ||
+      !Array.isArray(keys) ||
+      keys.length === 0 ||
+      new Set(keys).size !== keys.length ||
+      !keys.every((key) => typeof key === "string" && Object.hasOwn(object.fields, key)) ||
+      (block.type === "entry" &&
+        (typeof block.button !== "string" ||
+          typeof block.confirmation !== "string"))
+    )
+      throw Error("Invalid data connection: " + name);
+    // An entry that leaves out a required field could never be submitted.
+    if (block.type === "entry")
+      for (const [key, field] of Object.entries(object.fields))
+        if (field.required && !keys.includes(key))
+          throw Error(
+            "Invalid data connection: " + name + " · " + field.label + " is required",
+          );
+    return;
+  }
   if (
     block.type === "form" &&
     typeof block.button === "string" &&

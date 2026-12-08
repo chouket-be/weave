@@ -11,8 +11,8 @@
     "test:browser": "playwright test",
     "check:public": "node scripts/check-public.mjs",
     "build:tokens": "npm run build -w @chouket/weave-tokens",
-    "check": "npm run build:packages && tsc --noEmit && node scripts/ui-docs.mjs && node --test \"test/*.test.mjs\" \"packages/*/test/*.test.mjs\" && git diff --exit-code -- packages/tokens/dist && npm test -w @chouket/weave-tokens",
-    "build:packages": "npm run build -w @chouket/weave-tokens -w @chouket/weave -w @chouket/weave-ui",
+    "check": "npm run build:packages && tsc --noEmit && node scripts/ui-docs.mjs && node --test --test-timeout=120000 \"test/*.test.mjs\" \"packages/*/test/*.test.mjs\" && git diff --exit-code -- packages/tokens/dist && npm test -w @chouket/weave-tokens",
+    "build:packages": "npm run build -w @chouket/weave-tokens -w @chouket/weave -w @chouket/weave-ui -w @chouket/weave-server",
     "pack:check": "node scripts/pack-check.mjs",
     "release:preflight": "node scripts/release-preflight.mjs"
   },

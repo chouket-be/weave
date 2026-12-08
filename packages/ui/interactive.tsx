@@ -15,6 +15,7 @@ import {
   Button,
   DocumentHeader,
   Field,
+  Icon,
   Input,
   Label,
   Link,
@@ -204,6 +205,8 @@ type MenuProps = {
   id: string;
   /** What the button shows: an icon, a label, initials. Its accessible name goes inside, visually hidden if need be. */
   button: ReactNode;
+  /** Accessible name of the button when its visible content is an icon. */
+  buttonLabel?: string;
   /** The button's class: the application's own look for it. */
   className?: string;
   /** Changes to this key close the disclosure after application navigation. */
@@ -228,6 +231,7 @@ type MenuProps = {
 export function Menu({
   id,
   button,
+  buttonLabel,
   className,
   navigationKey,
   align = "end",
@@ -243,6 +247,7 @@ export function Menu({
         ref={toggle}
         type="button"
         className={className ?? "ck-ui-button"}
+        aria-label={buttonLabel}
         aria-expanded={open}
         aria-controls={id}
         onClick={() => setOpen(!open)}
@@ -643,6 +648,37 @@ export function DocumentLayout({
       ))}
     </ul>
   );
+  const menu = (
+    <div className="ck-ui-document__menu">
+      <Menu
+        id={id}
+        button={<Icon name="menu" />}
+        buttonLabel={navigationLabel}
+        className="ck-ui-button ck-ui-icon-button"
+        align="start"
+      >
+        {(close) => (
+          <nav aria-label={navigationLabel}>
+            {groups.map(({ group, links: items }, index) => (
+              <Fragment key={(group ?? "") + index}>
+                {group && <MenuTitle>{group}</MenuTitle>}
+                {items.map(({ href, label, current }) => (
+                  <MenuLink
+                    key={href}
+                    href={href}
+                    current={current}
+                    onClick={close}
+                  >
+                    {label}
+                  </MenuLink>
+                ))}
+              </Fragment>
+            ))}
+          </nav>
+        )}
+      </Menu>
+    </div>
+  );
   return (
     <div
       className="ck-ui ck-ui-document"
@@ -651,7 +687,7 @@ export function DocumentLayout({
       <a className="ck-ui-document__skip" href={"#" + mainId}>
         {skipLabel}
       </a>
-      <DocumentHeader brand={brand} status={status} tools={tools} />
+      <DocumentHeader brand={brand} status={status} menu={menu} tools={tools} />
       <div className="ck-ui-document__layout">
         <nav className="ck-ui-document__sidebar" aria-label={navigationLabel}>
           {groups.map(({ group, links: items }, index) =>
@@ -670,29 +706,6 @@ export function DocumentLayout({
             ),
           )}
         </nav>
-        <div className="ck-ui-document__menu">
-          <Menu id={id} button={navigationLabel} align="start">
-            {(close) => (
-              <nav aria-label={navigationLabel}>
-                {groups.map(({ group, links: items }, index) => (
-                  <Fragment key={(group ?? "") + index}>
-                    {group && <MenuTitle>{group}</MenuTitle>}
-                    {items.map(({ href, label, current }) => (
-                      <MenuLink
-                        key={href}
-                        href={href}
-                        current={current}
-                        onClick={close}
-                      >
-                        {label}
-                      </MenuLink>
-                    ))}
-                  </Fragment>
-                ))}
-              </nav>
-            )}
-          </Menu>
-        </div>
         <main className="ck-ui-document__main" id={mainId} tabIndex={-1}>
           {children}
         </main>

@@ -29,16 +29,20 @@ function exported(target, subpath) {
   return Object.keys(exports).some((pattern) => pattern.endsWith("*") && key.startsWith(pattern.slice(0, -1)));
 }
 
+// A package's browser client (`client/`) is bundled at build time: it may import build-time
+// devDependencies, which runtime sources may not.
 test("packages import only declared dependencies through their exports", () => {
   const problems = [];
   for (const [name, { dir, manifest }] of Object.entries(manifests)) {
-    const declared = new Set(
+    const runtime = new Set(
       Object.keys({ ...manifest.dependencies, ...manifest.peerDependencies, ...manifest.optionalDependencies }),
     );
+    const bundled = new Set([...runtime, ...Object.keys(manifest.devDependencies ?? {})]);
     for (const entry of readdirSync(dir, { recursive: true })) {
       const file = join(dir, String(entry));
       if (/(^|[\\/])(node_modules|dist|test)([\\/]|$)/.test(String(entry))) continue;
       if (!/\.(tsx?|mjs|js|css)$/.test(file)) continue;
+      const declared = /^client[\\/]/.test(String(entry)) ? bundled : runtime;
       const source = readFileSync(file, "utf8").replace(/\/\*[\s\S]*?\*\//g, "");
       for (const pattern of specifiers) {
         for (const [, spec] of source.matchAll(pattern)) {
@@ -91,13 +95,13 @@ test("Weave UI accepts any React 19 and has no transition alias", () => {
   assert.ok(!("./chouket" in manifest.exports), "./chouket alias is still exported");
 });
 
-test("the four packages share one version and depend on that exact version", () => {
+test("the packages share one version and depend on that exact version", () => {
   const problems = [];
-  // Changesets raises the four versions together (fixed group): compare them to each other.
+  // Changesets raises the versions together (fixed group): compare them to each other.
   const versions = new Set(Object.values(manifests).map(({ manifest }) => manifest.version));
   if (versions.size !== 1) problems.push(`versions differ: ${[...versions].join(", ")}`);
   for (const [name, { manifest }] of Object.entries(manifests)) {
-    for (const [dep, range] of Object.entries(manifest.dependencies ?? {})) {
+    for (const [dep, range] of Object.entries({ ...manifest.dependencies, ...manifest.devDependencies })) {
       if (manifests[dep] && range !== manifest.version) problems.push(`${name} → ${dep}@${range}`);
     }
   }

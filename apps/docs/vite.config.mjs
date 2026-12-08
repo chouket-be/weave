@@ -32,6 +32,7 @@ export default defineConfig({
           "components/app",
           "components/ui",
           "components/ui-primitives",
+          "components/ui-data-blocks",
           "components/ui-locales",
         ].map((name) => [name, fileURLToPath(new URL(`${name}.html`, import.meta.url))]),
       ),

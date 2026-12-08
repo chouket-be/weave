@@ -51,6 +51,19 @@ export function RecordSpecimens() {
               state="outside"
             />
           </li>
+          <li>
+            <ListRowStatic
+              title="Charlotte van der Westhuizen-Delacroix"
+              meta="charlotte.vanderwesthuizen@example-hospitality.test"
+              side={
+                <>
+                  <strong>18:30</strong>
+                  <StatusPill tone="success">Confirmed</StatusPill>
+                </>
+              }
+              clip
+            />
+          </li>
         </ul>
         <StatTiles>
           <StatTile id="record-metrics" label="Deposit received" figure="240 €" />

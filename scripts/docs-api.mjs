@@ -15,9 +15,9 @@ export async function readApiReference() {
   const entrypoints = Object.entries(workspaceSources)
     .filter(([, file]) => /\.(tsx?|mjs)$/.test(file))
     .map(([path, file]) => {
-      const [, pkg, subpath] = /^@chouket\/(weave(?:-ui)?)(?:\/(.+))?$/.exec(path);
+      const [, pkg, subpath] = /^@chouket\/(weave(?:-ui|-server)?)(?:\/(.+))?$/.exec(path);
       return {
-        id: (pkg === "weave" ? "runtime" : "ui") + (subpath ? "-" + subpath : ""),
+        id: { weave: "runtime", "weave-ui": "ui", "weave-server": "server" }[pkg] + (subpath ? "-" + subpath : ""),
         path,
         file: resolve(root, file),
       };

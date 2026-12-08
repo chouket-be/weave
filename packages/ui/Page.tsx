@@ -1,14 +1,16 @@
-import React, { useRef, useState, type ReactNode } from "react";
+import React, { useEffect, useRef, useState, type ReactNode } from "react";
 import {
   ActionBar,
   Button,
   Card,
+  DataTable,
   Field,
   Form,
   FormGrid,
   Input,
   Notice,
   Section,
+  Select,
   Stack,
   Text,
   Textarea,
@@ -35,8 +37,184 @@ const defaultLabels = {
   sending: "Sending…",
   customField: "Custom field",
   pendingField: "Custom field waiting for project code.",
+  loading: "Loading…",
+  noRecords: "Nothing here yet.",
+  recordsUnavailable: "These records are not available.",
+  chooseOption: "Choose…",
 };
 export type PageLabels = typeof defaultLabels;
+
+/** Where a page reads and writes the records of its list and entry blocks. A rejected promise carries the message shown to the visitor. */
+export type RecordsAdapter = {
+  list(
+    object: string,
+  ): Promise<{ id: string; values: Record<string, string | number> }[]>;
+  create(object: string, values: Record<string, string>): Promise<void>;
+};
+
+type DataObject = Project["data"][string];
+
+function ListBlock({
+  block,
+  object,
+  records,
+  version,
+  labels,
+}: {
+  block: Extract<Block, { type: "list" }>;
+  object: DataObject;
+  records?: RecordsAdapter;
+  version: number;
+  labels: PageLabels;
+}) {
+  const [state, setState] = useState<
+    | { status: "loading" }
+    | { status: "failed" }
+    | { status: "ready"; rows: Awaited<ReturnType<RecordsAdapter["list"]>> }
+  >({ status: "loading" });
+  useEffect(() => {
+    if (!records) return;
+    let current = true;
+    records.list(block.object).then(
+      (rows) => current && setState({ status: "ready", rows }),
+      () => current && setState({ status: "failed" }),
+    );
+    return () => {
+      current = false;
+    };
+  }, [records, block.object, version]);
+  const keys = block.columns.filter((key) => Object.hasOwn(object.fields, key));
+  return (
+    <Card>
+      <Section title={block.title}>
+        {!records || state.status === "failed" ? (
+          <Notice>{labels.recordsUnavailable}</Notice>
+        ) : (
+          <DataTable
+            caption={block.title}
+            columns={keys.map((key) => ({
+              key,
+              label: object.fields[key]!.label,
+            }))}
+            rows={
+              state.status === "ready"
+                ? state.rows.map((row) => ({
+                    id: row.id,
+                    cells: Object.fromEntries(
+                      keys.map((key) => [
+                        key,
+                        Object.hasOwn(row.values, key)
+                          ? String(row.values[key])
+                          : "",
+                      ]),
+                    ),
+                  }))
+                : []
+            }
+            empty={
+              state.status === "loading" ? labels.loading : labels.noRecords
+            }
+          />
+        )}
+      </Section>
+    </Card>
+  );
+}
+
+function EntryBlock({
+  block,
+  object,
+  records,
+  onCreated,
+  labels,
+}: {
+  block: Extract<Block, { type: "entry" }>;
+  object: DataObject;
+  records?: RecordsAdapter;
+  onCreated: () => void;
+  labels: PageLabels;
+}) {
+  const pending = useRef(false);
+  const [sending, setSending] = useState(false);
+  const [result, setResult] = useState<{
+    message: string;
+    tone: "success" | "danger";
+  }>();
+  async function send(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (pending.current || !records) return;
+    pending.current = true;
+    const form = event.currentTarget;
+    const values = Object.fromEntries(
+      [...new FormData(form)].map(([key, value]) => [key, String(value)]),
+    );
+    setSending(true);
+    setResult(undefined);
+    try {
+      await records.create(block.object, values);
+      form.reset();
+      setResult({ message: block.confirmation, tone: "success" });
+      onCreated();
+    } catch (error) {
+      setResult({
+        message: String(error instanceof Error ? error.message : error),
+        tone: "danger",
+      });
+    } finally {
+      pending.current = false;
+      setSending(false);
+    }
+  }
+  return (
+    <Card>
+      <Section title={block.title}>
+        <Form onSubmit={send} aria-busy={sending || undefined}>
+          <FormGrid>
+            {block.fields.map((key) => {
+              const field = Object.hasOwn(object.fields, key)
+                ? object.fields[key]
+                : undefined;
+              if (!field) return null;
+              return (
+                <Field key={key} label={field.label}>
+                  {field.type === "choice" ? (
+                    <Select name={key} required={field.required}>
+                      <option value="">{labels.chooseOption}</option>
+                      {field.options?.map((option) => (
+                        <option key={option} value={option}>
+                          {option}
+                        </option>
+                      ))}
+                    </Select>
+                  ) : (
+                    <Input
+                      name={key}
+                      type={field.type}
+                      step={field.type === "number" ? "any" : undefined}
+                      required={field.required}
+                    />
+                  )}
+                </Field>
+              );
+            })}
+          </FormGrid>
+          <ActionBar>
+            <Button
+              tone="primary"
+              type="submit"
+              disabled={sending || !records}
+            >
+              {sending ? labels.sending : block.button}
+            </Button>
+          </ActionBar>
+          <div className="weave-feedback" role="status">
+            {result && <Notice tone={result.tone}>{result.message}</Notice>}
+          </div>
+        </Form>
+      </Section>
+    </Card>
+  );
+}
 
 function ContactForm({
   block,
@@ -167,6 +345,7 @@ function ContactForm({
 export function Page({
   project,
   submit,
+  records,
   selected,
   onSelect,
   placementHandle,
@@ -178,6 +357,8 @@ export function Page({
   project: Project;
   components?: ComponentCode;
   submit: Submit;
+  /** Reads and writes the records of list and entry blocks; without it those blocks show that records are unavailable. */
+  records?: RecordsAdapter;
   selected?: string;
   onSelect?: (id: string) => void;
   placementHandle?: (placement: Placement) => ReactNode;
@@ -193,6 +374,7 @@ export function Page({
   const firstForm = showcase
     ? renderedBlocks(project).find((block) => block.type === "form")?.id
     : undefined;
+  const [recordsVersion, setRecordsVersion] = useState(0);
   const Title = showcaseHeading === 1 ? "h1" : "h2";
   const contactId = "weave-showcase-contact";
   return (
@@ -242,6 +424,31 @@ export function Page({
                     )}
                   </section>
                 );
+              if (block.type === "list" || block.type === "entry") {
+                const object = Object.hasOwn(project.data, block.object)
+                  ? project.data[block.object]
+                  : undefined;
+                if (!object) return null;
+                return block.type === "list" ? (
+                  <ListBlock
+                    key={block.id}
+                    block={block}
+                    object={object}
+                    records={records}
+                    version={recordsVersion}
+                    labels={labels}
+                  />
+                ) : (
+                  <EntryBlock
+                    key={block.id}
+                    block={block}
+                    object={object}
+                    records={records}
+                    onCreated={() => setRecordsVersion((v) => v + 1)}
+                    labels={labels}
+                  />
+                );
+              }
               return block.type === "text" ? (
                 <Card key={block.id}>
                   <Section title={block.title}>

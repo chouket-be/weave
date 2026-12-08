@@ -50,6 +50,28 @@ export function ProjectPreview({ project, submit }: PreviewProps) {
 
 `submit` receives the action identifier, the form fields and the block identifier. A resolved promise follows the success connection. A rejected promise follows the failure connection, and the template's flow keeps the input.
 
+The `records` property connects the list and entry blocks of a project to its data. It is an object with two asynchronous functions: one lists the records of an object as `{ id, values }`, the other creates a record.
+
+A list block shows its records in a table and reloads after an entry block on the same page creates a record. An entry block shows its confirmation on success. When creating fails, it shows the error message and keeps the input.
+
+Without records, list blocks say the records are not available and entry buttons are disabled. The labels for loading, empty lists, unavailable records and the first choice of a list are properties of `labels`.
+
+```tsx
+import type { RecordsAdapter } from "@chouket/weave-ui";
+
+const records: RecordsAdapter = {
+  list: async (object) => (await fetch(`/api/records/${object}`)).json(),
+  create: async (object, values) => {
+    const response = await fetch(`/api/records/${object}`, {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify(values),
+    });
+    if (!response.ok) throw new Error((await response.json()).error);
+  },
+};
+```
+
 A project field renders in a sandboxed frame that loads `./project-field.html` next to the page. Serve a copy of [`public/project-field.html`](https://github.com/chouket-be/weave/blob/main/public/project-field.html) from the Weave repository at that address when a project declares a field.
 
 Weave UI shows no fixed text of its own: every visible label, including accessibility labels, comes from the application or from a property whose default value is English. To render a page in French or Dutch, pass `labels` to `Page` and the label properties to `StudioWorkspace`. The [component pages in other languages](/components/ui-locales.html) show the same components with French and Dutch labels.
