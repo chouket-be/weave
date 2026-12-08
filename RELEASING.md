@@ -23,7 +23,7 @@ Choose the bump (`patch` for a fix, `minor` for a feature or a breaking change w
 
 ## The "Version packages" pull request
 
-Each push to `main` runs the `Release` workflow. While notes are waiting in `.changeset/`, it opens or updates a pull request named **Version packages**. That pull request removes the notes, raises the version of the five packages and writes their `CHANGELOG.md`. Nothing is published while it is open.
+Each push to `main` runs the `Release` workflow. While notes are waiting in `.changeset/`, it opens or updates a pull request named **Version packages**. It publishes nothing while notes are waiting, even when a package version is not on npm yet, as for a new package at the group version. That pull request removes the notes, raises the version of the five packages and writes their `CHANGELOG.md`. Nothing is published while it is open.
 
 The workflow opens it with the default GitHub token, so the `Weave checks` workflow does not run on it. The publish job runs every check again before publishing.
 
