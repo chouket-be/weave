@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 
 // Each guide opens with its title, its summary and its table of contents (issue #10).
-const guides = ["/docs/first-code-project/", "/docs/contact-page-tutorial/", "/docs/api-reference/"];
+const guides = ["/docs/create-a-weave-component/", "/docs/weave-ui/", "/docs/api-reference/"];
 
 test("on a wide screen, a guide shows its head and contents without scrolling", async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
@@ -31,7 +31,7 @@ test("on a wide screen, a guide shows its head and contents without scrolling", 
 test("pages with and without a table of contents keep the same columns", async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   const positions = [];
-  for (const path of ["/docs/", "/docs/tokens/", "/docs/first-code-project/"]) {
+  for (const path of ["/docs/", "/docs/tokens/", "/docs/create-a-weave-component/"]) {
     await page.goto(path);
     const [brand, main] = await Promise.all([
       page.locator(".ck-ui-document__brand").boundingBox(),

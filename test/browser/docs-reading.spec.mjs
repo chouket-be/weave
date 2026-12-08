@@ -3,7 +3,7 @@ import { expect, test } from "@playwright/test";
 // Guides read at the body size of the tokens, under a title that stays a landmark, not a poster.
 test("guides use a reading size and a single-line title on desktop", async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
-  for (const guide of ["/docs/", "/docs/first-code-project/", "/docs/tokens/"]) {
+  for (const guide of ["/docs/", "/docs/create-a-weave-component/", "/docs/tokens/"]) {
     await page.goto(guide);
     const sizes = await page.evaluate(() => {
       const px = (element) => parseFloat(getComputedStyle(element).fontSize);
@@ -20,13 +20,13 @@ test("guides use a reading size and a single-line title on desktop", async ({ pa
     });
     expect(sizes.body, guide).toBe(sizes.md);
     expect(sizes.title, guide).toBeLessThanOrEqual(56);
-    if (guide === "/docs/first-code-project/") expect(sizes.titleLines, guide).toBe(1);
+    if (guide === "/docs/create-a-weave-component/") expect(sizes.titleLines, guide).toBe(1);
   }
 });
 
 test("guide titles take at most two lines on a phone", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
-  for (const guide of ["/docs/first-code-project/", "/docs/contact-page-tutorial/", "/docs/weave-ui/"]) {
+  for (const guide of ["/docs/create-a-weave-component/", "/docs/api-reference/", "/docs/weave-ui/"]) {
     await page.goto(guide);
     const lines = await page.locator("h1").evaluate(
       (h1) => Math.round(h1.getBoundingClientRect().height / parseFloat(getComputedStyle(h1).lineHeight)),

@@ -47,9 +47,9 @@ test("the home page shows one main action and three paths", async ({ page }) => 
   await page.goto("/docs/");
   const main = page.locator("main");
   await expect(main.locator(".ck-ui-button[data-tone='primary']")).toHaveCount(1);
-  await expect(main.getByRole("link", { name: "Start with your first project" })).toHaveAttribute(
+  await expect(main.getByRole("link", { name: "Start with Weave UI" })).toHaveAttribute(
     "href",
-    "/docs/first-code-project/",
+    "/docs/weave-ui/",
   );
   await expect(main.getByRole("heading", { level: 2 })).toHaveText([
     "Build pages",

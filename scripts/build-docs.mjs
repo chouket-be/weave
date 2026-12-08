@@ -60,12 +60,6 @@ try {
   await server.close();
 }
 
-await cp(
-  new URL("../docs/screenshots/", import.meta.url),
-  join(outDir, "screenshots"),
-  { recursive: true },
-);
-
 // The Weave signatures shown and linked by the Weave UI guide.
 await cp(
   new URL("../packages/brand/weave/", import.meta.url),
