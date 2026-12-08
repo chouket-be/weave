@@ -248,13 +248,25 @@ try {
   await win.getByLabel("Heading", { exact: true }).waitFor();
   const list = win.locator(".placement-list");
   const rows = list.locator(".placement-row");
+  // Start from the top of the page: near the top edge of a short window, a drag auto-scrolls and misses its target.
+  await win.evaluate(() => window.scrollTo(0, 0));
+  // Scroll first, then measure both ends: a box measured before a scroll is stale after it.
+  const source = await middle(list.locator('[data-block-drag="Your message"]'));
   const target = await rows.first().boundingBox();
-  await drag(
-    win,
-    await middle(list.locator('[data-block-drag="Your message"]')),
-    { x: target.x + 20, y: target.y + 5 },
-  );
-  assert.match(await rows.first().innerText(), /Your message/);
+  await drag(win, source, { x: target.x + 20, y: target.y + 5 });
+  const first = await rows.first().innerText();
+  if (!/Your message/.test(first)) {
+    const geometry = await win.evaluate(() => ({
+      inner: [innerWidth, innerHeight],
+      scroll: [scrollX, scrollY],
+      rows: [...document.querySelectorAll(".placement-row")].map((row) => {
+        const { x, y, width, height } = row.getBoundingClientRect();
+        return [row.innerText.split("\n")[0], Math.round(x), Math.round(y), Math.round(width), Math.round(height)];
+      }),
+    }));
+    console.error("Drag did not reorder.", JSON.stringify({ source, target, geometry }));
+  }
+  assert.match(first, /Your message/);
   const down = win.getByRole("button", { name: "Move down", exact: true });
   await down.press("Enter");
   assert.match(await rows.first().innerText(), /Contact us/);
