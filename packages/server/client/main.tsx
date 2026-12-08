@@ -61,7 +61,8 @@ function SignIn({ error, onSignedIn }: { error?: string; onSignedIn: () => void 
   async function send(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (sending) return;
-    const token = String(new FormData(event.currentTarget).get("token") ?? "");
+    const form = event.currentTarget;
+    const token = String(new FormData(form).get("token") ?? "");
     setSending(true);
     setRefused(undefined);
     try {
@@ -69,6 +70,7 @@ function SignIn({ error, onSignedIn }: { error?: string; onSignedIn: () => void 
       if (!response.ok) throw new Error(await refusal(response));
       onSignedIn();
     } catch (failure) {
+      form.reset();
       setRefused(failure instanceof Error ? failure.message : String(failure));
       setSending(false);
     }

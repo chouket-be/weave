@@ -45,7 +45,9 @@
     "build": "node ../../scripts/build-package.mjs server"
   },
   "dependencies": {
-    "@chouket/weave": "0.4.1",
+    "@chouket/weave": "0.4.1"
+  },
+  "devDependencies": {
     "@chouket/weave-ui": "0.4.1",
     "react": "^19.0.0",
     "react-dom": "^19.0.0"

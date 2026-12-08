@@ -87,6 +87,7 @@ async function main() {
     check((await stranger.getByRole("table").count()) === 0, "a table is shown without a session");
     check((await stranger.getByText("A. Martin").count()) === 0, "a record is shown without a session");
     check((await stranger.getByLabel("Access token").count()) === 1, "the sign-in form is gone after a wrong token");
+    check((await stranger.getByLabel("Access token").inputValue()) === "", "the refused token is still in the field");
 
     check(errors.length === 0, `browser errors:\n${errors.join("\n")}`);
     console.log(`verify-server passed (screenshot: ${screenshot})`);

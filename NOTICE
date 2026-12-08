@@ -9,6 +9,8 @@ Fonts
   are licensed under the SIL Open Font License 1.1. Their license texts are in
   packages/ui/fonts/newsreader.OFL and packages/ui/fonts/instrument-sans.OFL.
   The @chouket/weave-ui package publishes copies of these fonts and of their
+  licenses in dist/assets/. The @chouket/weave-server package bundles these
+  fonts in its browser client, in dist/client/assets/, and publishes their
   licenses in dist/assets/.
 
 Brand assets
