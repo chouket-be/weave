@@ -173,11 +173,8 @@ function Specimens() {
         </div>
       </section>
       <section>
-        <EmptyState
-          heading="No open project"
-          actions={<Button tone="primary">Open project</Button>}
-        >
-          <p>Choose the folder that contains your weave.json file.</p>
+        <EmptyState actions={<Button tone="primary">Open project</Button>}>
+          <p>No open project. Choose the folder that contains your weave.json file.</p>
         </EmptyState>
       </section>
       <section>

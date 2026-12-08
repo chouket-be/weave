@@ -43,8 +43,11 @@ export declare function Notice({ tone, className, ...props }: ComponentProps<"di
     tone?: Tone;
 }): React.JSX.Element;
 export declare function EmptyState({ heading, children, actions, }: {
-    heading: string;
+    /** The line shown first: a short sentence, not a heading of the page. */
+    heading?: string;
+    /** More lines, or the line itself when there is no `heading`. */
     children?: ReactNode;
+    /** Shown below the line. */
     actions?: ReactNode;
 }): React.JSX.Element;
 declare const iconPaths: {

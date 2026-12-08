@@ -129,7 +129,6 @@ function EmptyExample({ text }: { text: Copy }) {
           <StatusPill tone="success">{text.created}</StatusPill>
         ) : (
           <EmptyState
-            heading={text.emptyTitle}
             actions={
               <Button tone="primary" onClick={() => setCreated(true)}>
                 {text.add}

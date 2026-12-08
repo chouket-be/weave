@@ -45,7 +45,7 @@
     "en": "Give a page that is not built with DocumentLayout the same header as the rest of the site: brand, status and tools. Give brand.href to link the brand to the home page."
   },
   "EmptyState": {
-    "en": "Explain an empty list, a first visit or a search with no results. Offer the action people need at that point."
+    "en": "Say in one muted line, inside a dashed frame, that a list, a first visit or a search has nothing to show. Give the line as heading or as children, and the action people need at that point as actions."
   },
   "Field": {
     "en": "Associate a simple label with a nested control. Use a separate Label when the field needs associated help or an error. Use inline to place the label beside the field."

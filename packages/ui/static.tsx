@@ -193,15 +193,18 @@ export function EmptyState({
   children,
   actions,
 }: {
-  heading: string;
+  /** The line shown first: a short sentence, not a heading of the page. */
+  heading?: string;
+  /** More lines, or the line itself when there is no `heading`. */
   children?: ReactNode;
+  /** Shown below the line. */
   actions?: ReactNode;
 }) {
   return (
     <div className="ck-ui-empty">
-      <h2>{heading}</h2>
+      {heading && <p>{heading}</p>}
       {children}
-      {actions && <div>{actions}</div>}
+      {actions && <div className="ck-ui-empty__actions">{actions}</div>}
     </div>
   );
 }
