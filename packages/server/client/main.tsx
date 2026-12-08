@@ -144,7 +144,9 @@ function App() {
       list: async (object, query) => {
         const response = await call(path(object) + search(query));
         const records = (await response.json()) as StoredRecord[];
-        const total = Number(response.headers.get("X-Total-Count"));
+        // Without the header, the records returned are all there is.
+        const header = response.headers.get("X-Total-Count");
+        const total = header === null ? NaN : Number(header);
         return { records, total: Number.isFinite(total) ? total : records.length };
       },
       get: async (object, id) => {

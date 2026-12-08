@@ -60,7 +60,7 @@ export type RecordsAdapter = {
 /** What a page shows: a screen, and the record chosen on it. */
 export type Route = { screen: string; record?: string };
 
-/** The address a route link carries, for a new tab or a host without `onNavigate`. */
+/** The address a route link carries by default, for a new tab or a host without `onNavigate`. */
 export function routeHref(route: Route) {
   const query = new URLSearchParams({ screen: route.screen });
   if (route.record !== undefined) query.set("record", route.record);
@@ -110,6 +110,7 @@ export function RecordList({
   records,
   version,
   navigate,
+  routeHref: href = routeHref,
   labels,
 }: {
   block: ListBlock;
@@ -118,6 +119,8 @@ export function RecordList({
   /** Changes when records change elsewhere on the page: the list and its counts reload. */
   version: number;
   navigate?: (route: Route) => void;
+  /** The address of a row that opens a record. */
+  routeHref?: (route: Route) => string;
   labels: RecordListLabels;
 }) {
   const object: DataObject = project.data[block.object]!;
@@ -133,7 +136,14 @@ export function RecordList({
   const [state, setState] = useState<
     | { status: "loading" }
     | { status: "failed" }
-    | { status: "ready"; rows: StoredRecord[]; total: number; more: boolean }
+    | {
+        status: "ready";
+        rows: StoredRecord[];
+        total: number;
+        more: boolean;
+        /** Why the next page did not load. */
+        moreError?: string;
+      }
   >({ status: "loading" });
   const [counts, setCounts] = useState<Record<string, number>>();
   const [titles, setTitles] = useState<Record<string, string>>({});
@@ -231,7 +241,7 @@ export function RecordList({
   async function more() {
     if (!records || state.status !== "ready" || state.more) return;
     const current = generation.current;
-    setState({ ...state, more: true });
+    setState({ ...state, more: true, moreError: undefined });
     try {
       const next = await records.list(block.object, {
         ...query,
@@ -246,8 +256,17 @@ export function RecordList({
         total: next.total,
         more: false,
       });
-    } catch {
-      if (current === generation.current) setState({ ...state, more: false });
+    } catch (error) {
+      const message = error instanceof Error ? error.message : error;
+      if (current === generation.current)
+        setState({
+          ...state,
+          more: false,
+          moreError:
+            typeof message === "string" && message.trim()
+              ? message
+              : labels.recordsUnavailable,
+        });
     }
   }
 
@@ -263,41 +282,41 @@ export function RecordList({
   return (
     <Card>
       <Section title={block.title}>
+        {records && (filterField || block.search) && (
+          <div className="weave-list-tools">
+            {filterField && (
+              <FilterChips
+                label={filterField.label}
+                value={choice}
+                onChange={setChoice}
+                chips={[
+                  { value: "", label: labels.all },
+                  ...(filterField.options ?? []).map((option) => ({
+                    value: option,
+                    label: option,
+                    count:
+                      counts && Object.hasOwn(counts, option)
+                        ? counts[option]
+                        : undefined,
+                  })),
+                ]}
+              />
+            )}
+            {block.search && (
+              <Field label={labels.search}>
+                <Input
+                  type="search"
+                  value={typed}
+                  onChange={(event) => setTyped(event.currentTarget.value)}
+                />
+              </Field>
+            )}
+          </div>
+        )}
         {!records || state.status === "failed" ? (
           <Notice>{labels.recordsUnavailable}</Notice>
         ) : (
           <>
-            {(filterField || block.search) && (
-              <div className="weave-list-tools">
-                {filterField && (
-                  <FilterChips
-                    label={filterField.label}
-                    value={choice}
-                    onChange={setChoice}
-                    chips={[
-                      { value: "", label: labels.all },
-                      ...(filterField.options ?? []).map((option) => ({
-                        value: option,
-                        label: option,
-                        count:
-                          counts && Object.hasOwn(counts, option)
-                            ? counts[option]
-                            : undefined,
-                      })),
-                    ]}
-                  />
-                )}
-                {block.search && (
-                  <Field label={labels.search}>
-                    <Input
-                      type="search"
-                      value={typed}
-                      onChange={(event) => setTyped(event.currentTarget.value)}
-                    />
-                  </Field>
-                )}
-              </div>
-            )}
             <div
               ref={table}
               className="weave-list-rows"
@@ -320,7 +339,7 @@ export function RecordList({
                       return [
                         key,
                         <Link
-                          href={routeHref(route)}
+                          href={href(route)}
                           onClick={(event) =>
                             followRoute(event, route, navigate)
                           }
@@ -337,11 +356,19 @@ export function RecordList({
               />
             </div>
             {state.status === "ready" && state.rows.length < state.total && (
-              <ActionBar>
-                <Button onClick={more} aria-busy={state.more || undefined}>
-                  {labels.more}
-                </Button>
-              </ActionBar>
+              <>
+                <ActionBar>
+                  <Button onClick={more} aria-busy={state.more || undefined}>
+                    {labels.more}
+                  </Button>
+                </ActionBar>
+                {/* Present with the button, so that a refused page is announced. */}
+                <div className="weave-feedback" role="status">
+                  {state.moreError && (
+                    <Notice tone="danger">{state.moreError}</Notice>
+                  )}
+                </div>
+              </>
             )}
           </>
         )}

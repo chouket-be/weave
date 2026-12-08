@@ -55,7 +55,7 @@ A project shows one screen at a time. With two screens or more, `Page` shows the
 - `route`: the screen shown and the chosen record, `{ screen, record? }`.
 - `onNavigate`: called with the next route when a screen tab or a list row is chosen. The host updates `route`.
 
-Tabs and rows are links to `?screen=<id>&record=<id>`, so opening them in a new tab works when the host reads that address. A project without screens and an empty screen each show a sentence from `labels`.
+Tabs and rows are links, so they open in a new tab. Their address is `?screen=<id>&record=<id>` unless the host passes `routeHref`, a function that turns a route into the address it reads. A project without screens and an empty screen each show a sentence from `labels`.
 
 The `records` property connects the list and entry blocks of a project to its data. It implements `RecordsAdapter`:
 
@@ -110,7 +110,9 @@ const write = (method: string, values: Record<string, string>) => ({
 const records: RecordsAdapter = {
   list: async (object, query) => {
     const response = await send(`${base(object)}?${params(query)}`);
-    return { records: await response.json(), total: Number(response.headers.get("X-Total-Count")) };
+    const records = await response.json();
+    const total = response.headers.get("X-Total-Count");
+    return { records, total: total === null ? records.length : Number(total) };
   },
   get: async (object, id) => {
     const response = await fetch(base(object, id));

@@ -193,3 +193,39 @@ for (const [mode, width] of [
     expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
   });
 }
+
+test("a host shapes the links", async ({ page }) => {
+  await page.goto("/docs/components/ui-data-blocks.html");
+  const app = page.getByRole("region", { name: "App with its own addresses", exact: true });
+  const screens = app.getByRole("navigation", { name: "Address screens" });
+  await expect(screens.getByRole("link", { name: "People" })).toHaveAttribute("href", "#people");
+  await expect(screens.getByRole("link", { name: "Notes" })).toHaveAttribute("href", "#notes");
+  const table = app.getByRole("table", { name: "People by address" });
+  await expect(table.getByRole("link").first()).toHaveAttribute("href", /^#people\/contact-\d+$/);
+});
+
+test("a failed search keeps its field", async ({ page }) => {
+  await page.goto("/docs/components/ui-data-blocks.html");
+  const app = page.getByRole("region", { name: "Lists with a failing server", exact: true });
+  const table = app.getByRole("table", { name: "Unsteady contacts" });
+  await expect(dataRows(table)).toHaveCount(50);
+  const search = app.getByRole("searchbox", { name: "Search" });
+  await search.fill("fail");
+  await expect(app.getByText("These records are not available.")).toBeVisible();
+  await expect(search).toBeVisible();
+  await expect(search).toBeFocused();
+  await search.fill("");
+  await expect(app.getByText("These records are not available.")).toHaveCount(0);
+  await expect(dataRows(table)).toHaveCount(50);
+});
+
+test("a failed page says so and keeps the rows", async ({ page }) => {
+  await page.goto("/docs/components/ui-data-blocks.html");
+  const app = page.getByRole("region", { name: "Lists with a failing server", exact: true });
+  const table = app.getByRole("table", { name: "Unsteady contacts" });
+  await expect(dataRows(table)).toHaveCount(50);
+  await app.getByRole("button", { name: "Show more" }).click();
+  await expect(app.getByText("The next page is not available.")).toBeVisible();
+  await expect(dataRows(table)).toHaveCount(50);
+  await expect(app.getByRole("button", { name: "Show more" })).toBeVisible();
+});

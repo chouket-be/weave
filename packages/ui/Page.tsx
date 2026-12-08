@@ -19,7 +19,7 @@ import { ProjectField } from "./ProjectField";
 import {
   RecordList,
   followRoute,
-  routeHref,
+  routeHref as defaultRouteHref,
   type RecordsAdapter,
   type Route,
 } from "./RecordList";
@@ -288,6 +288,7 @@ export function Page({
   records,
   route,
   onNavigate,
+  routeHref = defaultRouteHref,
   selected,
   onSelect,
   placementHandle,
@@ -305,6 +306,8 @@ export function Page({
   route?: Route;
   /** Called when a screen tab or a list row is chosen. With `route` and without it, links follow their address. */
   onNavigate?: (route: Route) => void;
+  /** The address of a route, written on screen tabs and list rows; by default `?screen=<id>&record=<id>`. */
+  routeHref?: (route: Route) => string;
   selected?: string;
   onSelect?: (id: string) => void;
   placementHandle?: (placement: Placement) => ReactNode;
@@ -416,6 +419,7 @@ export function Page({
                     records={records}
                     version={recordsVersion}
                     navigate={navigate}
+                    routeHref={routeHref}
                     labels={labels}
                   />
                 ) : (

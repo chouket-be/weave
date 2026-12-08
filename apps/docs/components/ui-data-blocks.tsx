@@ -10,7 +10,9 @@ import { SiteTools, siteBrand, siteLinks, siteStatus } from "../site";
 import {
   Page,
   type RecordQuery,
+  type PageLabels,
   type RecordsAdapter,
+  type Route,
   type StoredRecord,
 } from "@chouket/weave-ui";
 import { validate, type Block, type Project } from "@chouket/weave";
@@ -199,6 +201,67 @@ const requestSeed = (
   ] as const
 ).map(([subject, contact, source, status]) => ({ subject, contact: contactId(contact), source, status }));
 
+// One list of contacts on its own screen, with its own title so that its table has a unique name.
+const contactScreens = (title: string, screens: Project["screens"] = {}): Project => ({
+  ...requestsProject,
+  name: title,
+  screens: {
+    people: {
+      label: "People",
+      blocks: [
+        {
+          id: "people",
+          type: "list",
+          component: "list",
+          title,
+          object: "contact",
+          columns: ["name", "email"],
+          search: true,
+          opens: "people",
+        },
+      ],
+    },
+    ...screens,
+  },
+});
+// A host whose addresses are fragments: Page writes the links it is given.
+const addressed = contactScreens("People by address", { notes: { label: "Notes", blocks: [] } });
+// Its tabs need a name of their own: two navigations named "Screens" on one page cannot be told apart.
+const addressedLabels: PageLabels = {
+  navigation: "Site navigation",
+  contact: "Contact us",
+  name: "Name",
+  email: "Email address",
+  message: "Message",
+  sending: "Sending…",
+  customField: "Custom field",
+  pendingField: "Custom field waiting for project code.",
+  loading: "Loading…",
+  noRecords: "Nothing here yet.",
+  recordsUnavailable: "These records are not available.",
+  chooseOption: "Choose…",
+  screens: "Address screens",
+  noScreen: "This app has no screen yet.",
+  emptyScreen: "This screen is empty.",
+  all: "All",
+  search: "Search",
+  more: "Show more",
+};
+const fragment = (route: Route) => "#" + route.screen + (route.record === undefined ? "" : "/" + route.record);
+// A server that refuses the search "fail" and every page after the first.
+const unsteady = contactScreens("Unsteady contacts");
+function unsteadyRecords(): RecordsAdapter {
+  const records = memoryRecords(unsteady, { contact: contacts });
+  return {
+    ...records,
+    list: async (object, query) => {
+      if (query?.q === "fail") throw new Error("The search failed.");
+      if (query?.offset) throw new Error("The next page is not available.");
+      return records.list(object, query);
+    },
+  };
+}
+
 // Projects without screens, or with an empty one.
 const noScreens: Project = { ...requestsTemplate, name: "Empty app", screens: {} };
 const emptyScreen: Project = {
@@ -213,6 +276,8 @@ export function DataBlockSpecimens() {
     () => memoryRecords(requestsProject, { contact: contacts, request: requestSeed }),
     [],
   );
+  const addressedRecords = useMemo(() => memoryRecords(addressed, { contact: contacts }), []);
+  const unsteadyAdapter = useMemo(unsteadyRecords, []);
   return (
     <>
       <PageHead
@@ -231,6 +296,25 @@ export function DataBlockSpecimens() {
           its text fields and shows 50 contacts at a time.
         </p>
         <Page project={requestsProject} submit={submit} records={requestRecords} />
+      </section>
+      <section aria-labelledby="addressed-heading">
+        <h2 id="addressed-heading">App with its own addresses</h2>
+        <p>
+          By default, screen tabs and rows that open a record link to <code>?screen=&lt;id&gt;&amp;record=&lt;id&gt;</code>.
+          This host passes <code>routeHref</code> to write fragments such as <code>#people</code> instead.
+        </p>
+        <Page
+          project={addressed}
+          submit={submit}
+          records={addressedRecords}
+          routeHref={fragment}
+          labels={addressedLabels}
+        />
+      </section>
+      <section aria-labelledby="unsteady-heading">
+        <h2 id="unsteady-heading">Lists with a failing server</h2>
+        <p>This server refuses the search “fail” and every page after the first.</p>
+        <Page project={unsteady} submit={submit} records={unsteadyAdapter} />
       </section>
       <section aria-labelledby="no-screens-heading">
         <h2 id="no-screens-heading">App without screens</h2>
