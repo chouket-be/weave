@@ -10,7 +10,6 @@ Use Node 26 and run `npm ci` at the repository root. The packages are npm worksp
 
 - Run `npm run check` before every commit.
 - Run `npm run build:docs` when the documentation or the component guide changes, then `npm run test:browser`.
-- When Studio or Site changes, run the journeys in `scripts/verify*.mjs`. On Linux, prefix them with `xvfb-run -a`.
 - A pull request that changes a published package adds a release note with `npx changeset`. [Releasing Weave](RELEASING.md) explains the bump to choose.
 
 ## Change the design tokens

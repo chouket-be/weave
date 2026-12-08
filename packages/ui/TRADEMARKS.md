@@ -2,7 +2,7 @@
 
 “Weave”, “Weave UI”, “Weave Studio” and “Chouket”, and the Chouket and Weave logos, signatures and icons, are trademarks of Matteo Morbée / Chouket.
 
-The code licenses of this repository (Apache License 2.0, and the PolyForm Noncommercial License 1.0.0 for `apps/studio/`) do not grant any right to these trademarks. The files in `packages/brand/` are not covered by those licenses: all rights are reserved.
+The code license of this repository (Apache License 2.0) does not grant any right to these trademarks. The files in `packages/brand/` are not covered by that license: all rights are reserved.
 
 You may:
 
@@ -16,6 +16,6 @@ You may not, without written permission:
 - use a name or mark that could be confused with Weave or Chouket for a product or service;
 - modify the logos or suggest that Chouket endorses your project.
 
-A fork that is distributed under another name should remove or replace the files of `packages/brand/` and the Weave signatures shown by Studio and Site.
+A fork that is distributed under another name should remove or replace the files of `packages/brand/` and the Weave signatures shown by the Studio workspace.
 
 For permission, contact Chouket through https://chouket.be/.

@@ -1,7 +1,5 @@
 import home from "../../docs/index.md?raw";
-import firstProject from "../../docs/first-code-project.md?raw";
 import reference from "../../docs/api-reference.md?raw";
-import contact from "../../docs/contact-page-tutorial.md?raw";
 import component from "../../docs/create-a-weave-component.md?raw";
 import ui from "../../docs/weave-ui.md?raw";
 import brand from "../../docs/brand.md?raw";
@@ -21,20 +19,6 @@ export const guides = [
     source: home,
   },
   {
-    slug: "first-code-project",
-    group: "Start",
-    description:
-      "Start a project, change its TypeScript and check the result in Studio and Site.",
-    source: firstProject,
-  },
-  {
-    slug: "contact-page-tutorial",
-    group: "Start",
-    description:
-      "Compose a page in Studio, test the form's interactions and publish the result with Site.",
-    source: contact,
-  },
-  {
     slug: "create-a-weave-component",
     group: "Start",
     description: "Add a TypeScript field and action to a project.",
@@ -51,7 +35,7 @@ export const guides = [
     slug: "weave-ui",
     group: "Reference",
     description:
-      "Find the Studio journeys, reusable blocks and React entry points.",
+      "Render a Weave project in React, design reusable blocks and find the entry points.",
     source: ui,
   },
   {

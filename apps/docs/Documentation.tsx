@@ -188,7 +188,7 @@ const homePaths = [
   {
     title: "Build pages",
     description:
-      "Compose a page in Studio, add TypeScript fields and actions, and publish it with Site.",
+      "Render a Weave project in React and add TypeScript fields and actions.",
     group: "Start",
   },
   {
@@ -212,9 +212,9 @@ function HomePaths() {
       <a
         className="ck-ui-button weave-documentation-start"
         data-tone="primary"
-        href={docsPath("/first-code-project/")}
+        href={docsPath("/weave-ui/")}
       >
-        Start with your first project
+        Start with Weave UI
       </a>
       {homePaths.map(({ title, description, group }) => (
         <Card key={group}>

@@ -258,7 +258,7 @@ and the mobile back action restores the list and its focus.
 
 ## D25 · Public open-core Weave · accepted 2026-12-07
 
-Status: accepted
+Status: accepted, Studio, Site and licenses superseded by D29
 Scope: Whole repository
 Reason: Keep one place for Chouket's identity and UI/UX, offer developers a framework built for simplicity, and show the work publicly.
 References: D1, D11, D22
@@ -302,7 +302,7 @@ References: issue #9
 
 ## D28 · One documentation site · accepted 2026-12-07
 
-Status: accepted
+Status: accepted, starting point superseded by D29
 Scope: `apps/docs/`, `packages/ui/` (`DocumentHeader`, documentation specimens)
 Reason: The documentation, the showroom and the component guide were three sites with three headers and four names for one product.
 References: issue #15, D26
@@ -312,3 +312,17 @@ References: issue #15, D26
 - **Identity specimens in Brand.** The Brand guide shows the swatches and typefaces with `DocumentationSwatches` and `DocumentationTypefaces`; the swatch colours come from `@chouket/weave-tokens`, and a test keeps the Markdown table equal to them.
 - **One starting point.** The home page offers one main action, "Start with your first project", then three paths (Build pages, Look up the API, Design system) built from the navigation groups.
 - **Out of scope.** The product example (`components/app.html`) shows an application screen and keeps its own header. The primitives page (`components/ui-primitives.html`) is a test fixture.
+
+## D29 · Studio leaves the public repository; Site is removed · accepted 2026-12-08
+
+Status: accepted
+Scope: Whole repository
+Reason: Studio becomes a commercial builder for data applications, developed in private. Site, the local publishing demonstration, is no longer wanted.
+References: D11, D25, D28
+
+- **Public.** The design tokens, Weave UI (including the editor workspace, `@chouket/weave-ui/studio`), the brand, the engine and the project format, the documentation and the example templates stay in this repository. An application made with Studio must stay runnable without a subscription.
+- **Private.** The Studio editor moves to a private repository that consumes the published packages. A hosted data store and premium connectors will live there too.
+- **Site removed.** `apps/site`, its template and its journeys are deleted, not moved. Until the engine can run an application, nothing in this repository executes a project's action; Studio previews keep simulating outcomes.
+- **License.** Every file except the brand assets and the fonts is under Apache-2.0. The noncommercial license covered only Studio and left with it.
+- **Documentation.** The two Studio and Site walkthroughs are removed. The home's main action opens the Weave UI guide; "Create a Weave component" checks a field and an action with the engine.
+- **Project field frame.** A page that renders a project field serves `public/project-field.html` next to it; the guide documents it.
