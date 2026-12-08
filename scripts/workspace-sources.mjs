@@ -1,5 +1,5 @@
 // Published entries of the compiled packages and the source files the repository uses in their place.
-// The published `exports` point to `dist/`; Studio, Site, the documentation and the tests read the
+// The published `exports` point to `dist/`; the documentation and the tests read the
 // sources through Vite aliases and TypeScript `paths`, so hot reload keeps working.
 import { resolve } from "node:path";
 
