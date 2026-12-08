@@ -1,5 +1,31 @@
 # @chouket/weave-ui
 
+## 0.4.0
+
+### Minor Changes
+
+- [#42](https://github.com/chouket-be/weave/pull/42) [`3d73c9e`](https://github.com/chouket-be/weave/commit/3d73c9efff8b5dbd422cd238b0ebbe26512ce211) Thanks [@UnPtitBelge](https://github.com/UnPtitBelge)! - The `ck-btn` primitive gains `ck-btn--danger` and `ck-btn--danger-fill`, drawn from the same tokens as the `danger` and `danger-fill` tones of `Button`, so a server-rendered form button and a React button look alike.
+
+- [#42](https://github.com/chouket-be/weave/pull/42) [`06feb90`](https://github.com/chouket-be/weave/commit/06feb90f7996d8e6f257cb6466574b67a1cb1c11) Thanks [@UnPtitBelge](https://github.com/UnPtitBelge)! - `EmptyState` has one look: a muted, centred line in a `1px dashed` frame. `heading` is now optional and renders a line of text instead of an `h2`, so an empty place no longer adds a heading to the page outline; `children` can carry the line instead, and `actions` sit below it. The Studio start screen uses the same frame.
+
+- [#43](https://github.com/chouket-be/weave/pull/43) [`39b95bd`](https://github.com/chouket-be/weave/commit/39b95bd46c16c73e588a7a14b2898e85ebaf3d76) Thanks [@UnPtitBelge](https://github.com/UnPtitBelge)! - Add `NoticeAction`, the one action of a `Notice` (such as "Undo" after moving an item to a bin). It takes the focus when it appears, stays busy and disabled while an async `onAction` runs, and takes its label from its children. `Notice` stays a static component.
+
+- [#42](https://github.com/chouket-be/weave/pull/42) [`d234a48`](https://github.com/chouket-be/weave/commit/d234a483e09f7292d2514062fa5a0b162c56862f) Thanks [@UnPtitBelge](https://github.com/UnPtitBelge)! - `styles.css` now holds the component and rendered-page styles only. It no longer redeclares the tokens, the `@font-face` rules and the global base (`:root`, `body`, `box-sizing`), so an application that loads both gets each rule once. Load `foundation.css` (or `@chouket/weave-tokens/tokens.css` and the fonts) before `styles.css`; an application that loaded `styles.css` alone must add it.
+
+- [#42](https://github.com/chouket-be/weave/pull/42) [`32fc2cf`](https://github.com/chouket-be/weave/commit/32fc2cf9520680499bca26ef241c1c444fb539c3) Thanks [@UnPtitBelge](https://github.com/UnPtitBelge)! - Text inside a `.ck-ui` surface is now 16 px by default: `.ck-ui` no longer sets a text size or line height and inherits the body's. Controls that stay compact (buttons, inputs, tabs, menu items, row details, help text) set their size with a size token.
+
+- [#42](https://github.com/chouket-be/weave/pull/42) [`a5c2bfa`](https://github.com/chouket-be/weave/commit/a5c2bfafdaca398c53733421b4e7454e6f59aa3b) Thanks [@UnPtitBelge](https://github.com/UnPtitBelge)! - Add `LinkProvider` and `HostLink`. Mounted once, `LinkProvider` gives every link of `ListRow`, `PageHead`, `ModuleViews`, `MonthNav`, `FilterBar`, `MenuLink`, `Tabs`, `Link` and `DocumentHeader` the link component of the host router; without it they stay plain `<a>` elements.
+
+- [#42](https://github.com/chouket-be/weave/pull/42) [`3905b2b`](https://github.com/chouket-be/weave/commit/3905b2bf0790184bc93b6d2682c49652224fcb0f) Thanks [@UnPtitBelge](https://github.com/UnPtitBelge)! - Mark the interactive components of `@chouket/weave-ui/components` with `'use client'` and keep the static ones (`PageHead`, `ListRowStatic`, `StatusPill`, `EmptyState`, `DetailList`, `StatTile`, and every component without a hook) free of it, so a React Server Components application can import them from a server component. The entry still exports every component under the same names.
+
+### Patch Changes
+
+- [#42](https://github.com/chouket-be/weave/pull/42) [`f807066`](https://github.com/chouket-be/weave/commit/f80706616ba8385a4dfb0c840023fac8cfb3955c) Thanks [@UnPtitBelge](https://github.com/UnPtitBelge)! - Publish each package only after its exact dependencies are visible on npm, and install the published packages from the registry in an empty project right after a release, so `@chouket/weave-ui` can no longer be on npm before `@chouket/weave-brand`.
+- Updated dependencies []:
+  - @chouket/weave-brand@0.4.0
+  - @chouket/weave@0.4.0
+  - @chouket/weave-tokens@0.4.0
+
 ## 0.3.0
 
 ### Minor Changes
