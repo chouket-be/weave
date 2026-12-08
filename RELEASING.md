@@ -32,6 +32,7 @@ The workflow opens it with the default GitHub token, so the `Weave checks` workf
 On the maintainer's machine, with the branch of the pull request checked out and `npm ci` done:
 
 - [ ] `npm run release:preflight` passed.
+- [ ] The latest `Weave checks` run on `main` passed on Linux, macOS and Windows. Pull requests run on Linux only, so this run is the first to try the merged changes on macOS and Windows.
 
 The preflight packs the five archives exactly as npm would publish them, scans them for private references (it reads a term list kept outside the repository) and for secrets (`gitleaks` must be installed), and prints the versions to publish. It is not run in CI because the term list is not in the repository. Merge only when it passed.
 
