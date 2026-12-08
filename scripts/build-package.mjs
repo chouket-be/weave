@@ -3,7 +3,7 @@
 // built as a self-contained web app in dist/client.
 import { execFile } from "node:child_process";
 import { cp, readFile, readdir, rm, writeFile } from "node:fs/promises";
-import { join } from "node:path";
+import { join, win32 } from "node:path";
 import { promisify } from "node:util";
 import { fileURLToPath } from "node:url";
 import { build } from "vite";
@@ -12,6 +12,14 @@ const root = fileURLToPath(new URL("..", import.meta.url));
 const run = promisify(execFile);
 
 // The "use client" directive of interactive.tsx is kept in its own entry (dist/interactive.js, checked by a test).
+/**
+ * Whether an import is a package left to the consumer. Relative, absolute (POSIX, Windows drive or UNC,
+ * with either slash) and virtual module ids are bundled: on Windows, Rolldown hands resolved ids such as
+ * `D:\a\x.ts` to `external`, and treating them as packages left `export * from "./x.ts"` in dist/.
+ * @param {string} id
+ */
+export const isPackageImport = (id) => !id.startsWith(".") && !id.startsWith("\0") && !win32.isAbsolute(id);
+
 const keepDirective = (warning, defaultHandler) => {
   if (warning.code !== "MODULE_LEVEL_DIRECTIVE") defaultHandler(warning);
 };
@@ -131,7 +139,7 @@ async function fixDeclarations(outDir) {
 const packages = {
   runtime: {
     entries: { index: "index.ts", node: "node.mjs" },
-    external: (id) => !id.startsWith(".") && !id.startsWith("/") && !id.startsWith("\0"),
+    external: isPackageImport,
   },
   ui: {
     entries: {
@@ -155,7 +163,7 @@ const packages = {
   },
   server: {
     entries: { index: "index.mjs", cli: "cli.mjs" },
-    external: (id) => !id.startsWith(".") && !id.startsWith("/") && !id.startsWith("\0"),
+    external: isPackageImport,
     client: "client",
     // The client bundles the Weave UI fonts: their licenses travel with them.
     copy: ["../ui/fonts/instrument-sans.OFL", "../ui/fonts/newsreader.OFL"],
