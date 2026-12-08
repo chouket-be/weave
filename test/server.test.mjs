@@ -161,6 +161,74 @@ test("a token signs in and the session reaches the API", async (t) => {
   assert.equal(other.status, 200, "signing out ends only that session");
 });
 
+const minute = 60 * 1000;
+const hour = 60 * minute;
+const day = 24 * hour;
+
+/** A clock the server reads through its `now` option; tests move it forward. */
+function clock() {
+  const time = { now: Date.UTC(2026, 0, 1) };
+  return { time, now: () => time.now };
+}
+
+test("a session ends after 12 idle hours", async (t) => {
+  const { start } = await workspace(t);
+  const { time, now } = clock();
+  const { url } = await start({ now });
+  const { session } = await signIn(url);
+  const project = () => fetch(`${url}/api/project`, { headers: { Cookie: session } });
+
+  time.now += 11 * hour + 59 * minute;
+  assert.equal((await project()).status, 200);
+  time.now += 11 * hour + 59 * minute;
+  assert.equal((await project()).status, 200, "each request restarts the idle time");
+  time.now += 12 * hour + minute;
+  assert.equal((await project()).status, 401);
+  time.now -= 12 * hour;
+  assert.equal((await project()).status, 401, "an expired session is forgotten");
+});
+
+test("a session ends 7 days after sign-in", async (t) => {
+  const { start } = await workspace(t);
+  const { time, now } = clock();
+  const { url } = await start({ now });
+  const signedIn = time.now;
+  const { session } = await signIn(url);
+
+  for (;;) {
+    time.now += 6 * hour;
+    const response = await fetch(`${url}/api/project`, { headers: { Cookie: session } });
+    if (time.now - signedIn < 7 * day) {
+      assert.equal(response.status, 200, `${(time.now - signedIn) / hour} h after sign-in`);
+    } else {
+      assert.equal(response.status, 401, `${(time.now - signedIn) / hour} h after sign-in`);
+      break;
+    }
+  }
+});
+
+test("the session cookie carries its lifetime", async (t) => {
+  const { start } = await workspace(t);
+  const { url } = await start();
+  const { cookie } = await signIn(url);
+  assert.ok(cookie.split(";").map((part) => part.trim()).includes("Max-Age=604800"), cookie);
+});
+
+test("a bearer request does not open a session", async (t) => {
+  const { start } = await workspace(t);
+  const { time, now } = clock();
+  const { url } = await start({ now });
+  const { session } = await signIn(url);
+
+  time.now += 11 * hour;
+  const byBearer = await fetch(`${url}/api/project`, { headers: { ...bearer, Cookie: session } });
+  assert.equal(byBearer.status, 200);
+  assert.deepEqual(byBearer.headers.getSetCookie(), []);
+  time.now += 2 * hour;
+  const byCookie = await fetch(`${url}/api/project`, { headers: { Cookie: session } });
+  assert.equal(byCookie.status, 401, "the bearer request did not extend the session");
+});
+
 test("records are stored, listed and survive a restart", async (t) => {
   const { start } = await workspace(t);
   const first = await start();
