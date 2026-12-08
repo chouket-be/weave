@@ -1632,6 +1632,18 @@
 }
 
 @media (width < 900px) {
+  .ck-ui .ck-ui-document__bar {
+    gap: var(--ck-space-2);
+  }
+
+  .ck-ui .ck-ui-document__brand {
+    margin-inline-end: auto;
+  }
+
+  .ck-ui .ck-ui-document__status {
+    display: none;
+  }
+
   .ck-ui .ck-ui-document__bar .ck-ui-field[data-inline] {
     display: grid;
     gap: var(--ck-space-1);

@@ -1,5 +1,7 @@
 // The parts every page under /docs/ shares: the Weave header, its tools and the grouped navigation.
+import { useEffect, useId, useRef, useState } from "react";
 import {
+  IconButton,
   Button,
   Input,
   StatusPill,
@@ -39,10 +41,58 @@ export function siteLinks(current: string) {
 }
 
 export function SiteTools({ query = "" }: { query?: string }) {
+  const [searchOpen, setSearchOpen] = useState(false);
+  const searchId = useId();
+  const rootRef = useRef<HTMLDivElement>(null);
+  const toggleRef = useRef<HTMLButtonElement>(null);
+  const inputRef = useRef<HTMLInputElement>(null);
+  const wasOpen = useRef(false);
+
+  useEffect(() => {
+    if (searchOpen && !wasOpen.current) {
+      inputRef.current?.focus();
+    }
+    wasOpen.current = searchOpen;
+    if (!searchOpen) return;
+
+    const outside = (event: PointerEvent) => {
+      if (rootRef.current && !rootRef.current.contains(event.target as Node)) {
+        setSearchOpen(false);
+      }
+    };
+    const escape = (event: KeyboardEvent) => {
+      if (event.key !== "Escape") return;
+      event.preventDefault();
+      setSearchOpen(false);
+      toggleRef.current?.focus();
+    };
+    const node = rootRef.current;
+    document.addEventListener("pointerdown", outside);
+    node?.addEventListener("keydown", escape);
+    return () => {
+      document.removeEventListener("pointerdown", outside);
+      node?.removeEventListener("keydown", escape);
+    };
+  }, [searchOpen]);
+
   return (
-    <div className="weave-documentation-tools">
-      <DocumentationSearch action={docsPath("/search/")}>
+    <div
+      ref={rootRef}
+      className="weave-documentation-tools"
+      data-search-open={searchOpen ? "" : undefined}
+    >
+      <IconButton
+        ref={toggleRef}
+        className="weave-documentation-search-toggle"
+        icon="search"
+        label="Search the guides"
+        aria-expanded={searchOpen}
+        aria-controls={searchId}
+        onClick={() => setSearchOpen((open) => !open)}
+      />
+      <DocumentationSearch id={searchId} action={docsPath("/search/")}>
         <Input
+          ref={inputRef}
           key={query}
           defaultValue={query}
           type="search"

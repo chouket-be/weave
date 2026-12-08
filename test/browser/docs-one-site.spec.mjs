@@ -19,7 +19,32 @@ for (const width of [1440, 390]) {
       await expect(header, path).toHaveCount(1);
       await expect(header, path).toContainText("Weave");
       await expect(header, path).toContainText("Alpha");
-      await expect(header.getByRole("searchbox", { name: "Search the guides" }), path).toBeVisible();
+      if (width >= 900) {
+        await expect(header.getByRole("searchbox", { name: "Search the guides" }), path).toBeVisible();
+      } else {
+        const searchToggle = header.getByRole("button", { name: "Search the guides" });
+        const searchbox = header.getByRole("searchbox", { name: "Search the guides" });
+        await expect(searchToggle, path).toBeVisible();
+        await expect(searchbox, path).toBeHidden();
+        await searchToggle.click();
+        await expect(searchbox, path).toBeVisible();
+        await expect(searchbox, path).toBeFocused();
+        await page.keyboard.press("Escape");
+        await expect(searchbox, path).toBeHidden();
+        await expect(searchToggle, path).toBeFocused();
+        if (path !== "/docs/components/index.html") {
+          const menu = header.getByRole("button", { name: "Documentation" });
+          const brand = header.locator(".ck-ui-document__brand");
+          await expect(menu, path).toBeVisible();
+          const [menuBox, brandBox, titleBox] = await Promise.all([
+            menu.boundingBox(),
+            brand.boundingBox(),
+            page.locator("main h1").boundingBox(),
+          ]);
+          expect(Math.abs(menuBox.y - brandBox.y), path).toBeLessThan(12);
+          expect(titleBox.y, path).toBeLessThan(120);
+        }
+      }
       await expect(header.getByRole("combobox", { name: "Theme" }), path).toBeAttached();
       await expect(page, path).toHaveTitle(/Weave documentation$/);
       await header.getByRole("link", { name: "Weave" }).click();
