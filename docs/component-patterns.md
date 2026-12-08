@@ -6,6 +6,7 @@ Load tokens and fonts before the component and brand styles. The [showroom](/com
 | --- | --- |
 | Main action | `.ck-btn.ck-btn--primary` is a compact graphite button in light mode. |
 | Waiting on the user | `.ck-btn.ck-btn--pending` fills with copper for items that wait on a decision (pending proposals, unread changes). Use it sparingly so copper keeps that meaning. |
+| Same tones as `Button` | `.ck-btn--secondary`, `--outline`, `--ghost`, `--danger` and `--danger-fill` match the tones of the React `Button`, from the same tokens, so a form button and a React button look alike. |
 | Secondary action | `.ck-text-action` uses a copper underline and a visible focus outline. |
 | Demo panel | `.ck-showcase` creates the petrol surface. Overlap two previews on wide screens and keep their content readable. |
 | Service or project | `.ck-card` uses the same neutral surface across peers. Use `.ck-preview` for an illustrative image. A card with a disclosure gives matching hover and keyboard feedback. |
