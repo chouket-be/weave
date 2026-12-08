@@ -60,7 +60,7 @@ const recommendations = [
     "FieldError",
     "ChoiceGroup",
   ],
-  ["Confirm", "Notice", "Pending"],
+  ["Confirm", "Notice", "NoticeAction", "Pending"],
   ["EmptyState"],
 ];
 

@@ -264,6 +264,18 @@
   color: var(--ck-text-muted);
 }
 
+.ck-ui .ck-ui-notice:has(> .ck-ui-notice__action) {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ck-space-2) var(--ck-space-4);
+}
+
+.ck-ui .ck-ui-notice__action {
+  color: var(--ck-text);
+  text-decoration: underline;
+}
+
 .ck-ui :is(.ck-ui-status, .ck-ui-notice)[data-tone="success"] {
   color: var(--ck-status-success);
 }

@@ -17,6 +17,7 @@ import {
   ModuleViews,
   MonthNav,
   Notice,
+  NoticeAction,
   PageHead,
 } from "@chouket/weave-ui/components";
 
@@ -187,7 +188,12 @@ export function PageSpecimens() {
           Preferences saved.
         </Notice>
       )}
-      {discarded && <Notice role="status">Draft discarded.</Notice>}
+      {discarded && (
+        <Notice role="status">
+          Draft discarded.
+          <NoticeAction onAction={() => setDiscarded(false)}>Undo</NoticeAction>
+        </Notice>
+      )}
     </section>
   );
 }

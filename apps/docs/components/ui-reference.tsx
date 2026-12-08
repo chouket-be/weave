@@ -32,7 +32,7 @@ const groups = {
       " ",
     ),
   feedback:
-    "Confirm Dialog Status StatusPill Notice Progress Pending EmptyState".split(
+    "Confirm Dialog Status StatusPill Notice NoticeAction Progress Pending EmptyState".split(
       " ",
     ),
   records:
