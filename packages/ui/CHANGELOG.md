@@ -1,5 +1,14 @@
 # @chouket/weave-ui
 
+## 0.4.1
+
+### Patch Changes
+
+- Updated dependencies [[`ac03e60`](https://github.com/chouket-be/weave/commit/ac03e60b205949692e5d9aed5d2648158a4fba37)]:
+  - @chouket/weave-brand@0.4.1
+  - @chouket/weave@0.4.1
+  - @chouket/weave-tokens@0.4.1
+
 ## 0.4.0
 
 ### Minor Changes

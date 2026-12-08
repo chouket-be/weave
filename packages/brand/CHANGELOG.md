@@ -1,5 +1,11 @@
 # @chouket/weave-brand
 
+## 0.4.1
+
+### Patch Changes
+
+- [#47](https://github.com/chouket-be/weave/pull/47) [`ac03e60`](https://github.com/chouket-be/weave/commit/ac03e60b205949692e5d9aed5d2648158a4fba37) Thanks [@UnPtitBelge](https://github.com/UnPtitBelge)! - Add `chouket-mark-adaptive.svg` and `weave-mark-adaptive.svg`: one SVG whose colours follow the browser theme. Use it as the only `rel="icon"` of a page. Chrome ignores the `media` attribute of icon links and used the last one declared, so a browser in light mode showed the dark-mode icon, invisible on a light tab strip.
+
 ## 0.4.0
 
 No changes in this release.
