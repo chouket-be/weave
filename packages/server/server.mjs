@@ -401,14 +401,18 @@ function sendText(request, response, status, text) {
  * the answer goes out at once with its length and the connection closes after it; meanwhile the
  * rest of the body is read and dropped, never kept, up to `drainLimit` bytes and `drainTime` ms.
  * Closing at once would reset a client still sending, which may then lose the answer; a client
- * that sends beyond the bound is cut off.
+ * that sends beyond the bound is cut off. A declared length beyond `drainLimit` could never be
+ * drained, and a client already gone has nothing left to send: both are closed at once.
  * @param {import("node:http").IncomingMessage} request
  * @param {import("node:http").ServerResponse} response
  * @param {string} [payload]
  */
 function answer(request, response, payload) {
   if (request.complete) return void response.end(payload);
+  if (request.destroyed) return void response.destroy();
   response.setHeader("Connection", "close");
+  // Only a declared length can be beyond the drain: a body refused while streaming had none.
+  if (Number(request.headers["content-length"]) > drainLimit) return void response.end(payload);
   const bytes = Buffer.from(payload ?? "", "utf8");
   response.setHeader("Content-Length", bytes.length);
   if (bytes.length) response.write(bytes);
@@ -426,7 +430,7 @@ function answer(request, response, payload) {
     drained += chunk.length;
     if (drained > drainLimit) finish(true);
   };
-  const onEnd = () => finish(false);
+  const onEnd = () => finish(request.destroyed);
   const timer = setTimeout(finish, drainTime, true);
   request.on("data", onData).on("end", onEnd).on("error", onEnd).on("close", onEnd);
   request.resume();

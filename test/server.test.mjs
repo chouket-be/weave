@@ -404,6 +404,8 @@ function opened(url, head) {
   const errors = [];
   socket.on("error", (error) => errors.push(error));
   const closed = new Promise((done) => socket.on("close", done));
+  // The server has finished its side of the connection.
+  const ended = new Promise((done) => socket.on("end", done));
   let received = "";
   const answered = new Promise((done) => {
     socket.setEncoding("utf8").on("data", (text) => {
@@ -416,21 +418,22 @@ function opened(url, head) {
     });
   });
   socket.write(`${head.join("\r\n")}\r\n\r\n`);
-  return { socket, errors, closed, answered };
+  return { socket, errors, closed, ended, answered };
 }
 
-test("a refused body is read to its end, so a client still sending gets its answer and no reset", async (t) => {
+test("a refused body is read to its end, so a client still sending gets its answer and no reset", { timeout: 15_000 }, async (t) => {
   const { start } = await workspace(t);
   const { url } = await start();
   const chunk = "x".repeat(64 * 1024);
   const size = limit + chunk.length;
   const host = `Host: ${new URL(url).host}`;
   const auth = `Authorization: ${bearer.Authorization}`;
-  for (const [type, status] of [
-    ["application/json", 413],
-    ["text/plain", 415],
+  for (const [type, status, credentials] of [
+    ["application/json", 413, [auth]],
+    ["text/plain", 415, [auth]],
+    ["application/json", 401, []],
   ]) {
-    const head = ["POST /api/records/booking HTTP/1.1", host, auth, `Content-Type: ${type}`, `Content-Length: ${size}`];
+    const head = ["POST /api/records/booking HTTP/1.1", host, ...credentials, `Content-Type: ${type}`, `Content-Length: ${size}`];
     const { socket, errors, closed, answered } = opened(url, head);
     // The answer comes before any byte of the body is sent.
     const answer = await answered;
@@ -471,8 +474,31 @@ test("a client that keeps streaming a refused body is cut off", { timeout: 15_00
   write();
   assert.equal((await answered).status, 413);
   await closed;
-  // The server read at most the limit and its bounded drain; the rest sat in socket buffers.
+  // A sanity bound only: the server read at most the limit and its 4 MiB drain, but loopback socket
+  // buffers on both sides can hold several MiB more. The timeout is what catches an unbounded drain.
   assert.ok(sent < 64 * limit, `${sent} bytes were sent before the cut`);
+});
+
+test("a declared body the drain could never take is not waited for", { timeout: 15_000 }, async (t) => {
+  const { start } = await workspace(t);
+  const { url } = await start();
+  const host = `Host: ${new URL(url).host}`;
+  // Larger than the 4 MiB the server would read after its answer.
+  const size = 4 * limit + 1;
+  for (const [status, credentials] of [
+    [401, []],
+    [413, [`Authorization: ${bearer.Authorization}`]],
+  ]) {
+    const head = ["POST /api/records/booking HTTP/1.1", host, ...credentials, "Content-Type: application/json", `Content-Length: ${size}`];
+    const { socket, ended, answered } = opened(url, head);
+    const begun = performance.now();
+    assert.equal((await answered).status, status);
+    // The server closes its side at once instead of waiting out its 2 second drain.
+    await ended;
+    const waited = performance.now() - begun;
+    assert.ok(waited < 1000, `closed after ${Math.round(waited)} ms`);
+    socket.destroy();
+  }
 });
 
 test("the server refuses a short token before listening", async (t) => {
