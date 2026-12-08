@@ -358,6 +358,7 @@ export {};
 
 import React, { type ComponentProps, type ReactNode } from "react";
 import { type DocumentBrand, type DocumentLink } from "./internal.ts";
+import { Button } from "./static.tsx";
 type DialogProps = {
     open: boolean;
     heading: string;
@@ -489,6 +490,14 @@ export declare function ThemeSelect({ label, choices, storageKey, }: {
     label?: string;
     choices?: Record<ThemeChoice, string>;
     storageKey?: string;
+}): React.JSX.Element;
+/**
+ * The one action of a `Notice`, such as "Undo" after a reversible action. It takes the focus when it appears, so a
+ * keyboard or screen-reader user can reach it at once, and it stays disabled and busy while `onAction` runs. The
+ * label is its children; put the `Notice` in a live region (`role="status"`) so the message is announced.
+ */
+export declare function NoticeAction({ onAction, className, children, ...props }: Omit<ComponentProps<typeof Button>, "onClick" | "type"> & {
+    onAction: () => void | Promise<void>;
 }): React.JSX.Element;
 export {};
 

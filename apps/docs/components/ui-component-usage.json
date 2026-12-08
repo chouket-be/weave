@@ -125,6 +125,9 @@
   "MonthNav": {
     "en": "Navigate a calendar. Name each arrow after the month it opens."
   },
+  "NoticeAction": {
+    "en": "Offer the one action of a message, such as Undo after a reversible action. It takes the focus when it appears and stays busy while an async handler runs. Put the Notice in role=status."
+  },
   "Notice": {
     "en": "Show information or an action result. Use role=status for an announced result and role=alert for an immediate error."
   },

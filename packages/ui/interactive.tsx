@@ -803,3 +803,42 @@ export function ThemeSelect({
   );
 }
 
+
+/**
+ * The one action of a `Notice`, such as "Undo" after a reversible action. It takes the focus when it appears, so a
+ * keyboard or screen-reader user can reach it at once, and it stays disabled and busy while `onAction` runs. The
+ * label is its children; put the `Notice` in a live region (`role="status"`) so the message is announced.
+ */
+export function NoticeAction({
+  onAction,
+  className,
+  children,
+  ...props
+}: Omit<ComponentProps<typeof Button>, "onClick" | "type"> & {
+  onAction: () => void | Promise<void>;
+}) {
+  const ref = useRef<HTMLButtonElement>(null);
+  const [pending, setPending] = useState(false);
+  useEffect(() => ref.current?.focus(), []);
+  return (
+    <Button
+      {...props}
+      ref={ref}
+      tone="ghost"
+      className={classes("ck-ui-notice__action", className)}
+      aria-busy={pending || undefined}
+      aria-disabled={pending || undefined}
+      onClick={async () => {
+        if (pending) return;
+        setPending(true);
+        try {
+          await onAction();
+        } finally {
+          setPending(false);
+        }
+      }}
+    >
+      {children}
+    </Button>
+  );
+}

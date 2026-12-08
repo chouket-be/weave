@@ -77,5 +77,10 @@ for (const [mode, width] of [
     await panel.getByRole("button", { name: "Discard the draft" }).click();
     await expect(panel).toBeHidden();
     await expect(region.getByText("Draft discarded.")).toBeVisible();
+    const undo = region.getByRole("button", { name: "Undo" });
+    await expect(undo).toBeFocused();
+    await expect(region.getByRole("status").filter({ hasText: "Draft discarded." })).toBeVisible();
+    await page.keyboard.press("Enter");
+    await expect(region.getByText("Draft discarded.")).toBeHidden();
   });
 }
