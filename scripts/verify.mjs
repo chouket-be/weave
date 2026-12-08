@@ -244,13 +244,16 @@ try {
   await win.emulateMedia({ colorScheme: "light" });
   await win.getByText("Connections complete", { exact: true }).waitFor();
   await win.evaluate(() => document.fonts.ready);
+  // Verify the Studio page fits the window and does not scroll at 1024×642
+  const scrollHeight = await win.evaluate(() => document.documentElement.scrollHeight);
+  const clientHeight = await win.evaluate(() => document.documentElement.clientHeight);
+  if (scrollHeight > clientHeight) {
+    throw new Error(`Page scrolls: scrollHeight=${scrollHeight}, clientHeight=${clientHeight}`);
+  }
   await win.getByRole("button", { name: "Interface", exact: true }).click();
   await win.getByLabel("Heading", { exact: true }).waitFor();
   const list = win.locator(".placement-list");
   const rows = list.locator(".placement-row");
-  // Start from the top of the page: near the top edge of a short window, a drag auto-scrolls and misses its target.
-  await win.evaluate(() => window.scrollTo(0, 0));
-  // Scroll first, then measure both ends: a box measured before a scroll is stale after it.
   const source = await middle(list.locator('[data-block-drag="Your message"]'));
   const target = await rows.first().boundingBox();
   await drag(win, source, { x: target.x + 20, y: target.y + 5 });

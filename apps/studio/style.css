@@ -1,7 +1,3 @@
-/* Studio is an application: foundation.css smooths page scrolling for sites, which makes measured positions move. */
-html {
-  scroll-behavior: auto;
-}
 
 .published-page {
   max-inline-size: var(--ck-layout-reading);

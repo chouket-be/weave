@@ -3,6 +3,7 @@
   --studio-inspector: 17.5rem;
   display: flex;
   flex-direction: column;
+  block-size: 100dvh;
   min-block-size: 100dvh;
 }
 
@@ -83,10 +84,9 @@
 }
 
 .studio-sections,
-.studio-inspector {
-  min-inline-size: 0;
-  padding: var(--ck-space-4);
-  background: var(--ck-surface-raised);
+.studio-inspector,
+.studio-stage {
+  overflow: auto;
 }
 
 .studio-sections {
@@ -154,13 +154,6 @@
   .studio-ui {
     display: grid;
     grid-template-rows: auto minmax(0, 1fr);
-    block-size: 100dvh;
-  }
-
-  .studio-sections,
-  .studio-inspector,
-  .studio-stage {
-    overflow: auto;
   }
 }
 
