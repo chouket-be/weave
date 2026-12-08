@@ -1117,11 +1117,23 @@
   .ck-ui .ck-ui-head__short {
     display: inline;
   }
+  /* One full-width segmented control: equal columns on one row, never wrapping. */
   .ck-ui .ck-ui-module-views ul {
-    display: flex;
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(0, 1fr);
+    box-sizing: border-box;
+    inline-size: 100%;
+    gap: var(--ck-space-1);
   }
-  .ck-ui .ck-ui-module-views li {
-    flex: 1 1 auto;
+  .ck-ui .ck-ui-module-views a {
+    padding-inline: calc(var(--ck-space-1) / 2);
+    font-size: var(--ck-font-size-xs);
+    text-align: center;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    overflow-wrap: normal;
   }
 
   .ck-ui .ck-ui-menu-root:has(> .ck-ui-menu[data-rise]) {
