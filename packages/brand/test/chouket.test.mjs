@@ -46,3 +46,16 @@ test("the Chouket app icons have their SVG sources", async () => {
     assert.equal(png.readUInt32BE(20), 512, `${name}.png height`);
   }
 });
+
+test("the adaptive favicons carry the light fills and switch to the dark ones with the browser theme", async () => {
+  for (const [folder, name] of [["vector", "chouket-mark"], ["weave", "weave-mark"]]) {
+    const fills = async (file) => [...(await readFile(resolve(`${folder}/${file}.svg`), "utf8")).matchAll(/fill="(#[0-9A-Fa-f]{6})"/g)].map(([, color]) => color);
+    const adaptive = await readFile(resolve(`${folder}/${name}-adaptive.svg`), "utf8");
+    const [light, dark] = adaptive.match(/<style>(.*?)@media \(prefers-color-scheme:dark\)\{(.*?)\}<\/style>/s).slice(1);
+    const colors = (css) => [...css.matchAll(/fill:(#[0-9A-Fa-f]{6})/g)].map(([, color]) => color);
+
+    assert.deepEqual(colors(light), await fills(name));
+    assert.deepEqual(colors(dark), await fills(`${name}-dark`));
+    assert.doesNotMatch(adaptive, /<(text|image|use)\b/);
+  }
+});

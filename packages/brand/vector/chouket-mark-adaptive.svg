@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 194 112" role="img" aria-labelledby="title">
+  <style>.c0{fill:#175A63}.c1{fill:#B25841}.c2{fill:#175A63}@media (prefers-color-scheme:dark){.c0{fill:#68ABB2}.c1{fill:#B25841}.c2{fill:#68ABB2}}</style>
+  <title id="title">Chouket</title>
+  <path class="c0" d="M69 45C73 19 90 4 114 4C136 4 153 18 161 39C180 40 194 55 194 75C194 96 178 112 155 112H120V89H155C165 89 171 83 171 75C171 67 165 61 155 61H144L141 52C135 35 127 27 114 27C103 27 94 34 92 45Z"/>
+  <path class="c1" d="M0 76C0 55 16 39 38 39H53C71 39 85 48 94 65L105 86C110 96 116 100 126 100H133V112H119C104 112 93 106 86 93L73 70C69 64 63 62 53 62H38C29 62 23 68 23 76C23 84 29 89 38 89H69L81 112H38C16 112 0 97 0 76Z"/>
+  <path class="c2" d="M115 89H155V112H121C117 112 114 111 110 109Z"/>
+</svg>
