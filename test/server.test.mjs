@@ -398,6 +398,26 @@ test("a missing client folder answers 404 without stopping the server", async (t
   assert.equal((await fetch(`${url}/api/project`, { headers: bearer })).status, 200);
 });
 
+test("without a client folder the server serves its built client under a strict self-only CSP", async (t) => {
+  const { projectFile, dataFile } = await workspace(t);
+  const server = await startServer({ projectFile, dataFile, token });
+  t.after(() => server.close());
+  const response = await fetch(`${server.url}/bookings`);
+  assert.equal(response.status, 200);
+  const html = await response.text();
+  assert.match(html, /<meta http-equiv="Content-Security-Policy" content="default-src 'self'; [^"]*object-src 'none'; base-uri 'none'"/);
+  const script = /<script type="module"[^>]* src="([^"]+)"/.exec(html);
+  assert.ok(script, "the client has no module script");
+  assert.equal((await fetch(new URL(script[1], `${server.url}/`))).status, 200);
+});
+
+test("closing a server twice, even at once, stops it once", async (t) => {
+  const { projectFile, dataFile } = await workspace(t);
+  const server = await startServer({ projectFile, dataFile, token });
+  await Promise.all([server.close(), server.close()]);
+  await server.close();
+});
+
 test("weave-server starts from WEAVE_TOKEN and refuses a short one", async (t) => {
   const { projectFile, dir } = await workspace(t);
   const cli = join(root, "packages/server/cli.mjs");

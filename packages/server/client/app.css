@@ -1,0 +1,13 @@
+/* The page frame of the browser client; components and blocks come from Weave UI. */
+body {
+  margin: 0;
+  background: var(--ck-bg);
+}
+
+.weave-server-app {
+  box-sizing: border-box;
+  min-height: 100vh;
+  max-width: 64rem;
+  margin: 0 auto;
+  padding: var(--ck-space-8) var(--ck-space-4);
+}

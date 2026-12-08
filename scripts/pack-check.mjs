@@ -188,6 +188,9 @@ async function main() {
       await step(`${archive.name}@${archive.version}: ${archive.files.length} files`, async () => {
         const forbidden = archive.files.filter(forbiddenFile);
         if (forbidden.length) throw Error(`forbidden files in ${archive.name}: ${forbidden.join(", ")}`);
+        if (archive.name === "@chouket/weave-server" && !archive.files.includes("dist/client/index.html")) {
+          throw Error("@chouket/weave-server is missing its browser client (dist/client/index.html)");
+        }
         await lint(archive);
       });
     }

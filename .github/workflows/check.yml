@@ -22,6 +22,8 @@ jobs:
       - run: npm run build:docs
       - run: npx playwright install chromium
       - run: npm run test:browser
+      # The running app end to end: the built server and its browser client (built by npm run check).
+      - run: node scripts/verify-server.mjs
       - run: npm run pack:check
         if: runner.os == 'Linux'
 

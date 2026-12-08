@@ -4,9 +4,11 @@
 // credentials are checked before routing and before any body is read; bodies are JSON only, at
 // most 1 MiB, counted while they stream in; static files never leave the client folder.
 import { createHash, randomBytes, timingSafeEqual } from "node:crypto";
+import { existsSync } from "node:fs";
 import { readFile, realpath, stat } from "node:fs/promises";
 import { createServer } from "node:http";
 import { dirname, extname, join, resolve, sep } from "node:path";
+import { fileURLToPath } from "node:url";
 import { modelChangeIssue, validate, validateRecord } from "@chouket/weave";
 import { readProject, saveProject } from "@chouket/weave/node";
 import { openStore } from "./store.mjs";
@@ -48,13 +50,13 @@ const sha256 = (text) => createHash("sha256").update(text).digest();
  * @property {string} token The secret that signs in, at least 32 characters.
  * @property {string} [host] Address to listen on; `127.0.0.1` by default.
  * @property {number} [port] Port to listen on; `0` picks a free port.
- * @property {string} [clientDir] Folder of the browser client; without it, only the API answers.
+ * @property {string} [clientDir] Folder of the browser client; the package's built client (`dist/client`) by default.
  */
 
 /**
  * @typedef {object} RunningServer
  * @property {string} url Base URL, such as `http://127.0.0.1:4310`.
- * @property {() => Promise<void>} close Stops listening, waits for open requests, then closes the store.
+ * @property {() => Promise<void>} close Stops listening, waits for open requests, then closes the store; later calls wait for the same stop.
  */
 
 /**
@@ -68,7 +70,7 @@ export async function startServer({
   token,
   host = "127.0.0.1",
   port = 0,
-  clientDir,
+  clientDir = builtClient(),
 }) {
   if (typeof token !== "string" || token.length < minimumToken) {
     throw Error(`The token (WEAVE_TOKEN) must be at least ${minimumToken} characters long.`);
@@ -236,18 +238,30 @@ export async function startServer({
   }
   const address = /** @type {import("node:net").AddressInfo} */ (server.address());
   const shown = address.family === "IPv6" ? `[${address.address}]` : address.address;
+  /** @type {Promise<void> | undefined} */
+  let closing;
   return {
     url: `http://${shown}:${address.port}`,
     close: () =>
-      new Promise((done, fail) => {
+      (closing ??= new Promise((done, fail) => {
         server.close((error) => {
           store.close();
           if (error) fail(error);
           else done();
         });
         server.closeIdleConnections();
-      }),
+      })),
   };
+}
+
+/**
+ * The package's built client, `dist/client`: found from the package root, so it is the same
+ * whether this module runs from the sources or from a bundled chunk in `dist/`.
+ */
+function builtClient() {
+  let dir = dirname(fileURLToPath(import.meta.url));
+  while (!existsSync(join(dir, "package.json")) && dirname(dir) !== dir) dir = dirname(dir);
+  return join(dir, "dist", "client");
 }
 
 /** @param {unknown} error */
