@@ -12,6 +12,7 @@ import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { promisify } from "node:util";
 import { startServer } from "../packages/server/index.mjs";
+import { openStore } from "../packages/server/store.mjs";
 
 const root = fileURLToPath(new URL("..", import.meta.url));
 const token = randomBytes(30).toString("base64url");
@@ -644,6 +645,24 @@ test("counts cover every option", async (t) => {
   assert.equal((await call(url, "GET", "/api/records/nothing/counts?field=status")).status, 404);
 });
 
+test("a record list holds 100 records by default and at most 500", async (t) => {
+  const { start, dataFile } = await workspace(t, "requests");
+  // Seeded through the store: 520 records through the API would be slow.
+  const store = openStore(dataFile);
+  for (let index = 0; index < 520; index++) store.create("contact", { name: `Contact ${index}`, email: "c@example.org" });
+  store.close();
+  const { url } = await start();
+
+  const first = await call(url, "GET", "/api/records/contact");
+  assert.equal(first.body.length, 100);
+  assert.equal(first.headers.get("x-total-count"), "520");
+  const capped = await call(url, "GET", "/api/records/contact?limit=100000");
+  assert.equal(capped.status, 200);
+  assert.equal(capped.body.length, 500);
+  assert.equal(capped.headers.get("x-total-count"), "520");
+  assert.equal((await call(url, "GET", "/api/records/contact?limit=500&offset=500")).body.length, 20);
+});
+
 test("queries refuse unknown fields and search literally", async (t) => {
   const { start } = await workspace(t, "requests");
   const { url } = await start();
@@ -667,11 +686,6 @@ test("queries refuse unknown fields and search literally", async (t) => {
     assert.equal(refused.status, 400, query);
     assert.match(refused.body.error, named, query);
   }
-
-  const capped = await call(url, "GET", "/api/records/request?limit=100000");
-  assert.equal(capped.status, 200);
-  assert.ok(capped.body.length <= 500);
-  assert.equal(capped.body.length, 5);
 
   const percent = await call(url, "GET", "/api/records/request?q=%25");
   assert.deepEqual(
