@@ -19,6 +19,10 @@ const bodyLimit = 1024 * 1024;
 const drainLimit = 4 * bodyLimit;
 const drainTime = 2000;
 const sessionCookie = "weave_session";
+/** A session ends after this long without an authenticated request (milliseconds). */
+export const sessionIdle = 12 * 60 * 60 * 1000;
+/** A session ends this long after sign-in, even when it stays in use (milliseconds). */
+export const sessionLifetime = 7 * 24 * 60 * 60 * 1000;
 /** @type {Record<string, string>} */
 const contentTypes = {
   ".html": "text/html; charset=utf-8",
@@ -54,6 +58,7 @@ const sha256 = (text) => createHash("sha256").update(text).digest();
  * @property {string} [host] Address to listen on; `127.0.0.1` by default.
  * @property {number} [port] Port to listen on; `0` picks a free port.
  * @property {string} [clientDir] Folder of the browser client; the package's built client (`dist/client`) by default.
+ * @property {() => number} [now] The clock, in milliseconds; `Date.now` by default. Tests move it forward.
  */
 
 /**
@@ -74,6 +79,7 @@ export async function startServer({
   host = "127.0.0.1",
   port = 0,
   clientDir = builtClient(),
+  now = Date.now,
 }) {
   if (typeof token !== "string" || token.length < minimumToken) {
     throw Error(`The token (WEAVE_TOKEN) must be at least ${minimumToken} characters long.`);
@@ -84,8 +90,11 @@ export async function startServer({
   const expected = sha256(token);
   /** Hashing both sides keeps the comparison constant in time and silent about the length. @param {string} candidate */
   const isToken = (candidate) => timingSafeEqual(sha256(candidate), expected);
-  /** SHA-256 (hex) of the live session ids: the ids themselves are never kept. */
-  const sessions = new Set();
+  /**
+   * Live sessions by the SHA-256 (hex) of their id, which is never kept, with their sign-in and last-use times.
+   * @type {Map<string, { created: number; used: number }>}
+   */
+  const sessions = new Map();
   /** @param {string} id */
   const sessionKey = (id) => sha256(id).toString("hex");
 
@@ -113,7 +122,20 @@ export async function startServer({
   function authenticated(request) {
     const bearer = /^Bearer (.+)$/i.exec(request.headers.authorization ?? "");
     if (bearer && isToken(bearer[1])) return true;
-    return sessionIds(request).some((id) => sessions.has(sessionKey(id)));
+    const time = now();
+    let found = false;
+    for (const id of sessionIds(request)) {
+      const key = sessionKey(id);
+      const session = sessions.get(key);
+      if (!session) continue;
+      if (time - session.used >= sessionIdle || time - session.created >= sessionLifetime) {
+        sessions.delete(key);
+        continue;
+      }
+      session.used = time;
+      found = true;
+    }
+    return found;
   }
 
   /** @param {unknown} body */
@@ -150,8 +172,9 @@ export async function startServer({
       const candidate = body && typeof body === "object" && "token" in body ? body.token : undefined;
       if (typeof candidate !== "string" || !isToken(candidate)) throw new HttpError(401, "Wrong token.");
       const id = randomBytes(32).toString("base64url");
-      sessions.add(sessionKey(id));
-      response.setHeader("Set-Cookie", cookie(id, request));
+      const time = now();
+      sessions.set(sessionKey(id), { created: time, used: time });
+      response.setHeader("Set-Cookie", `${cookie(id, request)}; Max-Age=${sessionLifetime / 1000}`);
       return sendJson(request, response, 204);
     }
     if (!authenticated(request)) throw new HttpError(401, "Sign in first.");

@@ -32,7 +32,7 @@ The server prints its address, `http://127.0.0.1:4310` by default, and refuses t
 
 ## 3. Sign in
 
-Open the address in a browser and enter the token. The client keeps a session cookie, so you sign in once. **Sign out** ends the session. Otherwise it lasts until you close the browser or the server restarts, since sessions live in memory; the server does not yet expire sessions on its own. A script can skip the session and send `Authorization: Bearer <token>` instead.
+Open the address in a browser and enter the token. The client keeps a session cookie, so you sign in once. **Sign out** ends the session. Otherwise it ends after 12 hours without a request, 7 days after sign-in even when you keep using it, or when the server restarts, since sessions live in memory. Closing the browser does not sign you out: the cookie lasts 7 days. A script can skip the session and send `Authorization: Bearer <token>` instead.
 
 Browsers share cookies between the ports of one host, so two servers on the same host share the session cookie: signing in to one signs you out of the other.
 
