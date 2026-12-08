@@ -5,8 +5,7 @@ import { validateRecord, modelChangeIssue } from "../packages/runtime/data.ts";
 import { readJson, readProject } from "../packages/runtime/files.mjs";
 
 const template = "templates/bookings/weave.json";
-const bookings = async () =>
-  structuredClone(await readProject(template));
+const bookings = async () => structuredClone(await readProject(template));
 
 test("a v3 project normalizes to v4 unchanged", async () => {
   const v3 = {
@@ -44,7 +43,11 @@ test("the bookings template validates", async () => {
   const project = await bookings();
   const { fields } = project.data.booking;
   assert.deepEqual(Object.keys(fields), ["client", "date", "status"]);
-  assert.deepEqual(fields.status.options, ["Pending", "Confirmed", "Cancelled"]);
+  assert.deepEqual(fields.status.options, [
+    "Pending",
+    "Confirmed",
+    "Cancelled",
+  ]);
 });
 
 test("invalid data models are refused", async () => {
@@ -57,27 +60,77 @@ test("invalid data models are refused", async () => {
   const fields = (p) => p.data.booking.fields;
 
   assert.throws(
-    () => validate(mutate((p) => { fields(p).Client = fields(p).client; delete fields(p).client; })),
+    () =>
+      validate(
+        mutate((p) => {
+          fields(p).Client = fields(p).client;
+          delete fields(p).client;
+        }),
+      ),
     /booking.*Client/,
   );
   assert.throws(
-    () => validate(mutate((p) => { fields(p).client.type = "money"; })),
+    () =>
+      validate(
+        mutate((p) => {
+          fields(p).client.type = "money";
+        }),
+      ),
     /booking.*client/,
   );
-  assert.throws(() => validate(mutate((p) => { delete fields(p).status.options; })));
-  assert.throws(() => validate(mutate((p) => { fields(p).status.options = []; })));
-  assert.throws(() => validate(mutate((p) => { fields(p).status.options = ["A", "A"]; })));
-  assert.throws(() => validate(mutate((p) => { fields(p).client.options = ["A"]; })));
+  assert.throws(() =>
+    validate(
+      mutate((p) => {
+        delete fields(p).status.options;
+      }),
+    ),
+  );
+  assert.throws(() =>
+    validate(
+      mutate((p) => {
+        fields(p).status.options = [];
+      }),
+    ),
+  );
+  assert.throws(() =>
+    validate(
+      mutate((p) => {
+        fields(p).status.options = ["A", "A"];
+      }),
+    ),
+  );
+  assert.throws(() =>
+    validate(
+      mutate((p) => {
+        fields(p).client.options = ["A"];
+      }),
+    ),
+  );
   assert.throws(
-    () => validate(mutate((p) => { p.blocks[0].columns = ["client", "missing"]; })),
+    () =>
+      validate(
+        mutate((p) => {
+          p.blocks[0].columns = ["client", "missing"];
+        }),
+      ),
     /Bookings list/,
   );
   assert.throws(
-    () => validate(mutate((p) => { p.blocks[1].object = "missing"; })),
+    () =>
+      validate(
+        mutate((p) => {
+          p.blocks[1].object = "missing";
+        }),
+      ),
     /New booking/,
   );
   assert.throws(
-    () => validate(mutate((p) => { p.blocks[1].fields = ["missing"]; })),
+    () =>
+      validate(
+        mutate((p) => {
+          p.blocks[1].fields = ["missing"];
+        }),
+      ),
     /New booking/,
   );
 });
@@ -87,17 +140,51 @@ test("records are validated against their object", async () => {
   const valid = { client: "A. Martin", date: "2026-12-12", status: "Pending" };
   assert.deepEqual(validateRecord(booking, valid), valid);
   assert.deepEqual(
-    validateRecord(booking, { client: "A. Martin", date: "2026-12-12", status: "" }),
+    validateRecord(booking, {
+      client: "A. Martin",
+      date: "2026-12-12",
+      status: "",
+    }),
     { client: "A. Martin", date: "2026-12-12" },
   );
-  assert.throws(() => validateRecord(booking, { ...valid, extra: "x" }), /^Error: extra: unknown field/);
-  assert.throws(() => validateRecord(booking, { ...valid, client: 3 }), /^Error: Client: /);
-  assert.throws(() => validateRecord(booking, { ...valid, client: "" }), /^Error: Client: .*required/);
-  assert.throws(() => validateRecord(booking, { date: "2026-12-12" }), /^Error: Client: .*required/);
-  assert.throws(() => validateRecord(booking, { ...valid, date: "12/12/2026" }), /^Error: Date: /);
-  assert.throws(() => validateRecord(booking, { ...valid, date: "2026-02-30" }), /^Error: Date: /);
-  assert.throws(() => validateRecord(booking, { ...valid, status: "Maybe" }), /^Error: Status: /);
-  assert.throws(() => validateRecord(booking, null), /Error/);
+  assert.throws(
+    () => validateRecord(booking, { ...valid, extra: "x" }),
+    /^Error: extra: unknown field/,
+  );
+  assert.throws(
+    () => validateRecord(booking, { ...valid, client: 3 }),
+    /^Error: Client: /,
+  );
+  assert.throws(
+    () => validateRecord(booking, { ...valid, client: "" }),
+    /^Error: Client: .*required/,
+  );
+  assert.throws(
+    () => validateRecord(booking, { date: "2026-12-12" }),
+    /^Error: Client: .*required/,
+  );
+  assert.throws(
+    () => validateRecord(booking, { ...valid, date: "12/12/2026" }),
+    /^Error: Date: /,
+  );
+  assert.throws(
+    () => validateRecord(booking, { ...valid, date: "2026-02-30" }),
+    /^Error: Date: /,
+  );
+  assert.throws(
+    () => validateRecord(booking, { ...valid, status: "Maybe" }),
+    /^Error: Status: /,
+  );
+  assert.throws(
+    () => validateRecord(booking, null),
+    /values must be an object/,
+  );
+  assert.throws(() => validateRecord(booking, []), /values must be an object/);
+  const proto = {
+    label: "Proto",
+    fields: { toString: { label: "Name", type: "text" } },
+  };
+  assert.deepEqual(validateRecord(proto, {}), {});
   const counter = {
     label: "Counter",
     fields: { n: { label: "Count", type: "number" } },
@@ -105,7 +192,10 @@ test("records are validated against their object", async () => {
   assert.deepEqual(validateRecord(counter, { n: "4.5" }), { n: 4.5 });
   assert.deepEqual(validateRecord(counter, { n: 2 }), { n: 2 });
   assert.throws(() => validateRecord(counter, { n: "abc" }), /^Error: Count: /);
-  assert.throws(() => validateRecord(counter, { n: Infinity }), /^Error: Count: /);
+  assert.throws(
+    () => validateRecord(counter, { n: Infinity }),
+    /^Error: Count: /,
+  );
 });
 
 test("model changes keep stored records safe", async () => {
@@ -135,4 +225,24 @@ test("model changes keep stored records safe", async () => {
   relabelled.data.booking.label = "Reservation";
   relabelled.data.booking.fields.date.label = "Day";
   assert.equal(modelChangeIssue(previous, relabelled, { booking: 3 }), null);
+});
+
+test("inherited keys are never read as data or counts", () => {
+  const model = (data) => ({ data });
+  const object = {
+    label: "Thing",
+    fields: { valueOf: { label: "V", type: "text" } },
+  };
+  const previous = model({ constructor: object });
+  assert.equal(modelChangeIssue(previous, model({}), {}), null);
+  assert.equal(
+    modelChangeIssue(previous, model({}), { constructor: 1 }),
+    "Thing has records: it cannot be removed.",
+  );
+  assert.equal(
+    modelChangeIssue(previous, model({ constructor: object }), {}),
+    null,
+  );
+  const next = model({ constructor: { ...object, fields: {} } });
+  assert.equal(modelChangeIssue(previous, next, { constructor: 1 }), null);
 });

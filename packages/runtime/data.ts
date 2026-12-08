@@ -22,7 +22,8 @@ function cleanValue(field: DataField, value: unknown): string | number {
         : typeof value === "string" && value.trim()
           ? Number(value)
           : NaN;
-    if (!Number.isFinite(number)) throw Error(`${field.label}: must be a number`);
+    if (!Number.isFinite(number))
+      throw Error(`${field.label}: must be a number`);
     return number;
   }
   if (typeof value !== "string") throw Error(`${field.label}: must be text`);
@@ -41,10 +42,11 @@ export function validateRecord(
     throw Error(`${object.label}: values must be an object`);
   const input = values as Record<string, unknown>;
   for (const key of Object.keys(input))
-    if (!Object.hasOwn(object.fields, key)) throw Error(`${key}: unknown field`);
+    if (!Object.hasOwn(object.fields, key))
+      throw Error(`${key}: unknown field`);
   const clean: Record<string, string | number> = {};
   for (const [key, field] of Object.entries(object.fields)) {
-    const value = input[key];
+    const value = Object.hasOwn(input, key) ? input[key] : undefined;
     if (value === undefined || value === null || value === "") {
       if (field.required) throw Error(`${field.label}: is required`);
       continue;
@@ -60,11 +62,13 @@ export function modelChangeIssue(
   counts: Record<string, number>,
 ): string | null {
   for (const [type, object] of Object.entries(previous.data)) {
-    if (!counts[type]) continue;
-    const kept = next.data[type];
+    if (!Object.hasOwn(counts, type) || !counts[type]) continue;
+    const kept = Object.hasOwn(next.data, type) ? next.data[type] : undefined;
     if (!kept) return `${object.label} has records: it cannot be removed.`;
     for (const [key, field] of Object.entries(object.fields)) {
-      const after = kept.fields[key];
+      const after = Object.hasOwn(kept.fields, key)
+        ? kept.fields[key]
+        : undefined;
       if (after && after.type !== field.type)
         return `${object.label} · ${field.label} has records: its type cannot change.`;
     }
