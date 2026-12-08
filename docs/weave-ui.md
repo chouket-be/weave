@@ -50,7 +50,7 @@ export function ProjectPreview({ project, submit }: PreviewProps) {
 
 `submit` receives the action identifier, the form fields and the block identifier. A resolved promise follows the success connection. A rejected promise follows the failure connection, and the template's flow keeps the input.
 
-A project field renders in a sandboxed frame that loads `./project-field.html` next to the page. Serve a copy of [`public/project-field.html`](../public/project-field.html) at that address when a project declares a field.
+A project field renders in a sandboxed frame that loads `./project-field.html` next to the page. Serve a copy of [`public/project-field.html`](https://github.com/chouket-be/weave/blob/main/public/project-field.html) from the Weave repository at that address when a project declares a field.
 
 Weave UI shows no fixed text of its own: every visible label, including accessibility labels, comes from the application or from a property whose default value is English. To render a page in French or Dutch, pass `labels` to `Page` and the label properties to `StudioWorkspace`. The [component pages in other languages](/components/ui-locales.html) show the same components with French and Dutch labels.
 

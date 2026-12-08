@@ -113,13 +113,14 @@ import { compileEntries, componentEntries, readProject } from "@chouket/weave/no
 const file = process.argv[2];
 const project = await readProject(file);
 validatePublication(project);
-const code = await compileEntries(file, componentEntries(project));
+const actions = project.actions.filter((action) => action.entry).map((action) => [action.id, action.entry]);
+const code = await compileEntries(file, [...componentEntries(project), ...actions]);
 console.log("Compiled:", Object.keys(code).join(", "));
 ```
 
 Run `npm run build:packages`, then `node check.mjs /path/to/the-project/weave.json`. The script fails with the name of the block or the connection at fault when the project is invalid or incomplete, and with the compiler's message when an entry does not build.
 
-When it prints `Compiled: callbackForm`, render the project as shown in [Render a project in React](weave-ui.md#render-a-project-in-react) and call the compiled action from the page's `submit` function.
+When it prints `Compiled: callbackForm, request.callback, request.topic`, render the project as shown in [Render a project in React](weave-ui.md#render-a-project-in-react) and call the compiled action from the page's `submit` function.
 
 ## If something blocks
 
