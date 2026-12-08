@@ -18,6 +18,8 @@ const labels = {
   signingIn: "Signing in…",
   loading: "Loading…",
   signedOut: "Your session has ended. Sign in again.",
+  signOut: "Sign out",
+  signingOut: "Signing out…",
   unavailable: "The application is not available. Try again later.",
   failed: "The server did not answer.",
 };
@@ -133,6 +135,21 @@ function App() {
     if (state.status === "ready") document.title = state.project.name;
   }, [state]);
 
+  // Signing out ends the session on the server; until it answers, the page stays as it is.
+  const [leaving, setLeaving] = useState<{ sending: boolean; error?: string }>({ sending: false });
+  async function signOut() {
+    if (leaving.sending) return;
+    setLeaving({ sending: true });
+    try {
+      const response = await request("/api/session", { method: "DELETE" });
+      if (!response.ok && response.status !== 401) throw new Error(await refusal(response));
+      setLeaving({ sending: false });
+      setState({ status: "signed-out" });
+    } catch (error) {
+      setLeaving({ sending: false, error: error instanceof Error ? error.message : String(error) });
+    }
+  }
+
   return (
     <main className="ck-ui weave-server-app">
       {state.status === "loading" ? (
@@ -145,6 +162,12 @@ function App() {
         </Notice>
       ) : (
         <Stack>
+          <ActionBar>
+            <Button tone="ghost" onClick={signOut} disabled={leaving.sending}>
+              {leaving.sending ? labels.signingOut : labels.signOut}
+            </Button>
+          </ActionBar>
+          <div role="alert">{leaving.error && <Notice tone="danger">{leaving.error}</Notice>}</div>
           <PageHead title={state.project.name} />
           <Page project={state.project} submit={submit} records={records} />
         </Stack>
