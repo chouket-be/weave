@@ -242,6 +242,8 @@ export function Page({
                     )}
                   </section>
                 );
+              // Lists and entries are rendered once the server-backed blocks land.
+              if (block.type === "list" || block.type === "entry") return null;
               return block.type === "text" ? (
                 <Card key={block.id}>
                   <Section title={block.title}>
