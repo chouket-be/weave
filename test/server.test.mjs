@@ -72,8 +72,30 @@ const protectedRoutes = [
   ["PUT", "/api/project"],
   ["GET", "/api/records/booking"],
   ["POST", "/api/records/booking"],
+  ["GET", "/api/records/booking/counts?field=status"],
+  ["GET", "/api/records/booking/00000000-0000-4000-8000-000000000000"],
+  ["PUT", "/api/records/booking/00000000-0000-4000-8000-000000000000"],
+  ["DELETE", "/api/records/booking/00000000-0000-4000-8000-000000000000"],
   ["DELETE", "/api/session"],
 ];
+
+/** Calls the API with the bearer token; the body is sent and read as JSON. */
+async function call(url, method, path, body) {
+  const response = await fetch(url + path, {
+    method,
+    headers: { ...json, ...bearer },
+    body: body === undefined ? undefined : JSON.stringify(body),
+  });
+  const text = await response.text();
+  return { status: response.status, headers: response.headers, body: text ? JSON.parse(text) : undefined };
+}
+
+/** Creates a record and returns it. */
+async function create(url, object, values) {
+  const created = await call(url, "POST", `/api/records/${object}`, values);
+  assert.equal(created.status, 201, JSON.stringify(created.body));
+  return created.body;
+}
 
 async function signIn(url, headers = {}) {
   const response = await fetch(`${url}/api/session`, {
@@ -399,6 +421,275 @@ test("a saved v3 project round-trips", async (t) => {
   const onDisk = JSON.parse(await readFile(projectFile, "utf8"));
   assert.equal(onDisk.version, 5);
   assert.deepEqual(onDisk.screens.main.blocks, v3.blocks);
+});
+
+test("a saved v4 project round-trips", async (t) => {
+  const { start, projectFile } = await workspace(t, "requests");
+  const { url } = await start();
+  const v4 = JSON.parse(await readFile(join(root, "templates/bookings/weave.json"), "utf8"));
+  assert.equal(v4.version, 4);
+  const saved = await call(url, "PUT", "/api/project", v4);
+  assert.equal(saved.status, 200);
+  assert.equal(saved.body.version, 5);
+
+  const project = (await call(url, "GET", "/api/project")).body;
+  assert.equal(project.version, 5);
+  assert.deepEqual(Object.keys(project.screens), ["main"]);
+  assert.equal(project.screens.main.label, v4.name);
+  assert.deepEqual(project.screens.main.blocks, v4.blocks);
+  assert.ok(!("blocks" in project));
+  const onDisk = JSON.parse(await readFile(projectFile, "utf8"));
+  assert.equal(onDisk.version, 5);
+  assert.deepEqual(onDisk.screens.main.blocks, v4.blocks);
+});
+
+test("records are read, updated and deleted", async (t) => {
+  const { start } = await workspace(t, "requests");
+  const { url } = await start();
+  const contact = await create(url, "contact", { name: "A. Martin", email: "a@example.org" });
+
+  const read = await call(url, "GET", `/api/records/contact/${contact.id}`);
+  assert.equal(read.status, 200);
+  assert.deepEqual(read.body, contact);
+
+  const updated = await call(url, "PUT", `/api/records/contact/${contact.id}`, { name: "A. Martin", email: "am@example.org", phone: "" });
+  assert.equal(updated.status, 200);
+  assert.deepEqual(updated.body, { id: contact.id, values: { name: "A. Martin", email: "am@example.org" }, created: contact.created });
+  assert.deepEqual((await call(url, "GET", `/api/records/contact/${contact.id}`)).body, updated.body);
+
+  const invalid = await call(url, "PUT", `/api/records/contact/${contact.id}`, { email: "x@example.org" });
+  assert.equal(invalid.status, 400);
+  assert.match(invalid.body.error, /Name/);
+  assert.deepEqual((await call(url, "GET", `/api/records/contact/${contact.id}`)).body, updated.body);
+
+  // Ids are matched exactly, and only within their object.
+  for (const path of [
+    `/api/records/contact/${contact.id.toUpperCase()}`,
+    `/api/records/contact/${contact.id.slice(0, -1)}%25`,
+    `/api/records/contact/%25`,
+    `/api/records/request/${contact.id}`,
+    `/api/records/contact/${contact.id}%20`,
+  ]) {
+    assert.equal((await call(url, "GET", path)).status, 404, path);
+    assert.equal((await call(url, "PUT", path, { name: "B", email: "b@example.org" })).status, 404, path);
+    assert.equal((await call(url, "DELETE", path)).status, 404, path);
+  }
+  assert.equal((await call(url, "GET", `/api/records/nothing/${contact.id}`)).status, 404);
+
+  const deleted = await call(url, "DELETE", `/api/records/contact/${contact.id}`);
+  assert.equal(deleted.status, 204);
+  assert.equal(deleted.body, undefined);
+  assert.equal((await call(url, "GET", `/api/records/contact/${contact.id}`)).status, 404);
+  assert.equal((await call(url, "DELETE", `/api/records/contact/${contact.id}`)).status, 404);
+  assert.equal((await call(url, "PUT", `/api/records/contact/${contact.id}`, { name: "A", email: "a" })).status, 404);
+  assert.deepEqual((await call(url, "GET", "/api/records/contact")).body, []);
+});
+
+test("links must name an existing record", async (t) => {
+  const { start } = await workspace(t, "requests");
+  const { url } = await start();
+  const contact = await create(url, "contact", { name: "A. Martin", email: "a@example.org" });
+  const gone = await create(url, "contact", { name: "B. Dubois", email: "b@example.org" });
+  assert.equal((await call(url, "DELETE", `/api/records/contact/${gone.id}`)).status, 204);
+  const request = await create(url, "request", { subject: "Quote", contact: contact.id, status: "New" });
+  const message = await create(url, "message", {
+    request: request.id,
+    author: "A. Martin",
+    direction: "In",
+    body: "Hello",
+    date: "2026-12-08",
+  });
+
+  for (const id of [message.id, gone.id, "x", `${contact.id} `]) {
+    const refused = await call(url, "POST", "/api/records/request", { subject: "Other", contact: id, status: "New" });
+    assert.equal(refused.status, 400, id);
+    assert.match(refused.body.error, /Contact: no such record/);
+    const changed = await call(url, "PUT", `/api/records/request/${request.id}`, { subject: "Quote", contact: id, status: "New" });
+    assert.equal(changed.status, 400, id);
+    assert.match(changed.body.error, /Contact: no such record/);
+  }
+  const requests = (await call(url, "GET", "/api/records/request")).body;
+  assert.deepEqual(requests, [request]);
+  const messages = await call(url, "POST", "/api/records/message", {
+    request: contact.id,
+    author: "A",
+    direction: "In",
+    body: "x",
+    date: "2026-12-08",
+  });
+  assert.equal(messages.status, 400);
+  assert.match(messages.body.error, /Request: no such record/);
+});
+
+test("a linked record cannot be deleted", async (t) => {
+  const { start } = await workspace(t, "requests");
+  const { url } = await start();
+  const contact = await create(url, "contact", { name: "A. Martin", email: "a@example.org" });
+  const other = await create(url, "contact", { name: "B. Dubois", email: "b@example.org" });
+  const first = await create(url, "request", { subject: "Quote", contact: contact.id, status: "New" });
+  const second = await create(url, "request", { subject: "Visit", contact: other.id, status: "New" });
+  // Moving a request to another contact moves its link.
+  assert.equal((await call(url, "PUT", `/api/records/request/${second.id}`, { subject: "Visit", contact: contact.id, status: "New" })).status, 200);
+
+  const refused = await call(url, "DELETE", `/api/records/contact/${contact.id}`);
+  assert.equal(refused.status, 409);
+  assert.match(refused.body.error, /Contact is linked from 2 records/);
+  assert.equal(refused.body.error, "Contact is linked from 2 records: it cannot be deleted.");
+  assert.equal((await call(url, "GET", `/api/records/contact/${contact.id}`)).status, 200);
+  assert.equal((await call(url, "DELETE", `/api/records/contact/${other.id}`)).status, 204);
+
+  assert.equal((await call(url, "DELETE", `/api/records/request/${first.id}`)).status, 204);
+  assert.equal((await call(url, "DELETE", `/api/records/request/${second.id}`)).status, 204);
+  assert.equal((await call(url, "DELETE", `/api/records/contact/${contact.id}`)).status, 204);
+});
+
+/** Two contacts and five requests, created in order. */
+async function requestsFixture(url) {
+  const martin = await create(url, "contact", { name: "A. Martin", email: "a@example.org" });
+  const dubois = await create(url, "contact", { name: "B. Dubois", email: "b@example.org" });
+  const requests = [];
+  for (const [subject, contact, status] of [
+    ["Kitchen quote", martin, "New"],
+    ["Bathroom quote", dubois, "Closed"],
+    ["Discount of 50% asked", dubois, "In progress"],
+    ["Attic visit", martin, "New"],
+    ["Cellar_door", dubois, "Closed"],
+  ])
+    requests.push(await create(url, "request", { subject, contact: contact.id, status }));
+  return { martin, dubois, requests };
+}
+
+test("records are filtered, searched, sorted and paged", async (t) => {
+  const { start } = await workspace(t, "requests");
+  const { url } = await start();
+  const { martin, dubois, requests } = await requestsFixture(url);
+  const subjects = (response) => response.body.map((record) => record.values.subject);
+
+  const all = await call(url, "GET", "/api/records/request");
+  assert.deepEqual(all.body, requests);
+  assert.equal(all.headers.get("x-total-count"), "5");
+
+  const fresh = await call(url, "GET", "/api/records/request?where.status=New");
+  assert.equal(fresh.status, 200);
+  assert.deepEqual(subjects(fresh), ["Kitchen quote", "Attic visit"]);
+  assert.equal(fresh.headers.get("x-total-count"), "2");
+  const linked = await call(url, "GET", `/api/records/request?where.contact=${dubois.id}&where.status=Closed`);
+  assert.deepEqual(subjects(linked), ["Bathroom quote", "Cellar_door"]);
+
+  const found = await call(url, "GET", "/api/records/contact?q=MART");
+  assert.deepEqual(found.body, [martin]);
+  assert.equal(found.headers.get("x-total-count"), "1");
+  assert.deepEqual(subjects(await call(url, "GET", "/api/records/request?q=quote&where.status=Closed")), ["Bathroom quote"]);
+
+  assert.deepEqual(subjects(await call(url, "GET", "/api/records/request?sort=subject")), [
+    "Attic visit",
+    "Bathroom quote",
+    "Cellar_door",
+    "Discount of 50% asked",
+    "Kitchen quote",
+  ]);
+  assert.deepEqual(subjects(await call(url, "GET", "/api/records/request?sort=-subject")), [
+    "Kitchen quote",
+    "Discount of 50% asked",
+    "Cellar_door",
+    "Bathroom quote",
+    "Attic visit",
+  ]);
+  // Equal values keep creation order; `created` sorts by the creation time.
+  assert.deepEqual(subjects(await call(url, "GET", "/api/records/request?sort=status")), [
+    "Bathroom quote",
+    "Cellar_door",
+    "Discount of 50% asked",
+    "Kitchen quote",
+    "Attic visit",
+  ]);
+  assert.deepEqual((await call(url, "GET", "/api/records/request?sort=-created")).body, requests.toReversed());
+
+  const page = await call(url, "GET", "/api/records/request?sort=subject&limit=2&offset=2");
+  assert.deepEqual(subjects(page), ["Cellar_door", "Discount of 50% asked"]);
+  assert.equal(page.headers.get("x-total-count"), "5");
+  const past = await call(url, "GET", "/api/records/request?limit=2&offset=10");
+  assert.deepEqual(past.body, []);
+  assert.equal(past.headers.get("x-total-count"), "5");
+  assert.deepEqual((await call(url, "GET", "/api/records/request?limit=0")).body, []);
+});
+
+test("counts cover every option", async (t) => {
+  const { start } = await workspace(t, "requests");
+  const { url } = await start();
+  const { dubois } = await requestsFixture(url);
+
+  const counts = await call(url, "GET", "/api/records/request/counts?field=status");
+  assert.equal(counts.status, 200);
+  assert.deepEqual(counts.body, { New: 2, "In progress": 1, Converted: 0, Closed: 2 });
+  assert.deepEqual((await call(url, "GET", "/api/records/request/counts?field=status&q=QUOTE")).body, {
+    New: 1,
+    "In progress": 0,
+    Converted: 0,
+    Closed: 1,
+  });
+  assert.deepEqual((await call(url, "GET", `/api/records/request/counts?field=status&where.contact=${dubois.id}`)).body, {
+    New: 0,
+    "In progress": 1,
+    Converted: 0,
+    Closed: 2,
+  });
+  assert.deepEqual((await call(url, "GET", "/api/records/request/counts?field=source")).body, { Form: 0, "E-mail": 0 });
+
+  for (const query of ["field=subject", "field=contact", "field=nope", "", "field=status&where.nope=x"]) {
+    const refused = await call(url, "GET", `/api/records/request/counts?${query}`);
+    assert.equal(refused.status, 400, query);
+    assert.equal(typeof refused.body.error, "string");
+  }
+  assert.equal((await call(url, "GET", "/api/records/nothing/counts?field=status")).status, 404);
+});
+
+test("queries refuse unknown fields and search literally", async (t) => {
+  const { start } = await workspace(t, "requests");
+  const { url } = await start();
+  await requestsFixture(url);
+
+  for (const [query, named] of [
+    ["where.nope=x", /nope/],
+    ["where.values=x", /values/],
+    ["where.__proto__=x", /__proto__/],
+    ["sort=values", /values/],
+    ["sort=-nope", /nope/],
+    ["sort=subject)--", /subject\)--/],
+    ["limit=-1", /limit/],
+    ["limit=1.5", /limit/],
+    ["limit=x", /limit/],
+    ["limit=", /limit/],
+    ["offset=-2", /offset/],
+    ["offset=99999999999999999999", /offset/],
+  ]) {
+    const refused = await call(url, "GET", `/api/records/request?${query}`);
+    assert.equal(refused.status, 400, query);
+    assert.match(refused.body.error, named, query);
+  }
+
+  const capped = await call(url, "GET", "/api/records/request?limit=100000");
+  assert.equal(capped.status, 200);
+  assert.ok(capped.body.length <= 500);
+  assert.equal(capped.body.length, 5);
+
+  const percent = await call(url, "GET", "/api/records/request?q=%25");
+  assert.deepEqual(
+    percent.body.map((record) => record.values.subject),
+    ["Discount of 50% asked"],
+  );
+  const underscore = await call(url, "GET", "/api/records/request?q=_");
+  assert.deepEqual(
+    underscore.body.map((record) => record.values.subject),
+    ["Cellar_door"],
+  );
+  for (const q of ["'", "\\", "\\%", "\"%", "' OR 1=1 --"]) {
+    const response = await call(url, "GET", `/api/records/request?q=${encodeURIComponent(q)}`);
+    assert.equal(response.status, 200, q);
+    assert.deepEqual(response.body, [], q);
+  }
+  const quoted = await call(url, "GET", `/api/records/request?where.status=${encodeURIComponent("New' OR '1'='1")}`);
+  assert.deepEqual(quoted.body, []);
 });
 
 test("oversized or non-JSON bodies are refused", async (t) => {
