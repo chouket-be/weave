@@ -31,7 +31,8 @@ export function dependencyOrder(packages) {
   return ordered;
 }
 
-async function waitForRegistry(spec, has = registryHas, { attempts = 30, delay = 5000 } = {}) {
+// npm says a new version "may take a few minutes to become available": the first release needed more than 150 s.
+export async function waitForRegistry(spec, has = registryHas, { attempts = 90, delay = 10000 } = {}) {
   for (let attempt = 1; attempt <= attempts; attempt++) {
     if (await has(spec)) return;
     await sleep(delay);
