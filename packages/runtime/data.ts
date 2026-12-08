@@ -47,7 +47,12 @@ export function validateRecord(
   const clean: Record<string, string | number> = {};
   for (const [key, field] of Object.entries(object.fields)) {
     const value = Object.hasOwn(input, key) ? input[key] : undefined;
-    if (value === undefined || value === null || value === "") {
+    // Blank text (empty or only spaces) counts as missing; other text is kept as given.
+    if (
+      value === undefined ||
+      value === null ||
+      (typeof value === "string" && !value.trim())
+    ) {
       if (field.required) throw Error(`${field.label}: is required`);
       continue;
     }

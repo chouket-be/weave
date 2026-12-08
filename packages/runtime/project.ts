@@ -358,15 +358,25 @@ function validateBlock(project: Project, block: Block) {
       ? project.data[block.object]
       : undefined;
     const keys = block.type === "list" ? block.columns : block.fields;
+    const name = block.title || block.id;
     if (
       !object ||
       !Array.isArray(keys) ||
+      keys.length === 0 ||
+      new Set(keys).size !== keys.length ||
       !keys.every((key) => typeof key === "string" && Object.hasOwn(object.fields, key)) ||
       (block.type === "entry" &&
         (typeof block.button !== "string" ||
           typeof block.confirmation !== "string"))
     )
-      throw Error("Invalid data connection: " + (block.title || block.id));
+      throw Error("Invalid data connection: " + name);
+    // An entry that leaves out a required field could never be submitted.
+    if (block.type === "entry")
+      for (const [key, field] of Object.entries(object.fields))
+        if (field.required && !keys.includes(key))
+          throw Error(
+            "Invalid data connection: " + name + " · " + field.label + " is required",
+          );
     return;
   }
   if (

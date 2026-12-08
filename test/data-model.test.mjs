@@ -133,6 +133,42 @@ test("invalid data models are refused", async () => {
       ),
     /New booking/,
   );
+  for (const keys of [[], ["client", "client", "date", "status"]]) {
+    assert.throws(
+      () =>
+        validate(
+          mutate((p) => {
+            p.blocks[0].columns = keys;
+          }),
+        ),
+      /^Error: Invalid data connection: Bookings list$/,
+    );
+    assert.throws(
+      () =>
+        validate(
+          mutate((p) => {
+            p.blocks[1].fields = keys;
+          }),
+        ),
+      /^Error: Invalid data connection: New booking$/,
+    );
+  }
+  assert.throws(
+    () =>
+      validate(
+        mutate((p) => {
+          p.blocks[1].fields = ["date", "status"];
+        }),
+      ),
+    /^Error: Invalid data connection: New booking · Client is required$/,
+  );
+  // A list may leave out a required field, and an entry an optional one.
+  validate(
+    mutate((p) => {
+      p.blocks[0].columns = ["date"];
+      p.blocks[1].fields = ["client", "date"];
+    }),
+  );
 });
 
 test("records are validated against their object", async () => {
@@ -158,6 +194,14 @@ test("records are validated against their object", async () => {
   assert.throws(
     () => validateRecord(booking, { ...valid, client: "" }),
     /^Error: Client: .*required/,
+  );
+  assert.throws(
+    () => validateRecord(booking, { ...valid, client: " \t\n" }),
+    /^Error: Client: .*required/,
+  );
+  assert.deepEqual(
+    validateRecord(booking, { ...valid, client: "  A. Martin " }),
+    { ...valid, client: "  A. Martin " },
   );
   assert.throws(
     () => validateRecord(booking, { date: "2026-12-12" }),
