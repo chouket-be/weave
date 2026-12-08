@@ -33,13 +33,33 @@ const fieldTypes: FieldType[] = ["text", "number", "date", "choice", "link"];
 const identifier = /^[a-z][a-zA-Z0-9_]*$/;
 const screenIdentifier = /^[a-z][a-zA-Z0-9_-]*$/;
 
+const blockTypes = [
+  "form",
+  "text",
+  "list",
+  "entry",
+  "browse",
+  "record",
+  "related",
+] as const;
+const detailTypes = ["record", "related", "entry", "text"];
+
 type Component = {
-  type: "form" | "text" | "list" | "entry";
+  type: (typeof blockTypes)[number];
   label: string;
   editable: string[];
   field?: { name: string; entry: string };
 };
 type LegacyFlow = { action: string; success: string; failure: string };
+/**
+ * How a list shows its records. `filter` names a `choice` field; `sort.field` names a field
+ * or `"created"`. Without `sort`, records come newest first (`created` descending).
+ */
+export type ListOptions = {
+  filter?: string;
+  search?: boolean;
+  sort?: { field: string; direction: "asc" | "desc" };
+};
 export type Block = { source?: string } & (
   | { id: string; component: string; type: "text"; title: string; body: string }
   | {
@@ -50,13 +70,46 @@ export type Block = { source?: string } & (
       button: string;
       flow: string;
     }
-  | {
+  | ({
       id: string;
       component: string;
       type: "list";
       title: string;
       object: string;
       columns: string[];
+      /** A screen browsing the same object, where a row opens. */
+      opens?: string;
+    } & ListOptions)
+  | ({
+      id: string;
+      component: string;
+      type: "browse";
+      title: string;
+      object: string;
+      columns: string[];
+      /** What shows beside the selected record: record, related, entry and text blocks. */
+      detail: Block[];
+    } & ListOptions)
+  | {
+      id: string;
+      component: string;
+      type: "record";
+      title: string;
+      object: string;
+      fields: string[];
+      /** A link field of the browsed object: the record shown is the one it points to. */
+      via?: string;
+    }
+  | {
+      id: string;
+      component: string;
+      type: "related";
+      title: string;
+      object: string;
+      /** The field of `object` that links its records to the browsed record. */
+      link: string;
+      columns: string[];
+      display: "table" | "stack";
     }
   | {
       id: string;
@@ -67,6 +120,8 @@ export type Block = { source?: string } & (
       object: string;
       fields: string[];
       confirmation: string;
+      /** A link field of `object` filled with the browsed record. */
+      link?: string;
     }
 );
 export type DisplayProperty = "title" | "body" | "button";
@@ -178,8 +233,13 @@ export function validate(value: unknown): Project {
     throw Error("Unknown project format.");
 
   let project: Project;
-  if (input.version === 5) project = input;
-  else {
+  if (input.version === 5) {
+    // A stray `blocks` key left by an earlier format is not part of version 5.
+    if (Object.hasOwn(input, "blocks")) {
+      const { blocks, ...rest } = input as Project & { blocks?: unknown };
+      project = rest;
+    } else project = input;
+  } else {
     const version4: Version4 =
       input.version === 4
         ? input
@@ -247,11 +307,11 @@ export function validate(value: unknown): Project {
     const allowed =
       component?.type === "form" || component?.type === "entry"
         ? ["title", "button"]
-        : component?.type === "list"
-          ? ["title"]
-          : ["title", "body"];
+        : component?.type === "text"
+          ? ["title", "body"]
+          : ["title"];
     if (
-      !["form", "text", "list", "entry"].includes(component?.type) ||
+      !blockTypes.includes(component?.type) ||
       typeof component.label !== "string" ||
       !Array.isArray(component.editable) ||
       !component.editable.every((k) => allowed.includes(k)) ||
@@ -287,7 +347,7 @@ export function validate(value: unknown): Project {
     const memberIds = new Set<string>();
     for (const member of group.blocks) {
       validateIdentity(member, memberIds);
-      validateBlock(project, member);
+      validateBlock(project, member, memberIds);
     }
   }
 
@@ -316,7 +376,7 @@ function validatePlacement(
 ) {
   validateIdentity(block, ids);
   if (block.type !== "group") {
-    validateBlock(project, block);
+    validateBlock(project, block, ids);
     return;
   }
   if (
@@ -388,7 +448,8 @@ function validateData(data: Project["data"]) {
     if (
       object.title !== undefined &&
       (typeof object.title !== "string" ||
-        !Object.hasOwn(object.fields, object.title))
+        !Object.hasOwn(object.fields, object.title) ||
+        object.fields[object.title].type === "link")
     )
       throw Error("Invalid title: " + object.label + " · " + object.title);
   }
@@ -406,7 +467,95 @@ function validateIdentity(block: Placement, ids: Set<string>) {
   ids.add(block.id);
 }
 
-function validateBlock(project: Project, block: Block) {
+function dataObject(project: Project, key: unknown): DataObject | undefined {
+  return typeof key === "string" && Object.hasOwn(project.data, key)
+    ? project.data[key]
+    : undefined;
+}
+
+/** Whether `keys` names distinct fields of `object`, at least one. */
+function fieldKeys(object: DataObject, keys: unknown): keys is string[] {
+  return (
+    Array.isArray(keys) &&
+    keys.length > 0 &&
+    new Set(keys).size === keys.length &&
+    keys.every(
+      (key) => typeof key === "string" && Object.hasOwn(object.fields, key),
+    )
+  );
+}
+
+/** Whether the field `key` of `object` is a link to the object `target`. */
+function linksTo(object: DataObject, key: unknown, target: string): boolean {
+  return (
+    typeof key === "string" &&
+    Object.hasOwn(object.fields, key) &&
+    object.fields[key].type === "link" &&
+    object.fields[key].object === target
+  );
+}
+
+function listOptions(object: DataObject, options: ListOptions): boolean {
+  const { filter, search, sort } = options;
+  return (
+    (filter === undefined ||
+      (typeof filter === "string" &&
+        Object.hasOwn(object.fields, filter) &&
+        object.fields[filter].type === "choice")) &&
+    (search === undefined || typeof search === "boolean") &&
+    (sort === undefined ||
+      (isRecord(sort) &&
+        typeof sort.field === "string" &&
+        (sort.field === "created" || Object.hasOwn(object.fields, sort.field)) &&
+        (sort.direction === "asc" || sort.direction === "desc")))
+  );
+}
+
+/** Whether a screen holds a browse block over `object`, directly or in a composition. */
+function screenBrowses(project: Project, screen: string, object: string) {
+  const target = Object.hasOwn(project.screens, screen)
+    ? project.screens[screen]
+    : undefined;
+  // Called while screens are still being validated: read them defensively.
+  return (
+    isRecord(target) &&
+    Array.isArray(target.blocks) &&
+    target.blocks.some((placement: Placement) => {
+      if (!isRecord(placement)) return false;
+      const blocks =
+        placement.type !== "group"
+          ? [placement]
+          : typeof placement.group === "string" &&
+              Object.hasOwn(project.groups, placement.group)
+            ? project.groups[placement.group].blocks
+            : [];
+      return blocks.some(
+        (block) => block.type === "browse" && block.object === object,
+      );
+    })
+  );
+}
+
+/** The first screen holding a `browse` block over `object`. */
+export function browseScreen(
+  project: Project,
+  object: string,
+): string | undefined {
+  return Object.keys(project.screens).find((screen) =>
+    screenBrowses(project, screen, object),
+  );
+}
+
+/**
+ * Checks one block. `ids` collects the identifiers of detail blocks; `browsed` is the object of
+ * the browse block whose detail holds this block, if any.
+ */
+function validateBlock(
+  project: Project,
+  block: Block,
+  ids: Set<string>,
+  browsed?: string,
+) {
   if (
     typeof block.component !== "string" ||
     !Object.hasOwn(project.components, block.component) ||
@@ -415,40 +564,85 @@ function validateBlock(project: Project, block: Block) {
   )
     throw Error("Unknown component: " + block.id);
   if (block.type === "text" && typeof block.body === "string") return;
-  if (block.type === "list" || block.type === "entry") {
-    const object = Object.hasOwn(project.data, block.object ?? "")
-      ? project.data[block.object]
-      : undefined;
-    const keys = block.type === "list" ? block.columns : block.fields;
-    const name = block.title || block.id;
+  if (block.type === "form") {
     if (
-      !object ||
-      !Array.isArray(keys) ||
-      keys.length === 0 ||
-      new Set(keys).size !== keys.length ||
-      !keys.every((key) => typeof key === "string" && Object.hasOwn(object.fields, key)) ||
-      (block.type === "entry" &&
-        (typeof block.button !== "string" ||
-          typeof block.confirmation !== "string"))
+      typeof block.button === "string" &&
+      typeof block.flow === "string" &&
+      Object.hasOwn(project.flows, block.flow)
+    )
+      return;
+    throw Error("Invalid connection: " + block.id);
+  }
+  if (block.type === "text") throw Error("Invalid connection: " + block.id);
+
+  const name = block.title || block.id;
+  // Record, related and linked entry blocks show the record selected in a browse block.
+  if (
+    browsed === undefined &&
+    (block.type === "record" ||
+      block.type === "related" ||
+      (block.type === "entry" && block.link !== undefined))
+  )
+    throw Error("Invalid detail: " + name + " · only inside a browse block");
+  const object = dataObject(project, block.object);
+  const keys =
+    block.type === "entry" || block.type === "record"
+      ? block.fields
+      : block.columns;
+  if (!object || !fieldKeys(object, keys))
+    throw Error("Invalid data connection: " + name);
+
+  if (block.type === "list" || block.type === "browse") {
+    if (!listOptions(object, block))
+      throw Error("Invalid list options: " + name);
+    if (
+      block.type === "list" &&
+      block.opens !== undefined &&
+      (typeof block.opens !== "string" ||
+        !screenBrowses(project, block.opens, block.object))
+    )
+      throw Error("Invalid screen link: " + name + " → " + String(block.opens));
+    if (block.type === "browse") {
+      if (!Array.isArray(block.detail))
+        throw Error("Invalid detail: " + name);
+      for (const member of block.detail) {
+        validateIdentity(member, ids);
+        if (!detailTypes.includes(member.type))
+          throw Error("Invalid detail: " + (member.title || member.id));
+        validateBlock(project, member, ids, block.object);
+      }
+    }
+    return;
+  }
+  if (block.type === "record") {
+    if (
+      block.via === undefined
+        ? block.object !== browsed
+        : !linksTo(project.data[browsed!], block.via, block.object)
     )
       throw Error("Invalid data connection: " + name);
-    // An entry that leaves out a required field could never be submitted.
-    if (block.type === "entry")
-      for (const [key, field] of Object.entries(object.fields))
-        if (field.required && !keys.includes(key))
-          throw Error(
-            "Invalid data connection: " + name + " · " + field.label + " is required",
-          );
+    return;
+  }
+  if (block.type === "related") {
+    if (
+      !linksTo(object, block.link, browsed!) ||
+      (block.display !== "table" && block.display !== "stack")
+    )
+      throw Error("Invalid data connection: " + name);
     return;
   }
   if (
-    block.type === "form" &&
-    typeof block.button === "string" &&
-    typeof block.flow === "string" &&
-    Object.hasOwn(project.flows, block.flow)
+    typeof block.button !== "string" ||
+    typeof block.confirmation !== "string" ||
+    (block.link !== undefined && !linksTo(object, block.link, browsed!))
   )
-    return;
-  throw Error("Invalid connection: " + block.id);
+    throw Error("Invalid data connection: " + name);
+  // An entry that leaves out a required field could never be submitted; its link is filled for it.
+  for (const [key, field] of Object.entries(object.fields))
+    if (field.required && key !== block.link && !keys.includes(key))
+      throw Error(
+        "Invalid data connection: " + name + " · " + field.label + " is required",
+      );
 }
 
 /** Resolves the sections of a composition with the placement's overrides. */

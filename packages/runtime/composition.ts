@@ -41,11 +41,16 @@ export function detachGroup(
   placement: GroupBlock,
   label: string,
 ) {
-  if (!screenOf(project, screen).blocks.includes(placement))
+  // The caller may hold a copy: the placement detached is the one on the screen with this id.
+  const target = screenOf(project, screen).blocks.find(
+    (block): block is GroupBlock =>
+      block.type === "group" && block.id === placement.id,
+  );
+  if (!target)
     throw Error("Unknown placement on screen " + screen + ": " + placement.title);
   const id = crypto.randomUUID();
-  const variant = structuredClone(project.groups[placement.group]);
-  variant.origin ??= placement.group;
+  const variant = structuredClone(project.groups[target.group]);
+  variant.origin ??= target.group;
   variant.label = label.trim();
   const flows = new Map<string, string>();
   for (const member of variant.blocks) {
@@ -59,6 +64,6 @@ export function detachGroup(
     member.flow = flow;
   }
   project.groups[id] = variant;
-  placement.group = id;
-  placement.title = variant.label;
+  target.group = id;
+  target.title = variant.label;
 }

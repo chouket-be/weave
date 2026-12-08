@@ -1,0 +1,190 @@
+{
+  "version": 5,
+  "name": "Requests",
+  "data": {
+    "contact": {
+      "label": "Contact",
+      "title": "name",
+      "fields": {
+        "name": { "label": "Name", "type": "text", "required": true },
+        "email": { "label": "Email", "type": "text", "required": true },
+        "phone": { "label": "Phone", "type": "text" },
+        "company": { "label": "Company", "type": "text" },
+        "address": { "label": "Address", "type": "text" },
+        "note": { "label": "Note", "type": "text" }
+      }
+    },
+    "request": {
+      "label": "Request",
+      "title": "subject",
+      "fields": {
+        "subject": { "label": "Subject", "type": "text", "required": true },
+        "contact": {
+          "label": "Contact",
+          "type": "link",
+          "object": "contact",
+          "required": true
+        },
+        "source": {
+          "label": "Source",
+          "type": "choice",
+          "options": ["Form", "E-mail"]
+        },
+        "status": {
+          "label": "Status",
+          "type": "choice",
+          "options": ["New", "In progress", "Converted", "Closed"],
+          "required": true
+        }
+      }
+    },
+    "message": {
+      "label": "Message",
+      "fields": {
+        "request": {
+          "label": "Request",
+          "type": "link",
+          "object": "request",
+          "required": true
+        },
+        "author": { "label": "Author", "type": "text", "required": true },
+        "direction": {
+          "label": "Direction",
+          "type": "choice",
+          "options": ["In", "Out"],
+          "required": true
+        },
+        "body": { "label": "Body", "type": "text", "required": true },
+        "date": { "label": "Date", "type": "date", "required": true }
+      }
+    }
+  },
+  "components": {
+    "browse": { "type": "browse", "label": "Browse", "editable": ["title"] },
+    "record": { "type": "record", "label": "Record", "editable": ["title"] },
+    "related": {
+      "type": "related",
+      "label": "Related records",
+      "editable": ["title"]
+    },
+    "entry": {
+      "type": "entry",
+      "label": "Entry",
+      "editable": ["title", "button"]
+    }
+  },
+  "screens": {
+    "requests": {
+      "label": "Requests",
+      "blocks": [
+        {
+          "id": "requests",
+          "type": "browse",
+          "title": "Requests",
+          "object": "request",
+          "columns": ["subject", "contact", "status"],
+          "filter": "status",
+          "component": "browse",
+          "detail": [
+            {
+              "id": "request",
+              "type": "record",
+              "title": "Request",
+              "object": "request",
+              "fields": ["subject", "source", "status"],
+              "component": "record"
+            },
+            {
+              "id": "request-contact",
+              "type": "record",
+              "title": "Contact",
+              "object": "contact",
+              "via": "contact",
+              "fields": ["name", "email", "phone"],
+              "component": "record"
+            },
+            {
+              "id": "request-messages",
+              "type": "related",
+              "title": "Messages",
+              "object": "message",
+              "link": "request",
+              "columns": ["author", "date", "body"],
+              "display": "stack",
+              "component": "related"
+            },
+            {
+              "id": "new-message",
+              "type": "entry",
+              "title": "New message",
+              "button": "Add message",
+              "object": "message",
+              "link": "request",
+              "fields": ["author", "direction", "body", "date"],
+              "confirmation": "Message added.",
+              "component": "entry"
+            }
+          ]
+        }
+      ]
+    },
+    "contacts": {
+      "label": "Contacts",
+      "blocks": [
+        {
+          "id": "contacts",
+          "type": "browse",
+          "title": "Contacts",
+          "object": "contact",
+          "columns": ["name", "email"],
+          "search": true,
+          "component": "browse",
+          "detail": [
+            {
+              "id": "contact",
+              "type": "record",
+              "title": "Contact details",
+              "object": "contact",
+              "fields": ["name", "email", "phone", "company", "address", "note"],
+              "component": "record"
+            },
+            {
+              "id": "contact-requests",
+              "type": "related",
+              "title": "Contact requests",
+              "object": "request",
+              "link": "contact",
+              "columns": ["subject", "status"],
+              "display": "table",
+              "component": "related"
+            },
+            {
+              "id": "new-request",
+              "type": "entry",
+              "title": "New request",
+              "button": "Add request",
+              "object": "request",
+              "link": "contact",
+              "fields": ["subject", "source", "status"],
+              "confirmation": "Request added.",
+              "component": "entry"
+            }
+          ]
+        },
+        {
+          "id": "new-contact",
+          "type": "entry",
+          "title": "New contact",
+          "button": "Add contact",
+          "object": "contact",
+          "fields": ["name", "email", "phone", "company"],
+          "confirmation": "Contact added.",
+          "component": "entry"
+        }
+      ]
+    }
+  },
+  "actions": [],
+  "flows": {},
+  "groups": {}
+}

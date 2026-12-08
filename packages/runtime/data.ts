@@ -110,7 +110,12 @@ export function modelChangeIssue(
       const after = Object.hasOwn(kept.fields, key)
         ? kept.fields[key]
         : undefined;
-      if (after && after.type !== field.type)
+      // Pointing a link at another object changes what its stored ids mean.
+      if (
+        after &&
+        (after.type !== field.type ||
+          (field.type === "link" && after.object !== field.object))
+      )
         return `${object.label} · ${field.label} has records: its type cannot change.`;
     }
   }

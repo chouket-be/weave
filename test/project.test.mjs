@@ -190,6 +190,27 @@ test("v2 blocks compose in order, and detaching forks their interaction", async 
   assert.deepEqual(await readProject(file), project);
 });
 
+test("detaching finds its placement by id", async () => {
+  const project = await readProject("templates/callback-request/weave.json");
+  const placement = composeBlocks(
+    project,
+    "main",
+    new Set(["intro", "callback"]),
+    "Callback block",
+  );
+  const original = placement.group;
+  const copy = structuredClone(placement);
+  detachGroup(project, "main", copy, "Evening callback");
+  // The placement on the screen is the one detached, not the copy passed in.
+  assert.notEqual(placement.group, original);
+  assert.equal(project.groups[placement.group].label, "Evening callback");
+  assert.equal(placement.title, "Evening callback");
+  assert.throws(
+    () => detachGroup(project, "main", { ...copy, id: "elsewhere" }, "Other"),
+    /Unknown placement on screen main/,
+  );
+});
+
 test("Site overrides apply only to exposed member properties", async () => {
   const project = await readProject("templates/callback-request/weave.json");
   const first = composeBlocks(

@@ -453,6 +453,8 @@ export function Page({
                   />
                 );
               }
+              // Browse, record and related blocks are not rendered yet.
+              if (block.type !== "text" && block.type !== "form") return null;
               return block.type === "text" ? (
                 <Card key={block.id}>
                   <Section title={block.title}>
