@@ -347,6 +347,15 @@ export function validate(value: unknown): Project {
     const memberIds = new Set<string>();
     for (const member of group.blocks) {
       validateIdentity(member, memberIds);
+      // A browse block's detail ids would repeat with every placement of the composition.
+      if (member.type === "browse")
+        throw Error(
+          "Invalid composed block: " +
+            id +
+            " · " +
+            (member.title || member.id) +
+            " cannot be composed",
+        );
       validateBlock(project, member, memberIds);
     }
   }
@@ -634,7 +643,8 @@ function validateBlock(
   if (
     typeof block.button !== "string" ||
     typeof block.confirmation !== "string" ||
-    (block.link !== undefined && !linksTo(object, block.link, browsed!))
+    (block.link !== undefined &&
+      (!linksTo(object, block.link, browsed!) || keys.includes(block.link)))
   )
     throw Error("Invalid data connection: " + name);
   // An entry that leaves out a required field could never be submitted; its link is filled for it.

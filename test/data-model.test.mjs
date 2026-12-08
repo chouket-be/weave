@@ -657,3 +657,22 @@ test("a link field keeps its target while its object has records", async () => {
   assert.equal(modelChangeIssue(previous, next, { contact: 0 }), null);
   assert.equal(modelChangeIssue(previous, next, {}), null);
 });
+
+test("a browse block cannot be composed", async () => {
+  const project = await requests();
+  const [browse] = project.screens.requests.blocks;
+  project.groups.pair = {
+    label: "Pair",
+    blocks: [
+      { ...structuredClone(browse), title: "Grouped browse" },
+      structuredClone(project.screens.contacts.blocks[1]),
+    ],
+  };
+  assert.throws(() => validate(project), /Grouped browse/);
+});
+
+test("an entry link is not one of its fields", async () => {
+  const project = await requests();
+  project.screens.requests.blocks[0].detail[3].fields.push("request");
+  assert.throws(() => validate(project), /: New message\b/);
+});
