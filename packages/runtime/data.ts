@@ -26,6 +26,7 @@ function cleanValue(field: DataField, value: unknown): string | number {
       throw Error(`${field.label}: must be a number`);
     return number;
   }
+  // A link holds the id of a target record; the server checks that it exists.
   if (typeof value !== "string") throw Error(`${field.label}: must be text`);
   if (field.type === "date" && !realDay(value))
     throw Error(`${field.label}: must be a real date (YYYY-MM-DD)`);
@@ -59,6 +60,25 @@ export function validateRecord(
     clean[key] = cleanValue(field, value);
   }
   return clean;
+}
+
+/**
+ * Names a record: the value of its object's title field, else its creation date
+ * as `YYYY-MM-DD HH:MM` (UTC).
+ */
+export function recordTitle(
+  object: DataObject,
+  record: { values: Record<string, string | number>; created: string },
+): string {
+  const key = object.title;
+  if (key !== undefined && Object.hasOwn(record.values, key)) {
+    const value = String(record.values[key]);
+    if (value.trim()) return value;
+  }
+  const created = new Date(record.created);
+  return Number.isNaN(created.getTime())
+    ? record.created
+    : created.toISOString().slice(0, 16).replace("T", " ");
 }
 
 /** The type of every field key each object has had, kept by the record store. */

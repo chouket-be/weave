@@ -8,10 +8,12 @@ import { DocumentLayout, PageHead } from "@chouket/weave-ui/components";
 import { docsPath } from "../paths";
 import { SiteTools, siteBrand, siteLinks, siteStatus } from "../site";
 import { Page, type RecordsAdapter } from "@chouket/weave-ui";
-import type { Project } from "@chouket/weave";
+import { validate, type Project } from "@chouket/weave";
 import bookings from "../../../templates/bookings/weave.json";
 
-const template = bookings as unknown as Project;
+// The template is stored in an earlier format: validate normalizes it to the current one.
+const template = validate(structuredClone(bookings));
+const placements = template.screens.main!.blocks;
 // The template plus a number field, to show that decimals are accepted.
 const project: Project = {
   ...template,
@@ -24,20 +26,30 @@ const project: Project = {
       },
     },
   },
-  blocks: template.blocks.map((block) =>
-    block.type === "list"
-      ? { ...block, columns: [...block.columns, "deposit"] }
-      : block.type === "entry"
-        ? { ...block, fields: [...block.fields, "deposit"] }
-        : block,
-  ),
+  screens: {
+    main: {
+      ...template.screens.main!,
+      blocks: placements.map((block) =>
+        block.type === "list"
+          ? { ...block, columns: [...block.columns, "deposit"] }
+          : block.type === "entry"
+            ? { ...block, fields: [...block.fields, "deposit"] }
+            : block,
+      ),
+    },
+  },
 };
 // A second copy with its own titles: each table is a region named by its title, and names must be unique on the page.
 const refusingProject: Project = {
   ...project,
-  blocks: project.blocks.map((block) =>
-    block.type === "list" ? { ...block, title: "Refused bookings list" } : block,
-  ),
+  screens: {
+    main: {
+      ...project.screens.main!,
+      blocks: project.screens.main!.blocks.map((block) =>
+        block.type === "list" ? { ...block, title: "Refused bookings list" } : block,
+      ),
+    },
+  },
 };
 const submit = async () => {};
 

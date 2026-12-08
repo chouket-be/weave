@@ -13,17 +13,25 @@ export type { Flow } from "./interaction.ts";
 export type ComponentCode = Record<string, string>;
 
 type Action = { id: string; label: string; entry?: string };
-export type FieldType = "text" | "number" | "date" | "choice";
+export type FieldType = "text" | "number" | "date" | "choice" | "link";
 export type DataField = {
   label: string;
   type: FieldType;
   required?: boolean;
   options?: string[];
+  /** The object a `link` field points to; its value is the id of one of that object's records. */
+  object?: string;
 };
-export type DataObject = { label: string; fields: Record<string, DataField> };
+export type DataObject = {
+  label: string;
+  /** The key of the field that names a record; without it, a record is named by its creation date. */
+  title?: string;
+  fields: Record<string, DataField>;
+};
 
-const fieldTypes: FieldType[] = ["text", "number", "date", "choice"];
+const fieldTypes: FieldType[] = ["text", "number", "date", "choice", "link"];
 const identifier = /^[a-z][a-zA-Z0-9_]*$/;
+const screenIdentifier = /^[a-z][a-zA-Z0-9_-]*$/;
 
 type Component = {
   type: "form" | "text" | "list" | "entry";
@@ -75,21 +83,26 @@ export type GroupBlock = {
   overrides?: DisplayOverrides;
 };
 export type Placement = Block | GroupBlock;
+export type Screen = { label: string; blocks: Placement[] };
 
 export type Project = {
-  version: 4;
+  version: 5;
   name: string;
   presentation?: "showcase";
   actions: Action[];
   components: Record<string, Component>;
   flows: Record<string, Flow>;
-  blocks: Placement[];
+  screens: Record<string, Screen>;
   groups: Record<string, Group>;
   data: Record<string, DataObject>;
 };
 
-type Version3 = Omit<Project, "version" | "data"> & { version: 3 };
-type Version2 = Omit<Project, "version" | "groups" | "blocks" | "data"> & {
+type Version4 = Omit<Project, "version" | "screens"> & {
+  version: 4;
+  blocks: Placement[];
+};
+type Version3 = Omit<Version4, "version" | "data"> & { version: 3 };
+type Version2 = Omit<Version4, "version" | "groups" | "blocks" | "data"> & {
   version: 2;
   blocks: Block[];
 };
@@ -144,30 +157,49 @@ function migrate(project: LegacyProject): Version3 {
 
 /** Validates the project and normalizes earlier versions to the current format. */
 export function validate(value: unknown): Project {
-  const input = value as Project | Version3 | Version2 | LegacyProject;
+  const input = value as
+    | Project
+    | Version4
+    | Version3
+    | Version2
+    | LegacyProject;
   if (
     (input?.version !== 1 &&
       input?.version !== 2 &&
       input?.version !== 3 &&
-      input?.version !== 4) ||
+      input?.version !== 4 &&
+      input?.version !== 5) ||
     typeof input.name !== "string" ||
-    !Array.isArray(input.blocks) ||
+    (input.version === 5
+      ? !isRecord(input.screens)
+      : !Array.isArray(input.blocks)) ||
     !isRecord(input.flows)
   )
     throw Error("Unknown project format.");
 
-  const project: Project =
-    input.version === 4
-      ? input
-      : {
-          ...(input.version === 1
-            ? migrate(input)
-            : input.version === 2
-              ? { ...input, version: 3 as const, groups: {} }
-              : input),
-          version: 4,
-          data: {},
-        };
+  let project: Project;
+  if (input.version === 5) project = input;
+  else {
+    const version4: Version4 =
+      input.version === 4
+        ? input
+        : {
+            ...(input.version === 1
+              ? migrate(input)
+              : input.version === 2
+                ? { ...input, version: 3 as const, groups: {} }
+                : input),
+            version: 4,
+            data: {},
+          };
+    // A version 4 project becomes one screen named after the project.
+    const { blocks, ...rest } = version4;
+    project = {
+      ...rest,
+      version: 5,
+      screens: { main: { label: rest.name, blocks } },
+    };
+  }
   if (project.presentation !== undefined && project.presentation !== "showcase")
     throw Error("Unknown project presentation.");
   if (
@@ -259,42 +291,58 @@ export function validate(value: unknown): Project {
     }
   }
 
+  // Block identifiers are unique across screens.
   const ids = new Set<string>();
-  for (const block of project.blocks) {
-    validateIdentity(block, ids);
-    if (block.type !== "group") {
-      validateBlock(project, block);
-      continue;
-    }
+  for (const [id, screen] of Object.entries(project.screens)) {
     if (
-      typeof block.group !== "string" ||
-      !Object.hasOwn(project.groups, block.group)
+      !screenIdentifier.test(id) ||
+      !isRecord(screen) ||
+      typeof screen.label !== "string" ||
+      !Array.isArray(screen.blocks)
     )
-      throw Error("Unknown composed block: " + block.title);
-    if (block.overrides !== undefined) {
-      if (!isRecord(block.overrides))
-        throw Error("Invalid properties: " + block.title);
-      for (const [id, values] of Object.entries(block.overrides)) {
-        const member = project.groups[block.group]?.blocks.find(
-          (part) => part.id === id,
-        );
-        if (
-          !member ||
-          !isRecord(values) ||
-          Object.entries(values).some(
-            ([key, value]) =>
-              !project.components[member.component]?.editable.includes(key) ||
-              typeof value !== "string",
-          )
-        )
-          throw Error("Invalid properties: " + block.title + " · " + id);
-      }
-    }
+      throw Error("Invalid screen: " + id);
+    for (const block of screen.blocks) validatePlacement(project, block, ids);
   }
   const expanded = renderedBlocks(project);
   if (new Set(expanded.map((block) => block.id)).size !== expanded.length)
     throw Error("Conflicting block identifiers.");
   return project;
+}
+
+function validatePlacement(
+  project: Project,
+  block: Placement,
+  ids: Set<string>,
+) {
+  validateIdentity(block, ids);
+  if (block.type !== "group") {
+    validateBlock(project, block);
+    return;
+  }
+  if (
+    typeof block.group !== "string" ||
+    !Object.hasOwn(project.groups, block.group)
+  )
+    throw Error("Unknown composed block: " + block.title);
+  if (block.overrides !== undefined) {
+    if (!isRecord(block.overrides))
+      throw Error("Invalid properties: " + block.title);
+    for (const [id, values] of Object.entries(block.overrides)) {
+      const member = project.groups[block.group]?.blocks.find(
+        (part) => part.id === id,
+      );
+      if (
+        !member ||
+        !isRecord(values) ||
+        Object.entries(values).some(
+          ([key, value]) =>
+            !project.components[member.component]?.editable.includes(key) ||
+            typeof value !== "string",
+        )
+      )
+        throw Error("Invalid properties: " + block.title + " · " + id);
+    }
+  }
 }
 
 function validateData(data: Project["data"]) {
@@ -328,7 +376,21 @@ function validateData(data: Project["data"]) {
         new Set(field.options).size !== field.options.length
       )
         throw Error("Invalid field options: " + where);
+      if (field.type !== "link") {
+        if (field.object !== undefined)
+          throw Error("Invalid link: " + where);
+      } else if (typeof field.object !== "string")
+        throw Error("Invalid link: " + where);
+      // An object that a link points to cannot be removed.
+      else if (!Object.hasOwn(data, field.object))
+        throw Error("Unknown link target: " + where + " → " + field.object);
     }
+    if (
+      object.title !== undefined &&
+      (typeof object.title !== "string" ||
+        !Object.hasOwn(object.fields, object.title))
+    )
+      throw Error("Invalid title: " + object.label + " · " + object.title);
   }
 }
 
@@ -337,10 +399,10 @@ function validateIdentity(block: Placement, ids: Set<string>) {
     !block ||
     typeof block.id !== "string" ||
     !block.id ||
-    ids.has(block.id) ||
     typeof block.title !== "string"
   )
     throw Error("Invalid block identifier or heading.");
+  if (ids.has(block.id)) throw Error("Duplicate block identifier: " + block.id);
   ids.add(block.id);
 }
 
@@ -413,10 +475,17 @@ export function placementBlocks(
   }));
 }
 
-/** Returns the rendered sections in the order of the page's placements. */
+/** Returns the placements of one screen, in render order. */
+export function screenPlacements(project: Project, screen: string): Placement[] {
+  if (!Object.hasOwn(project.screens, screen))
+    throw Error("Unknown screen: " + screen);
+  return project.screens[screen].blocks;
+}
+
+/** Returns the rendered sections of every screen, in screen order then placement order. */
 export function renderedBlocks(project: Project): Block[] {
-  return project.blocks.flatMap((placement) =>
-    placementBlocks(project, placement),
+  return Object.values(project.screens).flatMap((screen) =>
+    screen.blocks.flatMap((placement) => placementBlocks(project, placement)),
   );
 }
 

@@ -18,7 +18,7 @@ import {
 import { ProjectField } from "./ProjectField";
 import {
   placementBlocks,
-  renderedBlocks,
+  screenPlacements,
   type Block,
   type ComponentCode,
   type Project,
@@ -367,12 +367,16 @@ export function Page({
   showcaseHeading?: 1 | 2;
 }) {
   const showcase = project.presentation === "showcase";
+  // Until the page follows a route, it shows the first screen.
+  const [firstScreen] = Object.keys(project.screens);
+  const placements =
+    firstScreen === undefined ? [] : screenPlacements(project, firstScreen);
   const hero =
-    showcase && project.blocks[0]?.type === "text"
-      ? project.blocks[0].id
-      : undefined;
+    showcase && placements[0]?.type === "text" ? placements[0].id : undefined;
   const firstForm = showcase
-    ? renderedBlocks(project).find((block) => block.type === "form")?.id
+    ? placements
+        .flatMap((placement) => placementBlocks(project, placement))
+        .find((block) => block.type === "form")?.id
     : undefined;
   const [recordsVersion, setRecordsVersion] = useState(0);
   const Title = showcaseHeading === 1 ? "h1" : "h2";
@@ -390,7 +394,7 @@ export function Page({
         </header>
       )}
       <Stack>
-        {project.blocks.map((placement) => (
+        {placements.map((placement) => (
           <div
             key={placement.id}
             className="weave-placement"

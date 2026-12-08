@@ -344,8 +344,8 @@ test("a field removed then added back keeps its type while its object has record
   const project = await (await fetch(`${url}/api/project`, { headers: bearer })).json();
   const withoutStatus = structuredClone(project);
   delete withoutStatus.data.booking.fields.status;
-  withoutStatus.blocks[0].columns = ["client", "date"];
-  withoutStatus.blocks[1].fields = ["client", "date"];
+  withoutStatus.screens.main.blocks[0].columns = ["client", "date"];
+  withoutStatus.screens.main.blocks[1].fields = ["client", "date"];
   const retyped = structuredClone(project);
   retyped.data.booking.fields.status = { label: "Status", type: "number" };
 
@@ -389,16 +389,16 @@ test("a saved v3 project round-trips", async (t) => {
   const v3 = { ...v2, version: 3, groups: {} };
   const saved = await fetch(`${url}/api/project`, { method: "PUT", headers: { ...json, ...bearer }, body: JSON.stringify(v3) });
   assert.equal(saved.status, 200);
-  assert.equal((await saved.json()).version, 4);
+  assert.equal((await saved.json()).version, 5);
 
   const project = await (await fetch(`${url}/api/project`, { headers: bearer })).json();
-  assert.equal(project.version, 4);
+  assert.equal(project.version, 5);
   assert.deepEqual(project.data, {});
-  assert.deepEqual(project.blocks, v3.blocks);
+  assert.deepEqual(project.screens.main.blocks, v3.blocks);
   assert.deepEqual(project.flows, v3.flows);
   const onDisk = JSON.parse(await readFile(projectFile, "utf8"));
-  assert.equal(onDisk.version, 4);
-  assert.deepEqual(onDisk.blocks, v3.blocks);
+  assert.equal(onDisk.version, 5);
+  assert.deepEqual(onDisk.screens.main.blocks, v3.blocks);
 });
 
 test("oversized or non-JSON bodies are refused", async (t) => {
