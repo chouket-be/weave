@@ -21,13 +21,16 @@ Find the components, functions, types and values exported by Weave. The signatur
 
 | Key | Role |
 | --- | --- |
-| `version` | Format version. For a new project, use `3`. `validate` normalizes the supported earlier versions. |
+| `version` | Format version. For a new project, use `4`. `validate` normalizes the supported earlier versions, giving them an empty `data`. |
 | `name` | Name shown in editors. |
-| `components` | Definitions addressed by identifier. A definition has the type `text` or `form`, a `label` and an `editable` list. A form can declare `field: { name, entry }`. |
+| `data` | The data model: objects addressed by a type identifier, each with a `label` and `fields`. A field is addressed by a key that matches `/^[a-z][a-zA-Z0-9_]*$/` and declares a `label`, a `type` (`text`, `number`, `date` as `YYYY-MM-DD`, or `choice` with its `options`) and optionally `required`. |
+| `components` | Definitions addressed by identifier. A definition has the type `text`, `form`, `list` or `entry`, a `label` and an `editable` list. A form can declare `field: { name, entry }`. |
 | `actions` | List of actions `{ id, label, entry? }`. The built-in delivery action is `contact.submit`. A TypeScript action declares its `entry` file. |
 | `flows` | Interactions addressed by identifier. Each interaction names an action, connections and the feedback texts. `layout` keeps the canvas positions when they are set. |
-| `blocks` | Page placements in render order. A text block references a definition and holds a heading and a body. A form references a definition and an interaction and holds a heading and a button label. |
+| `blocks` | Page placements in render order. A text block references a definition and holds a heading and a body. A form references a definition and an interaction and holds a heading and a button label. A list block names a data `object` and the `columns` to show. An entry block names an `object` and the `fields` to ask, with a `button` label and a `confirmation` text. Every column and field must exist in the object. |
 | `groups` | Definitions of reusable compositions. A `group` placement references a composition and can override the display properties of its sections. |
+
+The records themselves are not part of `weave.json`. Weave UI shows them through the `records` property of `Page`, and `@chouket/weave-server` stores them. While an object has records, the model cannot lose it or change the type of one of its fields: a deleted field only hides its values. See [Run an app](run-an-app.md).
 
 Two functions check a project:
 

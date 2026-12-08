@@ -2,7 +2,7 @@
 
 > **Alpha.** Weave 0.x may change between minor versions. Pin the exact version.
 
-The Weave server runs one `weave.json` project: it serves the project and its records over a small JSON API, keeps the records in a SQLite file (`node:sqlite`, no extra dependency) and signs in with a token. Node 26 or later.
+The Weave server runs one `weave.json` project: it serves the project and its records over a small JSON API, keeps the records in a SQLite file (`node:sqlite`, no extra dependency) and signs in with a token. It also serves a browser client, built from Weave UI, that renders the project and its records. Node 26 or later.
 
 ## Run
 
@@ -17,6 +17,8 @@ WEAVE_TOKEN="a secret of at least 32 characters" npx weave-server --project weav
 | `--data <file>` | `weave-data.sqlite` next to the project. |
 | `--host <address>` | `127.0.0.1`. |
 | `--port <n>` | `4310`. |
+
+Set `WEAVE_TOKEN` (at least 32 characters); the server refuses to start without it. Open the printed address and sign in with the token. Sessions are kept in memory and end when the server restarts. The client is served with a policy that allows its own origin only.
 
 The server listens on `127.0.0.1` unless told otherwise. Put an HTTPS edge in front of it before exposing it beyond the machine; it marks the session cookie `Secure` when that edge sends `X-Forwarded-Proto: https`.
 

@@ -1,6 +1,7 @@
 import home from "../../docs/index.md?raw";
 import reference from "../../docs/api-reference.md?raw";
 import component from "../../docs/create-a-weave-component.md?raw";
+import runApp from "../../docs/run-an-app.md?raw";
 import ui from "../../docs/weave-ui.md?raw";
 import brand from "../../docs/brand.md?raw";
 import components from "../../docs/component-patterns.md?raw";
@@ -23,6 +24,12 @@ export const guides = [
     group: "Start",
     description: "Add a TypeScript field and action to a project.",
     source: component,
+  },
+  {
+    slug: "run-an-app",
+    group: "Start",
+    description: "Run a project with records on the Weave server and sign in.",
+    source: runApp,
   },
   {
     slug: "api-reference",
