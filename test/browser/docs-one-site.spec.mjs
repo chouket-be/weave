@@ -102,3 +102,44 @@ test("Brand identity shows the colour swatches and the typefaces", async ({ page
     /Instrument Sans/,
   );
 });
+
+test.describe("phone header interactions", () => {
+  test.use({ hasTouch: true });
+
+  test("at 390 px search and menu work with touch and keyboard", async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto("/docs/");
+    const header = page.locator("header.ck-ui-document__header");
+    const menu = header.getByRole("button", { name: "Documentation" });
+    const searchToggle = header.getByRole("button", { name: "Search the guides" });
+
+    const [menuBox, searchBox, titleBox] = await Promise.all([
+      menu.boundingBox(),
+      searchToggle.boundingBox(),
+      page.locator("main h1").boundingBox(),
+    ]);
+    expect(menuBox.height).toBeGreaterThanOrEqual(44);
+    expect(searchBox.height).toBeGreaterThanOrEqual(44);
+    expect(Math.abs(menuBox.y - searchBox.y)).toBeLessThan(8);
+    expect(titleBox.y).toBeLessThan(120);
+
+    await menu.focus();
+    await page.keyboard.press("Enter");
+    await expect(menu).toHaveAttribute("aria-expanded", "true");
+    const tokensLink = header.getByRole("link", { name: "Tokens", exact: true });
+    await tokensLink.focus();
+    await page.keyboard.press("Enter");
+    await expect(page).toHaveURL(/\/docs\/tokens\/$/);
+    await expect(page.locator("main h1")).toHaveText("Tokens");
+
+    await searchToggle.tap();
+    const searchInput = header.getByRole("searchbox", { name: "Search the guides" });
+    await expect(searchInput).toBeVisible();
+    await expect(searchInput).toBeFocused();
+    await searchInput.fill("button");
+    await searchInput.press("Enter");
+    await expect(page).toHaveURL(/\/docs\/search\/\?q=button$/);
+    await expect(page.locator("main h1")).toHaveText("Search results");
+    expect((await page.locator("main h1").boundingBox()).y).toBeLessThan(120);
+  });
+});
