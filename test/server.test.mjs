@@ -6,6 +6,7 @@ import { randomBytes } from "node:crypto";
 import { existsSync } from "node:fs";
 import { cp, mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { request } from "node:http";
+import { connect } from "node:net";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -389,6 +390,89 @@ test("oversized or non-JSON bodies are refused", async (t) => {
     body: JSON.stringify({ client: "B", date: "2026-12-12" }),
   });
   assert.equal(charset.status, 201);
+});
+
+/**
+ * Sends a request head over a plain socket, so a reset shows up as it happens. `answered` resolves
+ * with the status and body once the answer is complete, while the request body may still be unsent;
+ * `errors` collects socket errors (a reset while sending), `closed` resolves when the socket closes.
+ */
+function opened(url, head) {
+  const { hostname, port } = new URL(url);
+  // Half-open: the client keeps sending after the server has finished its answer, as real clients do.
+  const socket = connect({ host: hostname, port, allowHalfOpen: true });
+  const errors = [];
+  socket.on("error", (error) => errors.push(error));
+  const closed = new Promise((done) => socket.on("close", done));
+  let received = "";
+  const answered = new Promise((done) => {
+    socket.setEncoding("utf8").on("data", (text) => {
+      received += text;
+      const end = received.indexOf("\r\n\r\n");
+      const length = Number(/^content-length:\s*(\d+)/im.exec(received.slice(0, end))?.[1]);
+      if (end >= 0 && received.length >= end + 4 + length) {
+        done({ status: Number(received.split(" ", 2)[1]), text: received.slice(end + 4, end + 4 + length) });
+      }
+    });
+  });
+  socket.write(`${head.join("\r\n")}\r\n\r\n`);
+  return { socket, errors, closed, answered };
+}
+
+test("a refused body is read to its end, so a client still sending gets its answer and no reset", async (t) => {
+  const { start } = await workspace(t);
+  const { url } = await start();
+  const chunk = "x".repeat(64 * 1024);
+  const size = limit + chunk.length;
+  const host = `Host: ${new URL(url).host}`;
+  const auth = `Authorization: ${bearer.Authorization}`;
+  for (const [type, status] of [
+    ["application/json", 413],
+    ["text/plain", 415],
+  ]) {
+    const head = ["POST /api/records/booking HTTP/1.1", host, auth, `Content-Type: ${type}`, `Content-Length: ${size}`];
+    const { socket, errors, closed, answered } = opened(url, head);
+    // The answer comes before any byte of the body is sent.
+    const answer = await answered;
+    assert.equal(answer.status, status);
+    assert.equal(typeof JSON.parse(answer.text).error, "string");
+    // The client then sends its whole body, slowly: the server keeps reading it instead of resetting.
+    for (let sent = 0; sent < size; sent += chunk.length) {
+      socket.write(chunk);
+      await new Promise((done) => setTimeout(done, 2));
+    }
+    socket.end();
+    await closed;
+    assert.deepEqual(errors, [], type);
+  }
+});
+
+test("a client that keeps streaming a refused body is cut off", { timeout: 15_000 }, async (t) => {
+  const { start } = await workspace(t);
+  const { url } = await start();
+  const head = [
+    "PUT /api/project HTTP/1.1",
+    `Host: ${new URL(url).host}`,
+    `Authorization: ${bearer.Authorization}`,
+    "Content-Type: application/json",
+    "Transfer-Encoding: chunked",
+  ];
+  const { socket, closed, answered } = opened(url, head);
+  const chunk = `${(64 * 1024).toString(16)}\r\n${"x".repeat(64 * 1024)}\r\n`;
+  let sent = 0;
+  let open = true;
+  closed.then(() => (open = false));
+  const write = () => {
+    while (open) {
+      sent += chunk.length;
+      if (!socket.write(chunk)) return void socket.once("drain", write);
+    }
+  };
+  write();
+  assert.equal((await answered).status, 413);
+  await closed;
+  // The server read at most the limit and its bounded drain; the rest sat in socket buffers.
+  assert.ok(sent < 64 * limit, `${sent} bytes were sent before the cut`);
 });
 
 test("the server refuses a short token before listening", async (t) => {

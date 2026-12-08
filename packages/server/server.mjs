@@ -15,6 +15,9 @@ import { openStore } from "./store.mjs";
 
 const minimumToken = 32;
 const bodyLimit = 1024 * 1024;
+// After an answer to a body left unread, at most this much more is read (and dropped) for this long.
+const drainLimit = 4 * bodyLimit;
+const drainTime = 2000;
 const sessionCookie = "weave_session";
 /** @type {Record<string, string>} */
 const contentTypes = {
@@ -375,11 +378,9 @@ async function clientFile(clientDir, path) {
 function sendJson(request, response, status, body) {
   response.statusCode = status;
   response.setHeader("Cache-Control", "no-store");
-  // A body left unread is never drained: the connection closes after the answer.
-  if (!request.complete) response.setHeader("Connection", "close");
-  if (body === undefined) return void response.end();
+  if (body === undefined) return answer(request, response);
   response.setHeader("Content-Type", "application/json; charset=utf-8");
-  response.end(JSON.stringify(body));
+  answer(request, response, JSON.stringify(body));
 }
 
 /**
@@ -391,7 +392,42 @@ function sendJson(request, response, status, body) {
 function sendText(request, response, status, text) {
   response.statusCode = status;
   response.setHeader("Cache-Control", "no-store");
-  if (!request.complete) response.setHeader("Connection", "close");
   response.setHeader("Content-Type", "text/plain; charset=utf-8");
-  response.end(text + "\n");
+  answer(request, response, text + "\n");
+}
+
+/**
+ * Ends a response. When the request body was left unread (refused before or while reading it),
+ * the answer goes out at once with its length and the connection closes after it; meanwhile the
+ * rest of the body is read and dropped, never kept, up to `drainLimit` bytes and `drainTime` ms.
+ * Closing at once would reset a client still sending, which may then lose the answer; a client
+ * that sends beyond the bound is cut off.
+ * @param {import("node:http").IncomingMessage} request
+ * @param {import("node:http").ServerResponse} response
+ * @param {string} [payload]
+ */
+function answer(request, response, payload) {
+  if (request.complete) return void response.end(payload);
+  response.setHeader("Connection", "close");
+  const bytes = Buffer.from(payload ?? "", "utf8");
+  response.setHeader("Content-Length", bytes.length);
+  if (bytes.length) response.write(bytes);
+  else response.flushHeaders();
+  let drained = 0;
+  /** @param {boolean} cut */
+  const finish = (cut) => {
+    clearTimeout(timer);
+    request.off("data", onData).off("end", onEnd).off("error", onEnd).off("close", onEnd);
+    response.end();
+    if (cut) request.destroy();
+  };
+  /** @param {Buffer} chunk */
+  const onData = (chunk) => {
+    drained += chunk.length;
+    if (drained > drainLimit) finish(true);
+  };
+  const onEnd = () => finish(false);
+  const timer = setTimeout(finish, drainTime, true);
+  request.on("data", onData).on("end", onEnd).on("error", onEnd).on("close", onEnd);
+  request.resume();
 }
