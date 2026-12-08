@@ -3,7 +3,7 @@
 ## Repository
 
 - Use Node 26 and npm workspaces. Check every new dependency version with `npm view`, and record the dependency in `DECISIONS.md`.
-- Run `npm run check` before every commit. Run `npm run build:docs` when the documentation or the component guide changes, and the `scripts/verify*.mjs` journeys (with `xvfb-run -a` on Linux) when Studio or Site changes.
+- Run `npm run check` before every commit. Run `npm run build:docs` when the documentation or the component guide changes.
 - Never name a product or a client that uses Weave, in code, comments, docs, tests or decisions. Write "an application" or "the first consumer".
 - Run `npm run check:public` before every push. It reads a private term list outside the repository and must report no private reference.
 - Keep everything in English. Weave UI renders no fixed visible text: every label comes from the application or from a property with an English default (`test/ui-literals.test.mjs`).

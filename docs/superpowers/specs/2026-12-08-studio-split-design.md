@@ -14,7 +14,7 @@ in Weave. This change prepares both moves before any redesign work starts.
 - Public (this repository): tokens, Weave UI, brand, the runtime engine and the
   project format, documentation, example templates. An application created with
   Studio must stay runnable without a subscription.
-- Private (`chouket-be/weave-studio`): the Studio editor, the hosted data store
+- Private (a private repository): the Studio editor, the hosted data store
   and premium connectors.
 
 ## Approaches
@@ -27,7 +27,7 @@ in Weave. This change prepares both moves before any redesign work starts.
 
 ## Changes
 
-New private repository `chouket-be/weave-studio`:
+New private repository:
 
 - Copy `apps/studio`, its Vite and Electron build and its verification journeys.
 - Depend on the published `@chouket/weave-ui`, `@chouket/weave` and

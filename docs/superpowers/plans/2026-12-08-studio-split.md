@@ -4,7 +4,7 @@
 
 **Goal:** Studio lives and starts in a new private repository on the published packages; the public repository no longer contains Studio or Site and all its checks pass.
 
-**Architecture:** Two repositories. The private `chouket-be/weave-studio` holds the Electron editor and depends on `@chouket/weave`, `@chouket/weave-ui`, `@chouket/weave-tokens` and `@chouket/weave-brand` at 0.4.1 from npm. The public `chouket-be/weave` keeps tokens, UI (including the `./studio` workspace export), brand, runtime, docs and two example templates.
+**Architecture:** Two repositories. The private repository holds the Electron editor and depends on `@chouket/weave`, `@chouket/weave-ui`, `@chouket/weave-tokens` and `@chouket/weave-brand` at 0.4.1 from npm. The public `chouket-be/weave` keeps tokens, UI (including the `./studio` workspace export), brand, runtime, docs and two example templates.
 
 **Tech Stack:** Node 26, npm, Vite 8, Electron 45, React 19, Playwright 1.65.
 
@@ -16,7 +16,7 @@
 - Pin dependencies at the versions already in the public `package.json` (Electron 45.6.1, Vite 8.4.1, React 19.3.1, Playwright 1.65.2, TypeScript 7.0.2); Weave packages at `0.4.1` (checked with `npm view` on 2026-12-08).
 - The private repository starts without history; its first commit message names public commit `85b9982` as the source.
 - Public repository: `npm run check`, `npm run build:docs`, `npm run check:public` pass before push.
-- Creating the GitHub repository is outward-facing: it is created **private** with `gh repo create chouket-be/weave-studio --private`.
+- Creating the GitHub repository is outward-facing: it is created **private** with `gh repo create <owner>/<name> --private`.
 
 ## Review Focus
 
@@ -30,7 +30,7 @@
 
 ### Task 1: Create the private Studio repository
 
-**Files (in a new folder `~/Projects/chouket/weave-studio`):**
+**Files (in a new folder next to the public checkout):**
 - Create: `package.json`, `vite.config.mjs`, `tsconfig.json`, `index.html`, `README.md`, `LICENSE` (copy of `apps/studio/LICENSE`), `.gitignore`
 - Copy into `src/`: `app.tsx`, `BlockComposition.tsx`, `BlockDrag.tsx`, `Blueprint.tsx`, `InteractionCanvas.tsx`, `style.css`, `window.d.ts`, `main.mjs`, `preload.cjs`
 - Copy: `templates/contact-page/weave.json` → `src/starter.json`
@@ -47,7 +47,7 @@
 - [ ] **Step 5: Verify**
   Run: `npm install && grep -rn "\.\./\.\./" src scripts; npm run typecheck && npm run build && xvfb-run -a npm run verify`
   Expected: grep prints nothing; typecheck, build and both journeys pass.
-- [ ] **Step 6:** `README.md` (what Studio is, `npm install`, `npm run studio`, Linux sandbox note, source = public commit `85b9982`). `git init`, commit, `gh repo create chouket-be/weave-studio --private --source . --push`.
+- [ ] **Step 6:** `README.md` (what Studio is, `npm install`, `npm run studio`, Linux sandbox note, source = public commit `85b9982`). `git init`, commit, `gh repo create <owner>/<name> --private --source . --push`.
 
 ### Task 2: Remove Studio and Site from the public repository
 
