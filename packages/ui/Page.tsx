@@ -9,7 +9,6 @@ import {
   Input,
   Notice,
   Section,
-  Select,
   Stack,
   Tabs,
   Text,
@@ -23,6 +22,12 @@ import {
   type RecordsAdapter,
   type Route,
 } from "./RecordList";
+import {
+  BrowseBlock,
+  EntryBlock,
+  TextBlock,
+  type RecordContext,
+} from "./RecordBlocks";
 import {
   placementBlocks,
   screenPlacements,
@@ -54,107 +59,19 @@ const defaultLabels = {
   all: "All",
   search: "Search",
   more: "Show more",
+  chooseRecord: "Choose a record to see it here.",
+  recordMissing: "This record no longer exists.",
+  created: "Created",
+  edit: "Edit",
+  save: "Save",
+  cancel: "Cancel",
+  delete: "Delete",
+  confirmDelete: "Delete this record? This cannot be undone.",
+  back: "Back to the list",
 };
 export type PageLabels = typeof defaultLabels;
 
 export type { RecordQuery, RecordsAdapter, Route, StoredRecord } from "./RecordList";
-
-type DataObject = Project["data"][string];
-
-function EntryBlock({
-  block,
-  object,
-  records,
-  onCreated,
-  labels,
-}: {
-  block: Extract<Block, { type: "entry" }>;
-  object: DataObject;
-  records?: RecordsAdapter;
-  onCreated: () => void;
-  labels: PageLabels;
-}) {
-  const pending = useRef(false);
-  const [sending, setSending] = useState(false);
-  const [result, setResult] = useState<{
-    message: string;
-    tone: "success" | "danger";
-  }>();
-  async function send(event: React.FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    if (pending.current || !records) return;
-    pending.current = true;
-    const form = event.currentTarget;
-    const values = Object.fromEntries(
-      [...new FormData(form)].map(([key, value]) => [key, String(value)]),
-    );
-    setSending(true);
-    setResult(undefined);
-    try {
-      await records.create(block.object, values);
-      form.reset();
-      setResult({ message: block.confirmation, tone: "success" });
-      onCreated();
-    } catch (error) {
-      setResult({
-        message: String(error instanceof Error ? error.message : error),
-        tone: "danger",
-      });
-    } finally {
-      pending.current = false;
-      setSending(false);
-    }
-  }
-  return (
-    <Card>
-      <Section title={block.title}>
-        <Form onSubmit={send} aria-busy={sending || undefined}>
-          <FormGrid>
-            {block.fields.map((key) => {
-              const field = Object.hasOwn(object.fields, key)
-                ? object.fields[key]
-                : undefined;
-              if (!field) return null;
-              return (
-                <Field key={key} label={field.label}>
-                  {field.type === "choice" ? (
-                    <Select name={key} required={field.required}>
-                      <option value="">{labels.chooseOption}</option>
-                      {field.options?.map((option) => (
-                        <option key={option} value={option}>
-                          {option}
-                        </option>
-                      ))}
-                    </Select>
-                  ) : (
-                    <Input
-                      name={key}
-                      type={field.type}
-                      step={field.type === "number" ? "any" : undefined}
-                      required={field.required}
-                    />
-                  )}
-                </Field>
-              );
-            })}
-          </FormGrid>
-          <ActionBar>
-            <Button
-              tone="primary"
-              type="submit"
-              disabled={sending || !records}
-            >
-              {sending ? labels.sending : block.button}
-            </Button>
-          </ActionBar>
-          <div className="weave-feedback" role="status">
-            {result && <Notice tone={result.tone}>{result.message}</Notice>}
-          </div>
-        </Form>
-      </Section>
-    </Card>
-  );
-}
 
 function ContactForm({
   block,
@@ -300,11 +217,11 @@ export function Page({
   project: Project;
   components?: ComponentCode;
   submit: Submit;
-  /** Reads and writes the records of list and entry blocks; without it those blocks show that records are unavailable. */
+  /** Reads and writes the records of the data blocks; without it those blocks show that records are unavailable. */
   records?: RecordsAdapter;
   /** The screen and record shown. Without it, the page keeps its own route, starting on the first screen. */
   route?: Route;
-  /** Called when a screen tab or a list row is chosen. With `route` and without it, links follow their address. */
+  /** Called when a screen tab, a list row or a record link is chosen. With `route` and without it, links follow their address. */
   onNavigate?: (route: Route) => void;
   /** The address of a route, written on screen tabs and list rows; by default `?screen=<id>&record=<id>`. */
   routeHref?: (route: Route) => string;
@@ -318,11 +235,14 @@ export function Page({
   const showcase = project.presentation === "showcase";
   const screenIds = Object.keys(project.screens);
   const [ownRoute, setOwnRoute] = useState<Route>();
-  const wanted = (route ?? ownRoute)?.screen;
+  const shown = route ?? ownRoute;
+  const wanted = shown?.screen;
   const screen =
     wanted !== undefined && Object.hasOwn(project.screens, wanted)
       ? wanted
       : screenIds[0];
+  // A record belongs to the screen it was chosen on.
+  const chosen = screen === wanted ? shown?.record : undefined;
   const navigate =
     route && !onNavigate
       ? undefined
@@ -340,6 +260,15 @@ export function Page({
         .find((block) => block.type === "form")?.id
     : undefined;
   const [recordsVersion, setRecordsVersion] = useState(0);
+  const context: RecordContext = {
+    project,
+    records,
+    version: recordsVersion,
+    changed: () => setRecordsVersion((version) => version + 1),
+    navigate,
+    routeHref,
+    labels,
+  };
   const Title = showcaseHeading === 1 ? "h1" : "h2";
   const contactId = "weave-showcase-contact";
   return (
@@ -406,11 +335,12 @@ export function Page({
                     )}
                   </section>
                 );
-              if (block.type === "list" || block.type === "entry") {
-                const object = Object.hasOwn(project.data, block.object)
-                  ? project.data[block.object]
-                  : undefined;
-                if (!object) return null;
+              if (
+                block.type === "list" ||
+                block.type === "entry" ||
+                block.type === "browse"
+              ) {
+                if (!Object.hasOwn(project.data, block.object)) return null;
                 return block.type === "list" ? (
                   <RecordList
                     key={block.id}
@@ -422,25 +352,22 @@ export function Page({
                     routeHref={routeHref}
                     labels={labels}
                   />
+                ) : block.type === "entry" ? (
+                  <EntryBlock key={block.id} block={block} context={context} />
                 ) : (
-                  <EntryBlock
+                  <BrowseBlock
                     key={block.id}
                     block={block}
-                    object={object}
-                    records={records}
-                    onCreated={() => setRecordsVersion((v) => v + 1)}
-                    labels={labels}
+                    screen={screen!}
+                    chosen={chosen}
+                    context={context}
                   />
                 );
               }
-              // Browse, record and related blocks are not rendered yet.
+              // Record and related blocks only show inside a browse block's detail.
               if (block.type !== "text" && block.type !== "form") return null;
               return block.type === "text" ? (
-                <Card key={block.id}>
-                  <Section title={block.title}>
-                    <Text className="weave-text-block">{block.body}</Text>
-                  </Section>
-                </Card>
+                <TextBlock key={block.id} block={block} />
               ) : (
                 <ContactForm
                   key={JSON.stringify([block.id, code])}

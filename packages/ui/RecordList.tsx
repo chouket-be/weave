@@ -103,6 +103,65 @@ type ListBlock = Extract<Block, { type: "list" }>;
 const pageSize = 50;
 const searchDelay = 250;
 
+/**
+ * The text of a record's field: its value, or for a link field the title of the record it points to. Titles are asked
+ * once per record, again after `version` changes; until one arrives, the cell is empty.
+ */
+export function useLinkTitles(
+  project: Project,
+  records: RecordsAdapter | undefined,
+  version: number,
+  object: DataObject,
+  keys: string[],
+  rows: StoredRecord[],
+) {
+  const [titles, setTitles] = useState<Record<string, string>>({});
+  const asked = useRef<{ epoch: number; names: Set<string> }>({
+    epoch: 0,
+    names: new Set(),
+  });
+  useEffect(() => {
+    asked.current = { epoch: asked.current.epoch + 1, names: new Set() };
+    setTitles({});
+  }, [records, version]);
+  useEffect(() => {
+    if (!records) return;
+    const { epoch, names } = asked.current;
+    for (const key of keys) {
+      const field = Object.hasOwn(object.fields, key)
+        ? object.fields[key]!
+        : undefined;
+      const target = field?.type === "link" ? field.object : undefined;
+      if (target === undefined || !Object.hasOwn(project.data, target))
+        continue;
+      for (const row of rows) {
+        if (!Object.hasOwn(row.values, key)) continue;
+        const id = String(row.values[key]);
+        const name = JSON.stringify([target, id]);
+        if (names.has(name)) continue;
+        names.add(name);
+        const done = (title: string) =>
+          asked.current.epoch === epoch &&
+          setTitles((known) => ({ ...known, [name]: title }));
+        records.get(target, id).then(
+          (record) =>
+            done(record ? recordTitle(project.data[target]!, record) : ""),
+          () => done(""),
+        );
+      }
+    }
+  }, [records, rows, keys, object, project, version]);
+  return (row: StoredRecord, key: string) => {
+    if (!Object.hasOwn(row.values, key) || !Object.hasOwn(object.fields, key))
+      return "";
+    const field = object.fields[key]!;
+    const value = String(row.values[key]);
+    if (field.type !== "link" || field.object === undefined) return value;
+    const name = JSON.stringify([field.object, value]);
+    return Object.hasOwn(titles, name) ? titles[name]! : "";
+  };
+}
+
 /** A list block: its records in a table, narrowed by its filter and search, 50 at a time. */
 export function RecordList({
   block,
@@ -111,6 +170,7 @@ export function RecordList({
   version,
   navigate,
   routeHref: href = routeHref,
+  current,
   labels,
 }: {
   block: ListBlock;
@@ -121,6 +181,8 @@ export function RecordList({
   navigate?: (route: Route) => void;
   /** The address of a row that opens a record. */
   routeHref?: (route: Route) => string;
+  /** The id of the record shown beside the list: its row is marked as the current one. */
+  current?: string;
   labels: RecordListLabels;
 }) {
   const object: DataObject = project.data[block.object]!;
@@ -146,7 +208,6 @@ export function RecordList({
       }
   >({ status: "loading" });
   const [counts, setCounts] = useState<Record<string, number>>();
-  const [titles, setTitles] = useState<Record<string, string>>({});
   // Every query gets a number: an answer to an older one is dropped.
   const generation = useRef(0);
   const table = useRef<HTMLDivElement>(null);
@@ -192,43 +253,8 @@ export function RecordList({
     };
   }, [records, block.object, block.filter, filterField, q, version]);
 
-  // Link columns show the title of the record they point to, asked once per record until records change.
-  const asked = useRef<{ epoch: number; names: Set<string> }>({
-    epoch: 0,
-    names: new Set(),
-  });
-  useEffect(() => {
-    asked.current = { epoch: asked.current.epoch + 1, names: new Set() };
-    setTitles({});
-  }, [records, version]);
   const rows = state.status === "ready" ? state.rows : [];
-  useEffect(() => {
-    if (!records) return;
-    const { epoch, names } = asked.current;
-    for (const key of block.columns) {
-      const field = Object.hasOwn(object.fields, key)
-        ? object.fields[key]!
-        : undefined;
-      const target = field?.type === "link" ? field.object : undefined;
-      if (target === undefined || !Object.hasOwn(project.data, target))
-        continue;
-      for (const row of rows) {
-        if (!Object.hasOwn(row.values, key)) continue;
-        const id = String(row.values[key]);
-        const name = JSON.stringify([target, id]);
-        if (names.has(name)) continue;
-        names.add(name);
-        const done = (title: string) =>
-          asked.current.epoch === epoch &&
-          setTitles((known) => ({ ...known, [name]: title }));
-        records.get(target, id).then(
-          (record) =>
-            done(record ? recordTitle(project.data[target]!, record) : ""),
-          () => done(""),
-        );
-      }
-    }
-  }, [records, rows, block.columns, object, project]);
+  const cell = useLinkTitles(project, records, version, object, block.columns, rows);
 
   useEffect(() => {
     if (focusTable.current && state.status === "ready" && !state.more) {
@@ -271,14 +297,6 @@ export function RecordList({
   }
 
   const keys = block.columns.filter((key) => Object.hasOwn(object.fields, key));
-  const cell = (row: StoredRecord, key: string) => {
-    if (!Object.hasOwn(row.values, key)) return "";
-    const field = object.fields[key]!;
-    const value = String(row.values[key]);
-    if (field.type !== "link" || field.object === undefined) return value;
-    const name = JSON.stringify([field.object, value]);
-    return Object.hasOwn(titles, name) ? titles[name]! : "";
-  };
   return (
     <Card>
       <Section title={block.title}>
@@ -340,6 +358,7 @@ export function RecordList({
                         key,
                         <Link
                           href={href(route)}
+                          aria-current={row.id === current ? "true" : undefined}
                           onClick={(event) =>
                             followRoute(event, route, navigate)
                           }

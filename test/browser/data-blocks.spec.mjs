@@ -87,8 +87,8 @@ test("screens are tabs", async ({ page }) => {
   await expect(app.getByRole("table", { name: "Requests" })).toHaveCount(0);
   await expect(app.getByRole("table", { name: "Contacts" })).toBeVisible();
   await expect(app.getByRole("heading", { name: "New contact" })).toBeVisible();
-  // The page stays where it is: the host owns the address.
-  expect(new URL(page.url()).search).toBe("");
+  // This host mirrors the route in its address.
+  expect(new URL(page.url()).search).toBe("?screen=contacts");
 
   await requests.focus();
   await page.keyboard.press("Enter");
@@ -229,3 +229,210 @@ test("a failed page says so and keeps the rows", async ({ page }) => {
   await expect(dataRows(table)).toHaveCount(50);
   await expect(app.getByRole("button", { name: "Show more" })).toBeVisible();
 });
+
+// Browse, record and related blocks. The requests app seeds two messages on "Fix a leaking roof".
+const requestsTable = (app) => app.getByRole("table", { name: "Requests" });
+const choose = (app, subject) =>
+  requestsTable(app).getByRole("link", { name: subject, exact: true }).click();
+
+test("choosing a request shows it with its contact and messages", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("/docs/components/ui-data-blocks.html");
+  const app = requestsApp(page);
+  await expect(app.getByText("Choose a record to see it here.")).toBeVisible();
+  await choose(app, "Fix a leaking roof");
+  await expect(
+    requestsTable(app).getByRole("link", { name: "Fix a leaking roof" }),
+  ).toHaveAttribute("aria-current", "true");
+  // The list stays beside the detail on a wide screen.
+  await expect(requestsTable(app)).toBeVisible();
+  await expect(app.getByRole("link", { name: "Back to the list" })).toBeHidden();
+
+  const request = app.getByLabel("Request", { exact: true });
+  await expect(request).toContainText("Fix a leaking roof");
+  await expect(request).toContainText("E-mail");
+  await expect(request).toContainText("Created");
+  const contact = app.getByLabel("Contact", { exact: true });
+  await expect(contact).toContainText("noor.haddad@example.invalid");
+  await expect(app.getByRole("link", { name: "Noor Haddad", exact: true })).toHaveAttribute(
+    "href",
+    /^\?screen=contacts&record=contact-\d+$/,
+  );
+  const messages = app.getByRole("list", { name: "Messages" });
+  await expect(messages.getByRole("listitem")).toHaveCount(2);
+  // Oldest first.
+  await expect(messages.getByRole("listitem").first()).toContainText(
+    "Water comes through the ceiling after rain.",
+  );
+
+  // The contact's title opens it on the contacts screen, where its requests link back.
+  await app.getByRole("link", { name: "Noor Haddad", exact: true }).click();
+  const requests = app.getByRole("table", { name: "Contact requests" });
+  await expect(dataRows(requests)).toHaveCount(2);
+  await requests.getByRole("link", { name: "Fix a leaking roof" }).click();
+  await expect(app.getByLabel("Request", { exact: true })).toContainText("Fix a leaking roof");
+});
+
+test("the address keeps the chosen record", async ({ page }) => {
+  await page.goto("/docs/components/ui-data-blocks.html");
+  const app = requestsApp(page);
+  await choose(app, "Garden lighting");
+  await expect(app.getByLabel("Request", { exact: true })).toContainText("Garden lighting");
+  expect(new URL(page.url()).search).toMatch(/^\?screen=requests&record=request-\d+$/);
+  await page.reload();
+  await expect(app.getByLabel("Request", { exact: true })).toContainText("Garden lighting");
+  await expect(
+    requestsTable(app).getByRole("link", { name: "Garden lighting" }),
+  ).toHaveAttribute("aria-current", "true");
+});
+
+test("a missing record says so", async ({ page }) => {
+  await page.goto("/docs/components/ui-data-blocks.html");
+  const app = requestsApp(page);
+  await choose(app, "Repair a fence");
+  await app.getByRole("button", { name: "Delete" }).click();
+  await app.getByRole("button", { name: "Delete" }).click();
+  await expect(requestsTable(app).getByRole("link", { name: "Repair a fence" })).toHaveCount(0);
+  // Back to the deleted record's address.
+  await page.goBack();
+  await expect(app.getByText("This record no longer exists.")).toBeVisible();
+  await expect(app.getByLabel("Request", { exact: true })).toHaveCount(0);
+});
+
+test("editing a status moves the record between filters", async ({ page }) => {
+  await page.goto("/docs/components/ui-data-blocks.html");
+  const app = requestsApp(page);
+  const filters = app.getByRole("group", { name: "Status" });
+  await expect(filters.getByRole("button", { name: "New 3" })).toBeVisible();
+  await choose(app, "Replace a window");
+  await app.getByRole("button", { name: "Edit" }).click();
+  await expect(app.getByRole("textbox", { name: "Subject" })).toHaveValue("Replace a window");
+  // A link field is a select of the target's records, named by their title.
+  const contact = app.getByRole("combobox", { name: "Contact" });
+  await expect(contact.locator("option:checked")).toHaveText("Mila Laurent");
+  const status = app.getByRole("combobox", { name: "Status" });
+  await expect(status).toHaveValue("New");
+  await status.selectOption("In progress");
+  await app.getByRole("button", { name: "Save" }).click();
+  await expect(app.getByLabel("Request", { exact: true })).toContainText("In progress");
+  await expect(app.getByRole("button", { name: "Edit" })).toBeFocused();
+  await expect(filters.getByRole("button")).toHaveText([
+    "All",
+    "New 2",
+    "In progress 3",
+    "Converted 1",
+    "Closed 1",
+  ]);
+  await filters.getByRole("button", { name: "In progress 3" }).click();
+  await expect(requestsTable(app)).toContainText("Replace a window");
+
+  // Cancel leaves the record as it was.
+  await app.getByRole("button", { name: "Edit" }).click();
+  await app.getByRole("textbox", { name: "Subject" }).fill("Something else");
+  await app.getByRole("button", { name: "Cancel" }).click();
+  await expect(app.getByLabel("Request", { exact: true })).toContainText("Replace a window");
+});
+
+test("deleting a record updates list and counts", async ({ page }) => {
+  await page.goto("/docs/components/ui-data-blocks.html");
+  const app = requestsApp(page);
+  await choose(app, "Quote for a terrace");
+  await app.getByRole("button", { name: "Delete" }).click();
+  // Asked in place: no browser dialog.
+  await expect(app.getByText("Delete this record? This cannot be undone.")).toBeVisible();
+  await expect(app.getByRole("button", { name: "Cancel" })).toBeFocused();
+  await app.getByRole("button", { name: "Cancel" }).click();
+  await expect(app.getByText("Delete this record? This cannot be undone.")).toHaveCount(0);
+  await app.getByRole("button", { name: "Delete" }).click();
+  await app.getByRole("button", { name: "Delete" }).click();
+  await expect(dataRows(requestsTable(app))).toHaveCount(6);
+  await expect(app.getByRole("group", { name: "Status" }).getByRole("button", { name: "New 2" })).toBeVisible();
+  await expect(app.getByRole("heading", { name: "Requests", exact: true })).toBeFocused();
+  await expect(app.getByText("Choose a record to see it here.")).toBeVisible();
+  expect(new URL(page.url()).search).toBe("?screen=requests");
+});
+
+test("a linked contact cannot be deleted", async ({ page }) => {
+  await page.goto("/docs/components/ui-data-blocks.html");
+  const app = requestsApp(page);
+  await app.getByRole("navigation", { name: "Screens" }).getByRole("link", { name: "Contacts" }).click();
+  await app.getByRole("searchbox", { name: "Search" }).fill("noor hadd");
+  const table = app.getByRole("table", { name: "Contacts" });
+  await expect(dataRows(table)).toHaveCount(1);
+  await table.getByRole("link", { name: "Noor Haddad" }).click();
+  await app.getByRole("button", { name: "Delete" }).click();
+  await app.getByRole("button", { name: "Delete" }).click();
+  await expect(
+    app.getByText("Contact is linked from 2 records: it cannot be deleted."),
+  ).toBeVisible();
+  await expect(app.getByLabel("Contact details", { exact: true })).toContainText("Noor Haddad");
+  await expect(dataRows(table)).toHaveCount(1);
+  await expect(app.getByRole("button", { name: "Delete" })).toBeFocused();
+});
+
+test("a message added from the detail joins the conversation", async ({ page }) => {
+  await page.goto("/docs/components/ui-data-blocks.html");
+  const app = requestsApp(page);
+  await choose(app, "Fix a leaking roof");
+  const messages = app.getByRole("list", { name: "Messages" });
+  await expect(messages.getByRole("listitem")).toHaveCount(2);
+  // The request is the chosen one: the form does not ask for it.
+  await expect(app.getByRole("combobox", { name: "Request" })).toHaveCount(0);
+  await app.getByRole("textbox", { name: "Author" }).fill("Noor Haddad");
+  await app.getByRole("combobox", { name: "Direction" }).selectOption("In");
+  await app.getByRole("textbox", { name: "Body" }).fill("Thursday suits me.");
+  await app.getByLabel("Date").fill("2026-11-22");
+  await app.getByRole("button", { name: "Add message" }).click();
+  await expect(app.getByText("Message added.")).toBeVisible();
+  await expect(messages.getByRole("listitem")).toHaveCount(3);
+  await expect(messages.getByRole("listitem").last()).toContainText("Thursday suits me.");
+});
+
+test("on a narrow screen the detail replaces the list", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/docs/components/ui-data-blocks.html");
+  const app = requestsApp(page);
+  await expect(requestsTable(app)).toBeVisible();
+  await expect(app.getByText("Choose a record to see it here.")).toBeHidden();
+  await choose(app, "Garden lighting");
+  await expect(requestsTable(app)).toBeHidden();
+  await expect(app.getByLabel("Request", { exact: true })).toContainText("Garden lighting");
+  await expect(app.getByRole("heading", { name: "Request", exact: true })).toBeFocused();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390);
+  await app.getByRole("link", { name: "Back to the list" }).click();
+  await expect(requestsTable(app)).toBeVisible();
+  await expect(app.getByLabel("Request", { exact: true })).toBeHidden();
+  await expect(app.getByRole("heading", { name: "Requests", exact: true })).toBeFocused();
+});
+
+for (const [mode, width] of [
+  ["light", 1440],
+  ["dark", 390],
+]) {
+  test(`record detail at ${width}px`, async ({ page }, testInfo) => {
+    await page.emulateMedia({ colorScheme: mode, reducedMotion: "reduce" });
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto("/docs/components/ui-data-blocks.html");
+    const app = requestsApp(page);
+    await choose(app, "Fix a leaking roof");
+    await expect(app.getByRole("list", { name: "Messages" }).getByRole("listitem")).toHaveCount(2);
+    expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+    await app.screenshot({ path: testInfo.outputPath(`record-${mode}.png`) });
+
+    await app.getByRole("button", { name: "Edit" }).click();
+    await app.getByRole("button", { name: "Delete" }).waitFor({ state: "detached" });
+    expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+    await app.getByRole("button", { name: "Cancel" }).click();
+    await app.getByRole("button", { name: "Delete" }).click();
+    await expect(app.getByText("Delete this record? This cannot be undone.")).toBeVisible();
+    expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+    await app.screenshot({ path: testInfo.outputPath(`record-delete-${mode}.png`) });
+
+    await app.getByRole("navigation", { name: "Screens" }).getByRole("link", { name: "Contacts" }).click();
+    await app.getByRole("table", { name: "Contacts" }).getByRole("link", { name: "Noor Haddad" }).click();
+    await expect(dataRows(app.getByRole("table", { name: "Contact requests" }))).toHaveCount(2);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
+    expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+    await app.screenshot({ path: testInfo.outputPath(`contact-${mode}.png`) });
+  });
+}

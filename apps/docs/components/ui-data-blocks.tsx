@@ -1,4 +1,4 @@
-import React, { useMemo } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import { createRoot } from "react-dom/client";
 import "@chouket/weave-ui/foundation.css";
 import "@chouket/weave-ui/styles.css";
@@ -15,7 +15,7 @@ import {
   type Route,
   type StoredRecord,
 } from "@chouket/weave-ui";
-import { validate, type Block, type Project } from "@chouket/weave";
+import { validate, type Project } from "@chouket/weave";
 import bookings from "../../../templates/bookings/weave.json";
 import requests from "../../../templates/requests/weave.json";
 
@@ -66,16 +66,27 @@ type Seed = Record<string, Record<string, string | number>[]>;
 /**
  * An adapter that keeps the records in memory: the guide has no server. It answers queries as the Weave server does:
  * `where` on equal values, `q` in text fields ignoring case, `sort` on a field or `created`, then `limit` and `offset`.
+ * It refuses as the server does too: a link to no record, and deleting a record that others link to.
  */
 function memoryRecords(model: Project, seed: Seed = {}): RecordsAdapter {
   const start = Date.parse("2026-11-02T09:00:00Z");
   let made = 0;
   const store = new Map<string, StoredRecord[]>();
+  // Blank values are left out, as the server does.
+  const kept = (values: Record<string, string | number>) =>
+    Object.fromEntries(Object.entries(values).filter(([, value]) => String(value).trim()));
+  const checkLinks = (object: string, values: Record<string, string | number>) => {
+    for (const [key, field] of Object.entries(model.data[object]?.fields ?? {})) {
+      if (field.type !== "link" || !Object.hasOwn(values, key)) continue;
+      if (!(store.get(field.object!) ?? []).some((record) => record.id === String(values[key])))
+        throw new Error(field.label + ": no such record");
+    }
+  };
   const add = (object: string, values: Record<string, string | number>) => {
     made += 1;
     const record: StoredRecord = {
       id: object + "-" + made,
-      values: { ...values },
+      values: kept(values),
       created: new Date(start + made * 3_600_000).toISOString(),
     };
     store.set(object, [...(store.get(object) ?? []), record]);
@@ -117,14 +128,31 @@ function memoryRecords(model: Project, seed: Seed = {}): RecordsAdapter {
       const record = (store.get(object) ?? []).find((candidate) => candidate.id === id);
       return record ? copy(record) : null;
     },
-    create: async (object, values) => copy(add(object, values)),
+    create: async (object, values) => {
+      checkLinks(object, values);
+      return copy(add(object, values));
+    },
     update: async (object, id, values) => {
       const record = find(object, id);
-      record.values = { ...values };
+      checkLinks(object, values);
+      record.values = kept(values);
       return copy(record);
     },
     remove: async (object, id) => {
       find(object, id);
+      const linked = Object.entries(model.data).reduce((count, [source, definition]) => {
+        const links = Object.keys(definition.fields).filter(
+          (key) => definition.fields[key]!.type === "link" && definition.fields[key]!.object === object,
+        );
+        return (
+          count +
+          (store.get(source) ?? []).filter((record) => links.some((key) => String(record.values[key]) === id)).length
+        );
+      }, 0);
+      if (linked > 0)
+        throw new Error(
+          model.data[object]!.label + " is linked from " + linked + (linked === 1 ? " record" : " records") + ": it cannot be deleted.",
+        );
       store.set(object, (store.get(object) ?? []).filter((record) => record.id !== id));
     },
     counts: async (object, field, query) => {
@@ -144,24 +172,9 @@ const refusing: RecordsAdapter = {
   },
 };
 
-// The requests template. Page does not render browse blocks yet, so each one shows as a list with the same columns
-// and options, whose rows open the record on the browse's screen.
+// The requests template. The guide also shows the contact in the request's record, so that editing it offers the
+// contacts in a select; the contact lists of the other specimens use a list component.
 const requestsTemplate = validate(structuredClone(requests));
-const asList = (screen: string, block: Block): Block =>
-  block.type === "browse"
-    ? {
-        id: block.id,
-        type: "list",
-        component: "list",
-        title: block.title,
-        object: block.object,
-        columns: block.columns,
-        filter: block.filter,
-        search: block.search,
-        sort: block.sort,
-        opens: screen,
-      }
-    : block;
 const requestsProject: Project = {
   ...requestsTemplate,
   components: {
@@ -173,7 +186,18 @@ const requestsProject: Project = {
       id,
       {
         ...screen,
-        blocks: screen.blocks.map((block) => (block.type === "group" ? block : asList(id, block))),
+        blocks: screen.blocks.map((block) =>
+          block.type === "browse"
+            ? {
+                ...block,
+                detail: block.detail.map((member) =>
+                  member.type === "record" && member.id === "request"
+                    ? { ...member, fields: ["subject", "contact", ...member.fields.slice(1)] }
+                    : member,
+                ),
+              }
+            : block,
+        ),
       },
     ]),
   ),
@@ -200,6 +224,59 @@ const requestSeed = (
     ["Quote for a terrace", "Camille Laurent", "Form", "New"],
   ] as const
 ).map(([subject, contact, source, status]) => ({ subject, contact: contactId(contact), source, status }));
+// The requests are made after the contacts: request-61 to request-67.
+const requestId = (subject: string) =>
+  "request-" + (contacts.length + requestSeed.findIndex((request) => request.subject === subject) + 1);
+const messageSeed = [
+  {
+    request: requestId("Fix a leaking roof"),
+    author: "Noor Haddad",
+    direction: "In",
+    body: "Water comes through the ceiling after rain.",
+    date: "2026-11-20",
+  },
+  {
+    request: requestId("Fix a leaking roof"),
+    author: "Office",
+    direction: "Out",
+    body: "We can visit on Thursday morning.",
+    date: "2026-11-21",
+  },
+];
+
+// The requests app keeps its route in the address: `?screen=<id>&record=<id>`, as Page writes its links by default.
+const requestsHref = (route: Route) => {
+  const query = new URLSearchParams({ screen: route.screen });
+  if (route.record !== undefined) query.set("record", route.record);
+  return "?" + query.toString();
+};
+const addressRoute = (): Route => {
+  const query = new URLSearchParams(location.search);
+  const screen = query.get("screen");
+  const record = query.get("record");
+  if (screen === null) return { screen: Object.keys(requestsProject.screens)[0]! };
+  return record === null ? { screen } : { screen, record };
+};
+function RequestsApp({ records }: { records: RecordsAdapter }) {
+  const [route, setRoute] = useState(addressRoute);
+  useEffect(() => {
+    const follow = () => setRoute(addressRoute());
+    addEventListener("popstate", follow);
+    return () => removeEventListener("popstate", follow);
+  }, []);
+  return (
+    <Page
+      project={requestsProject}
+      submit={submit}
+      records={records}
+      route={route}
+      onNavigate={(next) => {
+        setRoute(next);
+        history.pushState(null, "", requestsHref(next));
+      }}
+    />
+  );
+}
 
 // One list of contacts on its own screen, with its own title so that its table has a unique name.
 const contactScreens = (title: string, screens: Project["screens"] = {}): Project => ({
@@ -246,6 +323,15 @@ const addressedLabels: PageLabels = {
   all: "All",
   search: "Search",
   more: "Show more",
+  chooseRecord: "Choose a record to see it here.",
+  recordMissing: "This record no longer exists.",
+  created: "Created",
+  edit: "Edit",
+  save: "Save",
+  cancel: "Cancel",
+  delete: "Delete",
+  confirmDelete: "Delete this record? This cannot be undone.",
+  back: "Back to the list",
 };
 const fragment = (route: Route) => "#" + route.screen + (route.record === undefined ? "" : "/" + route.record);
 // A server that refuses the search "fail" and every page after the first.
@@ -273,7 +359,7 @@ const emptyScreen: Project = {
 export function DataBlockSpecimens() {
   const records = useMemo(() => memoryRecords(project), []);
   const requestRecords = useMemo(
-    () => memoryRecords(requestsProject, { contact: contacts, request: requestSeed }),
+    () => memoryRecords(requestsProject, { contact: contacts, request: requestSeed, message: messageSeed }),
     [],
   );
   const addressedRecords = useMemo(() => memoryRecords(addressed, { contact: contacts }), []);
@@ -282,7 +368,7 @@ export function DataBlockSpecimens() {
     <>
       <PageHead
         title="List and entry blocks"
-        lead="Page renders the screens, list and entry blocks of a project against a records adapter. These specimens use the bookings and requests templates and an adapter that keeps its records in memory."
+        lead="Page renders the screens and the list, entry, browse, record and related blocks of a project against a records adapter. These specimens use the bookings and requests templates and an adapter that keeps its records in memory."
         editorial
       />
       <section aria-labelledby="data-blocks-heading">
@@ -292,10 +378,13 @@ export function DataBlockSpecimens() {
       <section aria-labelledby="requests-app-heading">
         <h2 id="requests-app-heading">Requests app</h2>
         <p>
-          Two screens as tabs. The requests list filters by status with a count per status, the contacts list searches
-          its text fields and shows 50 contacts at a time.
+          Two screens as tabs, each browsing records: choose one to see it beside the list, or in its place on a phone,
+          with the records it links to and the records that link to it. The requests list filters by status with a count
+          per status, the contacts list searches its text fields and shows 50 contacts at a time. Edit or delete the
+          chosen record in place; a contact that requests link to cannot be deleted. This specimen keeps its screen and
+          record in the address.
         </p>
-        <Page project={requestsProject} submit={submit} records={requestRecords} />
+        <RequestsApp records={requestRecords} />
       </section>
       <section aria-labelledby="addressed-heading">
         <h2 id="addressed-heading">App with its own addresses</h2>

@@ -53,11 +53,11 @@ export function ProjectPreview({ project, submit }: PreviewProps) {
 A project shows one screen at a time. With two screens or more, `Page` shows them as tabs, the current one marked as the current page. Without a route, the page keeps its own and starts on the first screen. To keep the screen and the chosen record in the address, the host passes two properties:
 
 - `route`: the screen shown and the chosen record, `{ screen, record? }`.
-- `onNavigate`: called with the next route when a screen tab or a list row is chosen. The host updates `route`.
+- `onNavigate`: called with the next route when a screen tab, a list row or a link to a record is chosen. The host updates `route`.
 
 Tabs and rows are links, so they open in a new tab. Their address is `?screen=<id>&record=<id>` unless the host passes `routeHref`, a function that turns a route into the address it reads. A project without screens and an empty screen each show a sentence from `labels`.
 
-The `records` property connects the list and entry blocks of a project to its data. It implements `RecordsAdapter`:
+The `records` property connects the data blocks of a project to its data. It implements `RecordsAdapter`:
 
 | Method | Returns |
 | --- | --- |
@@ -82,9 +82,17 @@ A list block shows its records in a table, newest first unless it sets a sort, 5
 - `search`: a search field over the text fields.
 - `opens`: each row's first cell links to the record on that screen.
 
-A `link` column shows the title of the record it points to. Lists and counts reload after an entry block on the same page creates a record. An entry block shows its confirmation on success. When creating fails, it shows the error message and keeps the input.
+A `link` column shows the title of the record it points to. An entry block shows its confirmation on success. When creating fails, it shows the error message and keeps the input. In entry and edit forms, a `link` field is a select of the target object's records, named by their title.
 
-Without records, list blocks say the records are not available and entry buttons are disabled. The labels for loading, empty lists, unavailable records, the first choice of a list, the screen tabs, filters, search and paging are properties of `labels`.
+A browse block shows its list with the same options, and the record chosen in the route beside it from 900 px wide; on a narrower screen the chosen record replaces the list, with a link back to it. Choosing a row calls `onNavigate`. Without a chosen record, or when the record no longer exists, the detail says so. The detail holds the browse block's own blocks:
+
+- `record`: the chosen fields of the record and its creation time. Edit turns them into a form; when saving fails, the form shows the error message and keeps the input. Delete asks for confirmation in place, without a browser dialog; when the server refuses, for example because other records link to this one, its message shows. After a deletion, the page returns to the list with focus on its heading. With `via`, the block shows the record that the chosen one links to, read only, its title linking to the screen that browses that object.
+- `related`: the records whose `link` field points to the chosen record, as a table whose rows link to the screen that browses them (`display: "table"`), or as one card per record, oldest first (`display: "stack"`): the last column is the body, the others its title line.
+- `entry` with `link`: a form whose link field holds the chosen record and is not shown.
+
+Lists, counts and related blocks reload after any block on the page creates, updates or deletes a record.
+
+Without records, data blocks say the records are not available and entry buttons are disabled. The labels for loading, empty lists, unavailable records, the first choice of a list, the screen tabs, filters, search, paging, the browse detail and the record actions are properties of `labels`.
 
 ```tsx
 import type { RecordQuery, RecordsAdapter } from "@chouket/weave-ui";

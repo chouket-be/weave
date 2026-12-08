@@ -115,6 +115,86 @@
   vertical-align: middle;
 }
 
+/* The record a browse block shows beside its list. */
+.weave-list-rows .ck-ui-data-table tr:has([aria-current="true"]) > td {
+  background: var(--ck-surface-soft);
+}
+
+.weave-browse,
+.weave-browse-list,
+.weave-browse-detail {
+  display: grid;
+  align-content: start;
+  gap: var(--ck-space-4);
+  min-inline-size: 0;
+}
+
+.weave-browse-back {
+  display: inline-flex;
+  align-items: center;
+  justify-self: start;
+  min-block-size: var(--ck-layout-tap);
+}
+
+.weave-confirm {
+  display: grid;
+  gap: var(--ck-space-3);
+  padding: var(--ck-space-3) var(--ck-space-4);
+  border: 1px solid var(--ck-border-strong);
+  border-inline-start: var(--ck-space-1) solid var(--ck-danger);
+  border-radius: var(--ck-radius-sm);
+}
+
+.weave-confirm p {
+  margin: 0;
+}
+
+.weave-stack {
+  display: grid;
+  gap: var(--ck-space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.weave-stack > li {
+  min-inline-size: 0;
+  padding: var(--ck-space-3) var(--ck-space-4);
+  border: 1px solid var(--ck-border);
+  border-radius: var(--ck-radius-sm);
+  overflow-wrap: anywhere;
+}
+
+.weave-stack-head {
+  margin: 0 0 var(--ck-space-1);
+  color: var(--ck-text-muted);
+  font-size: var(--ck-font-size-sm);
+}
+
+.weave-stack-body {
+  margin: 0;
+  color: var(--ck-text);
+  white-space: pre-wrap;
+}
+
+@media (width >= 900px) {
+  .weave-browse {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .weave-browse .weave-browse-back {
+    display: none;
+  }
+}
+
+/* On a narrow screen the detail replaces the list: one of the two shows. */
+@media (width < 900px) {
+  .weave-browse[data-chosen] > .weave-browse-list,
+  .weave-browse:not([data-chosen]) > .weave-browse-detail {
+    display: none;
+  }
+}
+
 @media (width < 900px) {
   .ck-ui .weave-screens ul {
     display: flex;
