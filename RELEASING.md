@@ -32,8 +32,11 @@ When the pull request is merged, the workflow sees a version that npm does not h
 
 1. refuses to run outside `chouket-be/weave`;
 2. runs `npm run check` and `npm run pack:check`;
-3. publishes the four packages with `npx changeset publish`, authenticated by the job's OpenID Connect token;
-4. creates the Git tags and the GitHub releases.
+3. publishes the four packages one at a time with `node scripts/release-publish.mjs`, dependencies first, waiting until each version is on npm before the next, authenticated by the job's OpenID Connect token;
+4. creates the Git tags and the GitHub releases;
+5. installs the published packages from the registry into an empty project (`node scripts/verify-registry.mjs`) and fails if it cannot.
+
+The ordered publish has not run against npm yet. If the release action does not read the "New tag:" lines that `changeset tag` prints, the packages are published but the tags and GitHub releases are missing: create them by hand.
 
 The `docs` job then builds the documentation and deploys it to `https://weave.chouket.be/docs/`.
 
@@ -43,7 +46,7 @@ The `docs` job then builds the documentation and deploys it to `https://weave.ch
 - [ ] `https://weave.chouket.be/docs/` shows the new version.
 - [ ] In an empty folder, `npm install @chouket/weave-ui` installs the four packages at the new version.
 
-If the publish job failed after some packages were published, fix the cause and re-run the failed job: `changeset publish` skips the versions that are already on npm.
+If the publish job failed after some packages were published, fix the cause and re-run the failed job: `release-publish.mjs` skips the versions that are already on npm.
 
 ## Deploy only the documentation
 

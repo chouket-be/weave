@@ -16,6 +16,7 @@ import { copy, type Copy, type Language } from "./ui-docs-copy";
 import { Authoring } from "./ui-authoring";
 import { Patterns } from "./ui-docs-patterns";
 import { Reference } from "./ui-reference";
+import "@chouket/weave-ui/foundation.css";
 import "@chouket/weave-ui/styles.css";
 import "@chouket/weave-ui/documentation.css";
 
@@ -27,7 +28,8 @@ function GettingStarted({ text }: { text: Copy }) {
         <Text tone="muted">{text.installHelp}</Text>
       </Disclosure>
       <Text>{text.setup}</Text>
-      <CodeBlock>{`import "@chouket/weave-ui/styles.css";
+      <CodeBlock>{`import "@chouket/weave-ui/foundation.css";
+import "@chouket/weave-ui/styles.css";
 import { Button } from "@chouket/weave-ui/components";
 
 export function App() {

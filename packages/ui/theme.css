@@ -1,20 +1,6 @@
-@import "@chouket/weave-tokens/tokens.css";
-@import "./styles/fonts.css";
+/*
+ * The Weave UI components and the styles of rendered pages: components only.
+ * Load `foundation.css` first (tokens, fonts, primitives and the baseline of `body`), or `tokens.css` and the fonts.
+ */
 @import "./components.css";
 @import "./page.css";
-
-:root {
-  color: var(--ck-text);
-  background: var(--ck-bg);
-  font-family: var(--ck-font-sans);
-}
-
-body {
-  margin: 0;
-}
-
-*,
-*::before,
-*::after {
-  box-sizing: border-box;
-}

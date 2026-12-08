@@ -55,13 +55,15 @@ To write your own field, start with the [tutorial on creating a Weave component]
 | Import | Use |
 | --- | --- |
 | `@chouket/weave-ui` | `Page` renders the blocks and compositions of a validated project. |
-| `@chouket/weave-ui/styles.css` | Loads the tokens, the fonts and the shared Weave UI styles, as well as the styles of the rendered blocks. |
+| `@chouket/weave-ui/foundation.css` | Loads the tokens, the fonts, the primitives and the baseline of `body`. Load it first. |
+| `@chouket/weave-ui/styles.css` | Loads the Weave UI component styles and the styles of the rendered blocks, nothing else. Load it after `foundation.css`. |
 | `@chouket/weave-ui/studio` | `StudioWorkspace` assembles the project bar, the sections, the work area and the inspector. The application supplies the views, the content, the editing state and the labels. |
 | `@chouket/weave-ui/components` | Gives access to the Weave UI components to compose the controls and sections of a Weave interface. |
 
 ```tsx
 import { Page } from "@chouket/weave-ui";
 import type { ComponentProps } from "react";
+import "@chouket/weave-ui/foundation.css";
 import "@chouket/weave-ui/styles.css";
 
 type PreviewProps = Pick<ComponentProps<typeof Page>, "project" | "submit">;

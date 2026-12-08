@@ -10,6 +10,11 @@ import { build } from "vite";
 const root = fileURLToPath(new URL("..", import.meta.url));
 const run = promisify(execFile);
 
+// The "use client" directive of interactive.tsx is kept in its own entry (dist/interactive.js, checked by a test).
+const keepDirective = (warning, defaultHandler) => {
+  if (warning.code !== "MODULE_LEVEL_DIRECTIVE") defaultHandler(warning);
+};
+
 /**
  * @param {object} options
  * @param {string} options.dir Package folder.
@@ -38,6 +43,7 @@ export async function buildPackage({ dir, entries, external, styles = {}, copy =
       assetsInlineLimit: 0,
       lib: { entry: entries, formats: ["es"], fileName: (_, name) => `${name}.js` },
       rolldownOptions: {
+        onwarn: keepDirective,
         external,
         output: { chunkFileNames: "chunks/[name]-[hash].js", assetFileNames: "assets/[name]-[hash][extname]" },
       },
@@ -115,6 +121,9 @@ const packages = {
     entries: {
       index: "Page.tsx",
       components: "components.tsx",
+      static: "static.tsx",
+      interactive: "interactive.tsx",
+      "link-context": "link-context.tsx",
       studio: "StudioWorkspace.tsx",
       documentation: "DocumentationArticle.tsx",
     },

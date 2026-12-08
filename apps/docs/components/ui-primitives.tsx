@@ -15,6 +15,7 @@ import {
   Textarea,
   ViewSwitcher,
 } from "@chouket/weave-ui/components";
+import "@chouket/weave-ui/foundation.css";
 import "@chouket/weave-ui/styles.css";
 import "./ui-primitives.css";
 import { FeedbackSpecimens } from "./ui-feedback";
@@ -172,11 +173,8 @@ function Specimens() {
         </div>
       </section>
       <section>
-        <EmptyState
-          heading="No open project"
-          actions={<Button tone="primary">Open project</Button>}
-        >
-          <p>Choose the folder that contains your weave.json file.</p>
+        <EmptyState actions={<Button tone="primary">Open project</Button>}>
+          <p>No open project. Choose the folder that contains your weave.json file.</p>
         </EmptyState>
       </section>
       <section>

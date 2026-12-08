@@ -31,6 +31,9 @@ button {cursor:pointer;}
 .ck-btn--outline:hover:not(:disabled) {background:var(--ck-secondary);}
 .ck-btn--ghost {background:transparent;color:var(--ck-primary);}
 .ck-btn--ghost:hover:not(:disabled) {background:var(--ck-secondary);}
+.ck-btn--danger {background:var(--ck-surface-raised);border-color:currentColor;color:var(--ck-status-danger);}
+.ck-btn--danger:hover:not(:disabled) {background:var(--ck-secondary);}
+.ck-btn--danger-fill {background:var(--ck-status-danger);border-color:var(--ck-status-danger);color:var(--ck-on-danger);}
 .ck-btn--pending {background:var(--ck-accent);color:var(--ck-primary-text);}
 .ck-btn--pending:hover:not(:disabled) {background:var(--ck-accent);color:var(--ck-primary-text);filter:brightness(.95);}
 .ck-btn--sm {min-height:36px;padding:.45rem 1rem;}

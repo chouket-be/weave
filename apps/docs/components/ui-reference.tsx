@@ -28,11 +28,11 @@ const groups = {
       " ",
     ),
   navigation:
-    "Tabs ViewSwitcher FilterBar MonthNav ModuleViews PageHead HeadActionContent Menu MenuTitle MenuNote MenuLink MenuButton Link".split(
+    "Tabs ViewSwitcher FilterBar MonthNav ModuleViews PageHead HeadActionContent Menu MenuTitle MenuNote MenuLink MenuButton Link LinkProvider HostLink".split(
       " ",
     ),
   feedback:
-    "Confirm Dialog Status StatusPill Notice Progress Pending EmptyState".split(
+    "Confirm Dialog Status StatusPill Notice NoticeAction Progress Pending EmptyState".split(
       " ",
     ),
   records:

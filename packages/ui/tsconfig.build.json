@@ -14,5 +14,5 @@
     "rootDir": ".",
     "outDir": "dist"
   },
-  "files": ["Page.tsx","components.tsx","StudioWorkspace.tsx","DocumentationArticle.tsx"]
+  "files": ["Page.tsx","components.tsx","static.tsx","interactive.tsx","link-context.tsx","StudioWorkspace.tsx","DocumentationArticle.tsx"]
 }

@@ -31,7 +31,7 @@ To opt in to the full foundation, import `@chouket/weave-ui/foundation.css`. It 
 
 JavaScript and TypeScript consumers import token data from `@chouket/weave-tokens`.
 
-React applications import the components from `@chouket/weave-ui/components` and their styles from `@chouket/weave-ui/styles.css`, inside a surface with the `ck-ui` class. The packages ship compiled ES modules and TypeScript declarations.
+React applications import the components from `@chouket/weave-ui/components` and their styles from `@chouket/weave-ui/foundation.css` then `@chouket/weave-ui/styles.css`, inside a surface with the `ck-ui` class. The packages ship compiled ES modules and TypeScript declarations.
 
 ## Static websites
 

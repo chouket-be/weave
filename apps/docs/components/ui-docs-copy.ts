@@ -54,7 +54,6 @@ export const copy = {
     archiveHelp: "The request moves to the archive.",
     cancel: "Cancel",
     archived: "Request archived.",
-    emptyTitle: "No requests",
     emptyBody: "Create the first request to get started.",
     add: "Add a request",
     created: "New request",

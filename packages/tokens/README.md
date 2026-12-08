@@ -15,7 +15,7 @@ import "@chouket/weave-tokens/tokens.css"; // --ck-* custom properties
 import { tokens } from "@chouket/weave-tokens"; // the same values in JavaScript, with types
 ```
 
-Weave UI already includes these tokens in `@chouket/weave-ui/styles.css`.
+Weave UI already includes these tokens in `@chouket/weave-ui/foundation.css`.
 
 Documentation: https://weave.chouket.be/docs/
 

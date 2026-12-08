@@ -67,8 +67,12 @@ jobs:
       - run: npm run pack:check
       - uses: changesets/action@ae32849d5ba541f9ae29e40e22a623bc13562f51 # v2.1.2
         with:
-          publish-script: npx changeset publish
+          # Dependencies first, each waiting for the registry (a package must never be installable before
+          # its exact dependencies).
+          publish-script: node scripts/release-publish.mjs
           create-github-releases: true
+      # Installs what was just published into an empty project: a missing dependency fails the release here.
+      - run: node scripts/verify-registry.mjs
 
   docs:
     needs: publish
