@@ -473,6 +473,8 @@
   align-items: flex-start;
   gap: 2px;
   min-inline-size: 0;
+  /* The column gives way: a long title or e-mail never widens the row or the page. */
+  contain: inline-size;
 }
 .ck-ui .ck-ui-row__text > * {
   max-inline-size: 100%;
@@ -516,29 +518,16 @@
   text-align: end;
   overflow-wrap: anywhere;
 }
+.ck-ui .ck-ui-row__side > * {
+  max-inline-size: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
 .ck-ui .ck-ui-row__side strong {
   font-size: var(--ck-font-size-md);
   color: var(--ck-text);
   font-variant-numeric: tabular-nums;
-}
-
-@media (max-width: 899px) {
-  .ck-ui .ck-ui-row:has(> .ck-ui-row__side) {
-    display: grid;
-    grid-template-columns: auto minmax(0, 1fr);
-  }
-
-  .ck-ui .ck-ui-row__side {
-    grid-column: 2;
-    align-items: flex-start;
-    max-inline-size: 100%;
-    text-align: start;
-  }
-
-  .ck-ui .ck-ui-row__text:first-child,
-  .ck-ui .ck-ui-row__text:first-child + .ck-ui-row__side {
-    grid-column: 1 / -1;
-  }
 }
 
 .ck-ui .ck-ui-row__dot {

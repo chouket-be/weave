@@ -17,7 +17,8 @@ for (const [mode, width] of [
     const pill = await row.getByText("Pending").boundingBox();
     expect(pill.height).toBeLessThan(42);
     const title = await row.getByText("Camille Laurent").boundingBox();
-    expect(title.width).toBeGreaterThan(80);
+    // The text column gives way to the side, so a name may wrap onto two lines.
+    expect(title.width).toBeGreaterThan(48);
     await expect(
       records.getByRole("link", { name: /New Stay details/ }),
     ).toHaveAttribute("href", "#record-metrics");
