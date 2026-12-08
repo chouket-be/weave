@@ -212,3 +212,9 @@
     white-space: nowrap;
   }
 }
+
+.weave-field {
+  display: grid;
+  gap: var(--ck-space-1);
+  min-inline-size: 0;
+}

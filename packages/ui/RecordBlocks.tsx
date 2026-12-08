@@ -13,6 +13,7 @@ import {
   DataTable,
   DetailList,
   Field,
+  FieldHelp,
   Form,
   FormGrid,
   Input,
@@ -100,16 +101,19 @@ function formatCreated(created: string) {
     : time.toISOString().slice(0, 16).replace("T", " ");
 }
 
-/** The records of every link field among `keys`, as select options named by their title, reloaded with `version`. */
+type Choices = { id: string; title: string }[] | "failed";
+
+/**
+ * The records of every link field among `keys`, as select options named by their title, reloaded with `version`;
+ * `"failed"` when they could not be read.
+ */
 function useLinkChoices(
   context: RecordContext,
   object: DataObject,
   keys: string[],
 ) {
   const { project, records, version } = context;
-  const [choices, setChoices] = useState<
-    Record<string, { id: string; title: string }[]>
-  >({});
+  const [choices, setChoices] = useState<Record<string, Choices>>({});
   const targets = keys.flatMap((key) => {
     const field = Object.hasOwn(object.fields, key)
       ? object.fields[key]!
@@ -138,7 +142,8 @@ function useLinkChoices(
                 title: recordTitle(definition, row),
               })),
             })),
-          () => {},
+          () =>
+            current && setChoices((known) => ({ ...known, [key]: "failed" })),
         );
     }
     return () => {
@@ -159,26 +164,38 @@ function FieldControl({
   name: string;
   field: DataField;
   value?: string;
-  choices?: { id: string; title: string }[];
+  choices?: Choices;
   labels: RecordBlockLabels;
 }) {
+  const select = useRef<HTMLSelectElement>(null);
+  const touched = useRef(false);
+  const help = useId();
+  const loaded = Array.isArray(choices);
+  // Choices arrive after the first render: the select takes its value again, unless the visitor chose meanwhile.
+  // The select stays in place, so focus stays on it.
+  useEffect(() => {
+    if (loaded && !touched.current && select.current)
+      select.current.value = value ?? "";
+  }, [loaded, value]);
   if (field.type === "choice" || field.type === "link") {
     const options =
       field.type === "choice"
         ? (field.options ?? []).map((option) => ({ id: option, title: option }))
-        : [...(choices ?? [])];
+        : [...(loaded ? choices : [])];
     // A value beyond the records read stays chosen.
     if (value && !options.some((option) => option.id === value))
       options.push({ id: value, title: value });
-    return (
+    const failed = field.type === "link" && choices === "failed";
+    const control = (
       <Field label={field.label}>
         <Select
-          // Choices arrive after the first render: a new select takes the value again.
-          key={field.type === "link" && choices ? "ready" : "waiting"}
+          ref={select}
           name={name}
           required={field.required}
           defaultValue={value ?? ""}
+          onChange={() => (touched.current = true)}
           aria-busy={(field.type === "link" && !choices) || undefined}
+          aria-describedby={failed ? help : undefined}
         >
           <option value="">{labels.chooseOption}</option>
           {options.map((option) => (
@@ -188,6 +205,14 @@ function FieldControl({
           ))}
         </Select>
       </Field>
+    );
+    return failed ? (
+      <div className="weave-field">
+        {control}
+        <FieldHelp id={help}>{labels.recordsUnavailable}</FieldHelp>
+      </div>
+    ) : (
+      control
     );
   }
   return (
@@ -342,12 +367,21 @@ function RecordBlock({
   const editButton = useRef<HTMLButtonElement>(null);
   const deleteButton = useRef<HTMLButtonElement>(null);
   const cancelButton = useRef<HTMLButtonElement>(null);
-  const focusNext = useRef<"edit" | "delete" | "cancel" | undefined>(undefined);
+  const editForm = useRef<HTMLFormElement>(null);
+  const focusNext = useRef<"edit" | "delete" | "cancel" | "form" | undefined>(
+    undefined,
+  );
   const question = useId();
   useEffect(() => {
     const target = focusNext.current;
     if (!target || busy) return;
     focusNext.current = undefined;
+    if (target === "form") {
+      editForm.current
+        ?.querySelector<HTMLElement>("input, select, textarea")
+        ?.focus();
+      return;
+    }
     (target === "edit"
       ? editButton
       : target === "delete"
@@ -391,8 +425,9 @@ function RecordBlock({
     setError(undefined);
     try {
       await records.remove(block.object, record.id);
-      context.changed();
+      // Leave the record before reloading: a host that updates its route later must not read it again.
       onRemoved();
+      context.changed();
     } catch (refusal) {
       setError(failure(refusal, labels.recordsUnavailable));
       show("delete");
@@ -417,7 +452,7 @@ function RecordBlock({
     );
   else if (mode === "edit")
     body = (
-      <Form onSubmit={save} aria-busy={busy || undefined}>
+      <Form ref={editForm} onSubmit={save} aria-busy={busy || undefined}>
         <FormGrid>
           {keys.map((key) => (
             <FieldControl
@@ -523,6 +558,8 @@ function RecordBlock({
                 disabled={!records}
                 onClick={() => {
                   setError(undefined);
+                  // The button leaves with the form: focus moves to its first field.
+                  focusNext.current = "form";
                   setMode("edit");
                 }}
               >

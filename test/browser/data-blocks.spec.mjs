@@ -306,6 +306,8 @@ test("editing a status moves the record between filters", async ({ page }) => {
   await expect(filters.getByRole("button", { name: "New 3" })).toBeVisible();
   await choose(app, "Replace a window");
   await app.getByRole("button", { name: "Edit" }).click();
+  // The button leaves with the form: focus goes to its first field.
+  await expect(app.getByRole("textbox", { name: "Subject" })).toBeFocused();
   await expect(app.getByRole("textbox", { name: "Subject" })).toHaveValue("Replace a window");
   // A link field is a select of the target's records, named by their title.
   const contact = app.getByRole("combobox", { name: "Contact" });
@@ -336,6 +338,10 @@ test("editing a status moves the record between filters", async ({ page }) => {
 test("deleting a record updates list and counts", async ({ page }) => {
   await page.goto("/docs/components/ui-data-blocks.html");
   const app = requestsApp(page);
+  const filters = app.getByRole("group", { name: "Status" });
+  // Deleted while a filter is active: the row leaves the filtered list and the counts drop.
+  await filters.getByRole("button", { name: "New 3" }).click();
+  await expect(dataRows(requestsTable(app))).toHaveCount(3);
   await choose(app, "Quote for a terrace");
   await app.getByRole("button", { name: "Delete" }).click();
   // Asked in place: no browser dialog.
@@ -345,8 +351,11 @@ test("deleting a record updates list and counts", async ({ page }) => {
   await expect(app.getByText("Delete this record? This cannot be undone.")).toHaveCount(0);
   await app.getByRole("button", { name: "Delete" }).click();
   await app.getByRole("button", { name: "Delete" }).click();
-  await expect(dataRows(requestsTable(app))).toHaveCount(6);
-  await expect(app.getByRole("group", { name: "Status" }).getByRole("button", { name: "New 2" })).toBeVisible();
+  await expect(dataRows(requestsTable(app))).toHaveCount(2);
+  await expect(requestsTable(app)).not.toContainText("Quote for a terrace");
+  const fresh = filters.getByRole("button", { name: "New 2" });
+  await expect(fresh).toHaveAttribute("aria-pressed", "true");
+  await expect(filters.getByRole("button")).toHaveText(["All", "New 2", "In progress 2", "Converted 1", "Closed 1"]);
   await expect(app.getByRole("heading", { name: "Requests", exact: true })).toBeFocused();
   await expect(app.getByText("Choose a record to see it here.")).toBeVisible();
   expect(new URL(page.url()).search).toBe("?screen=requests");
@@ -436,3 +445,30 @@ for (const [mode, width] of [
     await app.screenshot({ path: testInfo.outputPath(`contact-${mode}.png`) });
   });
 }
+
+// A request whose contact no longer exists: seeded past the adapter's checks.
+const lostApp = (page) =>
+  page.getByRole("region", { name: "Requests with a lost contact", exact: true });
+
+test("a linked record that no longer exists says so", async ({ page }) => {
+  await page.goto("/docs/components/ui-data-blocks.html");
+  const app = lostApp(page);
+  await app.getByRole("table", { name: "Lost contact requests" }).getByRole("link", { name: "Repair the gate" }).click();
+  await expect(app.getByLabel("Request", { exact: true })).toContainText("Repair the gate");
+  await expect(app.getByText("This record no longer exists.")).toBeVisible();
+  await expect(app.getByLabel("Contact", { exact: true })).toHaveCount(0);
+});
+
+test("a refused save keeps the input", async ({ page }) => {
+  await page.goto("/docs/components/ui-data-blocks.html");
+  const app = lostApp(page);
+  await app.getByRole("table", { name: "Lost contact requests" }).getByRole("link", { name: "Repair the gate" }).click();
+  await app.getByRole("button", { name: "Edit" }).click();
+  const subject = app.getByRole("textbox", { name: "Subject" });
+  await subject.fill("Repair the garden gate");
+  await app.getByRole("button", { name: "Save" }).click();
+  await expect(app.getByText("Contact: no such record")).toBeVisible();
+  await expect(subject).toHaveValue("Repair the garden gate");
+  await expect(app.getByRole("button", { name: "Save" })).toBeVisible();
+  await expect(app.getByLabel("Request", { exact: true })).toHaveCount(0);
+});

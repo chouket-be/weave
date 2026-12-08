@@ -348,6 +348,21 @@ function unsteadyRecords(): RecordsAdapter {
   };
 }
 
+// The requests screen alone, with a request whose contact no longer exists: seeded past the adapter's checks, as
+// records written before a link was checked could be. Saving it is refused until another contact is chosen.
+const lostProject: Project = {
+  ...requestsProject,
+  name: "Lost contact",
+  screens: {
+    requests: {
+      ...requestsProject.screens.requests!,
+      blocks: requestsProject.screens.requests!.blocks.map((block) =>
+        block.type === "browse" ? { ...block, title: "Lost contact requests" } : block,
+      ),
+    },
+  },
+};
+
 // Projects without screens, or with an empty one.
 const noScreens: Project = { ...requestsTemplate, name: "Empty app", screens: {} };
 const emptyScreen: Project = {
@@ -364,6 +379,13 @@ export function DataBlockSpecimens() {
   );
   const addressedRecords = useMemo(() => memoryRecords(addressed, { contact: contacts }), []);
   const unsteadyAdapter = useMemo(unsteadyRecords, []);
+  const lostRecords = useMemo(
+    () =>
+      memoryRecords(lostProject, {
+        request: [{ subject: "Repair the gate", contact: "contact-404", source: "Form", status: "New" }],
+      }),
+    [],
+  );
   return (
     <>
       <PageHead
@@ -404,6 +426,14 @@ export function DataBlockSpecimens() {
         <h2 id="unsteady-heading">Lists with a failing server</h2>
         <p>This server refuses the search “fail” and every page after the first.</p>
         <Page project={unsteady} submit={submit} records={unsteadyAdapter} />
+      </section>
+      <section aria-labelledby="lost-heading">
+        <h2 id="lost-heading">Requests with a lost contact</h2>
+        <p>
+          This request links to a contact that no longer exists: its contact says so, and saving it is refused until
+          another contact is chosen.
+        </p>
+        <Page project={lostProject} submit={submit} records={lostRecords} />
       </section>
       <section aria-labelledby="no-screens-heading">
         <h2 id="no-screens-heading">App without screens</h2>
