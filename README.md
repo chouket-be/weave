@@ -34,7 +34,7 @@ The packages are compiled ES modules with TypeScript declarations; the CSS bundl
 
 ## Get started
 
-Install Node 26 and run `npm ci`. The templates show the project format: `templates/contact-page` is a page with a contact form, and `templates/callback-request` adds a TypeScript field and action, and `templates/bookings` keeps records with a list and an entry form.
+Install Node 26 and run `npm ci`. The templates show the project format: `templates/contact-page` is a page with a contact form, and `templates/callback-request` adds a TypeScript field and action; `templates/bookings` keeps records with a list and an entry form.
 
 - [Build with Weave UI](docs/weave-ui.md)
 - [Create a TypeScript field and action](docs/create-a-weave-component.md)

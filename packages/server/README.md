@@ -8,7 +8,7 @@ The Weave server runs one `weave.json` project: it serves the project and its re
 
 ```sh
 npm install @chouket/weave-server
-WEAVE_TOKEN="a secret of at least 32 characters" npx weave-server --project weave.json
+WEAVE_TOKEN="a secret of at least 32 characters" npx @chouket/weave-server --project weave.json
 ```
 
 | Option | Default |
@@ -18,7 +18,7 @@ WEAVE_TOKEN="a secret of at least 32 characters" npx weave-server --project weav
 | `--host <address>` | `127.0.0.1`. |
 | `--port <n>` | `4310`. |
 
-Set `WEAVE_TOKEN` (at least 32 characters); the server refuses to start without it. Open the printed address and sign in with the token. Sessions are kept in memory and end when the server restarts. The client is served with a policy that allows its own origin only.
+Set `WEAVE_TOKEN` (at least 32 characters); the server refuses to start without it. Open the printed address and sign in with the token. Sessions are kept in memory and end when the server restarts or the browser closes. In the client page, a `<meta>` tag in the client page sets a strict policy: `default-src 'self'`, `style-src 'self' 'unsafe-inline'`, `connect-src 'self'`, `object-src 'none'` and `base-uri 'none'`.
 
 The server listens on `127.0.0.1` unless told otherwise. Put an HTTPS edge in front of it before exposing it beyond the machine; it marks the session cookie `Secure` when that edge sends `X-Forwarded-Proto: https`.
 
