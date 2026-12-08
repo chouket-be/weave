@@ -555,9 +555,9 @@ test("a missing client folder answers 404 without stopping the server", async (t
 });
 
 test("without a client folder the server serves its built client under a strict self-only CSP", async (t) => {
-  const { projectFile, dataFile } = await workspace(t);
-  const server = await startServer({ projectFile, dataFile, token });
-  t.after(() => server.close());
+  const { start } = await workspace(t);
+  // Through start(), so the server closes before its folder is removed: Windows cannot delete an open database.
+  const server = await start({ clientDir: undefined });
   const response = await fetch(`${server.url}/bookings`);
   assert.equal(response.status, 200);
   const html = await response.text();
@@ -602,5 +602,7 @@ test("weave-server starts from WEAVE_TOKEN and refuses a short one", async (t) =
   assert.ok(existsSync(join(dir, "weave-data.sqlite")), "the data file defaults to the project folder");
   const exited = new Promise((resolve) => child.on("exit", (code, signal) => resolve(code ?? signal)));
   child.kill("SIGTERM");
-  assert.equal(await exited, 0);
+  // Windows has no signals: kill() ends the process at once, so only POSIX systems can show the clean exit.
+  if (process.platform === "win32") await exited;
+  else assert.equal(await exited, 0);
 });
