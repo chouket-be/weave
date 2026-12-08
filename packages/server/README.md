@@ -22,7 +22,9 @@ Set `WEAVE_TOKEN` (at least 32 characters); the server refuses to start without 
 
 The server listens on `127.0.0.1` unless told otherwise. Put an HTTPS edge in front of it before exposing it beyond the machine; it marks the session cookie `Secure` when that edge sends `X-Forwarded-Proto: https`.
 
-The server runs no project code: list and entry blocks read and write records, but form blocks (flows and actions) do not run, so a form ends on its failure feedback.
+The server runs no project code: list, browse, record, related and entry blocks read and write records, but form blocks (flows and actions) do not run, so a form ends on its failure feedback.
+
+The client's address holds the screen and the record shown, as `?screen=<id>&record=<id>`: it can be bookmarked or shared, a reload lands on the same record, and the browser's back and forward buttons move between screens and records. An address that names no screen of the project opens the first one.
 
 ## Use from Node
 

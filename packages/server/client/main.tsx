@@ -1,9 +1,10 @@
 // The browser client of the Weave server: signs in with the token, then renders the project
-// with its records. It talks only to the server that served it (strict self-only CSP).
+// with its records. It talks only to the server that served it (strict self-only CSP). The
+// address holds the screen and the record shown, as `?screen=<id>&record=<id>`.
 import React, { StrictMode, useCallback, useEffect, useMemo, useState } from "react";
 import { createRoot } from "react-dom/client";
 import type { Project } from "@chouket/weave";
-import { Page, type RecordQuery, type RecordsAdapter, type StoredRecord } from "@chouket/weave-ui";
+import { Page, type RecordQuery, type RecordsAdapter, type Route, type StoredRecord } from "@chouket/weave-ui";
 import { ActionBar, Button, Card, Field, Form, Input, Notice, PageHead, Stack } from "@chouket/weave-ui/components";
 import "@chouket/weave-ui/foundation.css";
 import "@chouket/weave-ui/styles.css";
@@ -56,6 +57,28 @@ const json = (body: unknown): RequestInit => ({
   headers: { "Content-Type": "application/json" },
   body: JSON.stringify(body),
 });
+
+/**
+ * The route an address asks for: its screen when the project has it, else the first screen, without a record;
+ * nothing when the project has no screen.
+ */
+function addressRoute(project: Project, search: string): Route | undefined {
+  const params = new URLSearchParams(search);
+  const screen = params.get("screen");
+  if (screen !== null && Object.hasOwn(project.screens, screen)) {
+    const record = params.get("record");
+    return record ? { screen, record } : { screen };
+  }
+  const first = Object.keys(project.screens)[0];
+  return first === undefined ? undefined : { screen: first };
+}
+
+/** The address of a route, as `Page` writes it on its links. */
+function routeAddress(route: Route) {
+  const params = new URLSearchParams({ screen: route.screen });
+  if (route.record !== undefined) params.set("record", route.record);
+  return "?" + params.toString();
+}
 
 function SignIn({ error, onSignedIn }: { error?: string; onSignedIn: () => void }) {
   const [sending, setSending] = useState(false);
@@ -169,6 +192,20 @@ function App() {
     if (state.status === "ready") document.title = state.project.name;
   }, [state]);
 
+  // The address is the route: a navigation adds a history entry, back and forward restore it.
+  const [search, setSearch] = useState(() => window.location.search);
+  useEffect(() => {
+    const restore = () => setSearch(window.location.search);
+    window.addEventListener("popstate", restore);
+    return () => window.removeEventListener("popstate", restore);
+  }, []);
+  const navigate = useCallback((next: Route) => {
+    const address = routeAddress(next);
+    if (address !== window.location.search) window.history.pushState(null, "", address);
+    setSearch(window.location.search);
+  }, []);
+  const route = state.status === "ready" ? addressRoute(state.project, search) : undefined;
+
   // Signing out ends the session on the server; until it answers, the page stays as it is.
   const [leaving, setLeaving] = useState<{ sending: boolean; error?: string }>({ sending: false });
   async function signOut() {
@@ -203,7 +240,14 @@ function App() {
           </ActionBar>
           <div role="alert">{leaving.error && <Notice tone="danger">{leaving.error}</Notice>}</div>
           <PageHead title={state.project.name} />
-          <Page project={state.project} submit={submit} records={records} />
+          <Page
+            project={state.project}
+            submit={submit}
+            records={records}
+            route={route}
+            onNavigate={navigate}
+            routeHref={routeAddress}
+          />
         </Stack>
       )}
     </main>
