@@ -1,5 +1,14 @@
 # @chouket/weave-ui
 
+## 0.5.1
+
+### Patch Changes
+
+- Updated dependencies []:
+  - @chouket/weave-brand@0.5.1
+  - @chouket/weave@0.5.1
+  - @chouket/weave-tokens@0.5.1
+
 ## 0.5.0
 
 ### Minor Changes

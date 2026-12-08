@@ -1,5 +1,13 @@
 # @chouket/weave-server
 
+## 0.5.1
+
+### Patch Changes
+
+- [#72](https://github.com/chouket-be/weave/pull/72) [`7c2f3f6`](https://github.com/chouket-be/weave/commit/7c2f3f68a4b17c24a3104fccb74491a6d6c7af26) Thanks [@UnPtitBelge](https://github.com/UnPtitBelge)! - Sessions now expire. A session ends after 12 hours without an authenticated request, or 7 days after sign-in even when it stays in use; an expired session answers 401 like any unknown one. The session cookie carries `Max-Age=604800`, so it now survives closing the browser until one of these limits ends it. Requests with `Authorization: Bearer <token>` are unchanged and never open or extend a session.
+- Updated dependencies []:
+  - @chouket/weave@0.5.1
+
 ## 0.5.0
 
 ### Minor Changes
