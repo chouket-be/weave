@@ -1,5 +1,27 @@
 # @chouket/weave-ui
 
+## 0.5.0
+
+### Minor Changes
+
+- [#61](https://github.com/chouket-be/weave/pull/61) [`5f6a01c`](https://github.com/chouket-be/weave/commit/5f6a01c515ff68a4448cb36ed7235978fb8432f1) Thanks [@UnPtitBelge](https://github.com/UnPtitBelge)! - Project format 4 adds a data model (`data`) and the `list` and `entry` blocks; earlier versions keep opening. Weave UI adds `DataTable` and a `records` property on `Page`. The new `@chouket/weave-server` package runs one project with its records in SQLite, behind a token, and serves a browser client.
+
+- [#61](https://github.com/chouket-be/weave/pull/61) [`e406d9a`](https://github.com/chouket-be/weave/commit/e406d9aa56b22c743d77921cc9e6b1d52cb11436) Thanks [@UnPtitBelge](https://github.com/UnPtitBelge)! - Visible change for every application: the primary action is petrol instead of graphite, in both themes. `--ck-primary`, `--ck-primary-hover` and `--ck-primary-text` take petrol values (white text, a darker petrol on hover), so `ck-btn--primary` and the `primary` tone of `Button` follow without a new class or prop. Text and icons that used `--ck-primary` as a foreground (links, outline and ghost buttons, eyebrows) now use `--ck-petrol-ink`, which stays readable in dark mode. A new `--ck-on-accent` token carries the text on the copper accent, and a primary button inside `.ck-showcase` inverts so it never sits petrol on petrol. Applications can drop a local petrol rule for the primary action.
+
+### Patch Changes
+
+- [#61](https://github.com/chouket-be/weave/pull/61) [`19cb246`](https://github.com/chouket-be/weave/commit/19cb246ae275fa878d8b200c4c98d8f37c496f70) Thanks [@UnPtitBelge](https://github.com/UnPtitBelge)! - The documentation header stays on one row on phones: the navigation menu becomes an icon button before the brand, and the search field collapses to an icon button that opens it. `Menu` accepts `buttonLabel`, and `DocumentHeader` accepts a `menu` slot.
+
+- [#61](https://github.com/chouket-be/weave/pull/61) [`2c00553`](https://github.com/chouket-be/weave/commit/2c005538cb5a4c3781c05b293a646faadbd546c9) Thanks [@UnPtitBelge](https://github.com/UnPtitBelge)! - Visible change on phones: a list row keeps its side (a time, a status pill, an amount, a button) at the end of the row, on the same line, at every width, instead of moving it under the text below 900 px. The text column gives way: its lines wrap, a `clip` row keeps its ellipsis, and a long title or e-mail no longer widens the page. The side keeps its width, with no wrapping inside a time or a pill, and stays at most 45% of the row.
+
+- [#61](https://github.com/chouket-be/weave/pull/61) [`dfdc481`](https://github.com/chouket-be/weave/commit/dfdc48182110607ecae3a7dde69054ec3f9d5361) Thanks [@UnPtitBelge](https://github.com/UnPtitBelge)! - Visible change on phones: `ModuleViews` stays on one line below 900 px, as one full-width segmented control of equal columns. Each label stays on one line with tighter padding and the extra-small text size, and the current view keeps its highlight. There is no new prop.
+
+- [#54](https://github.com/chouket-be/weave/pull/54) [`dcd3c28`](https://github.com/chouket-be/weave/commit/dcd3c28fba6f27c51cceebf148a0c149541623fe) Thanks [@UnPtitBelge](https://github.com/UnPtitBelge)! - The notices no longer mention a noncommercial license: Studio left this repository, and every package is under Apache-2.0 (brand files keep their reserved rights).
+- Updated dependencies [[`5f6a01c`](https://github.com/chouket-be/weave/commit/5f6a01c515ff68a4448cb36ed7235978fb8432f1), [`e406d9a`](https://github.com/chouket-be/weave/commit/e406d9aa56b22c743d77921cc9e6b1d52cb11436), [`dcd3c28`](https://github.com/chouket-be/weave/commit/dcd3c28fba6f27c51cceebf148a0c149541623fe)]:
+  - @chouket/weave@0.5.0
+  - @chouket/weave-brand@0.5.0
+  - @chouket/weave-tokens@0.5.0
+
 ## 0.4.1
 
 ### Patch Changes
