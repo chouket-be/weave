@@ -271,6 +271,28 @@ test("model changes keep stored records safe", async () => {
   assert.equal(modelChangeIssue(previous, relabelled, { booking: 3 }), null);
 });
 
+test("a remembered field type holds while its object has records", async () => {
+  const previous = await bookings();
+  delete previous.data.booking.fields.status;
+  const next = await bookings();
+  next.data.booking.fields.status = { label: "State", type: "number" };
+  const remembered = { booking: { status: "choice" } };
+  assert.equal(
+    modelChangeIssue(previous, next, { booking: 1 }, remembered),
+    "Booking · State has records: its type cannot change.",
+  );
+  assert.equal(modelChangeIssue(previous, next, { booking: 0 }, remembered), null);
+  assert.equal(modelChangeIssue(previous, next, { booking: 1 }), null);
+  assert.equal(
+    modelChangeIssue(previous, await bookings(), { booking: 1 }, remembered),
+    null,
+  );
+  assert.equal(
+    modelChangeIssue(previous, next, { booking: 1 }, { constructor: {} }),
+    null,
+  );
+});
+
 test("inherited keys are never read as data or counts", () => {
   const model = (data) => ({ data });
   const object = {

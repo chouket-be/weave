@@ -61,11 +61,27 @@ export function validateRecord(
   return clean;
 }
 
+/** The type of every field key each object has had, kept by the record store. */
+export type RememberedTypes = Record<string, Record<string, DataField["type"]>>;
+
+/**
+ * Why `next` may not replace `previous` while records exist, or null when it may. `remembered`
+ * also covers fields removed earlier: a key added back must keep the type its records were stored with.
+ */
 export function modelChangeIssue(
   previous: Project,
   next: Project,
   counts: Record<string, number>,
+  remembered: RememberedTypes = {},
 ): string | null {
+  for (const [type, object] of Object.entries(next.data)) {
+    if (!Object.hasOwn(counts, type) || !counts[type]) continue;
+    if (!Object.hasOwn(remembered, type)) continue;
+    const types = remembered[type];
+    for (const [key, field] of Object.entries(object.fields))
+      if (Object.hasOwn(types, key) && types[key] !== field.type)
+        return `${object.label} · ${field.label} has records: its type cannot change.`;
+  }
   for (const [type, object] of Object.entries(previous.data)) {
     if (!Object.hasOwn(counts, type) || !counts[type]) continue;
     const kept = Object.hasOwn(next.data, type) ? next.data[type] : undefined;

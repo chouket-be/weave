@@ -76,7 +76,7 @@ export async function startServer({
     throw Error(`The token (WEAVE_TOKEN) must be at least ${minimumToken} characters long.`);
   }
   // A missing or invalid project stops the start.
-  await readProject(projectFile);
+  const project = await readProject(projectFile);
 
   const expected = sha256(token);
   /** Hashing both sides keeps the comparison constant in time and silent about the length. @param {string} candidate */
@@ -87,6 +87,13 @@ export async function startServer({
   const sessionKey = (id) => sha256(id).toString("hex");
 
   const store = openStore(dataFile);
+  try {
+    // Types already remembered win: a field retyped by hand keeps the type its records were stored with.
+    store.rememberTypes(project.data, false);
+  } catch (error) {
+    store.close();
+    throw error;
+  }
   // Changes run one after the other, so a model check and the save it allows see the same records.
   let queue = Promise.resolve();
   /** @template T @param {() => Promise<T>} task @returns {Promise<T>} */
@@ -114,9 +121,10 @@ export async function startServer({
     } catch (error) {
       throw new HttpError(400, message(error));
     }
-    const issue = modelChangeIssue(await readProject(projectFile), next, store.counts());
+    const issue = modelChangeIssue(await readProject(projectFile), next, store.counts(), store.types());
     if (issue) throw new HttpError(409, issue);
     await saveProject(projectFile, next);
+    store.rememberTypes(next.data, true);
     return next;
   }
 

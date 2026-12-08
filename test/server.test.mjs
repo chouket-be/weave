@@ -267,6 +267,52 @@ test("a refused model change leaves the file untouched", async (t) => {
   assert.deepEqual(await readFile(projectFile), before);
 });
 
+test("a field removed then added back keeps its type while its object has records", async (t) => {
+  const { start, projectFile } = await workspace(t);
+  let { url, close } = await start();
+  const put = (body) =>
+    fetch(`${url}/api/project`, { method: "PUT", headers: { ...json, ...bearer }, body: JSON.stringify(body) });
+  const project = await (await fetch(`${url}/api/project`, { headers: bearer })).json();
+  const withoutStatus = structuredClone(project);
+  delete withoutStatus.data.booking.fields.status;
+  withoutStatus.blocks[0].columns = ["client", "date"];
+  withoutStatus.blocks[1].fields = ["client", "date"];
+  const retyped = structuredClone(project);
+  retyped.data.booking.fields.status = { label: "Status", type: "number" };
+
+  // Without records, removing a field and adding it back with another type is allowed.
+  assert.equal((await put(withoutStatus)).status, 200);
+  assert.equal((await put(retyped)).status, 200);
+  assert.equal((await put(project)).status, 200);
+
+  const record = await fetch(`${url}/api/records/booking`, {
+    method: "POST",
+    headers: { ...json, ...bearer },
+    body: JSON.stringify({ client: "A. Martin", date: "2026-12-12", status: "Pending" }),
+  });
+  assert.equal(record.status, 201);
+  assert.equal((await put(withoutStatus)).status, 200);
+  // The remembered type outlives a restart.
+  await close();
+  ({ url, close } = await start());
+  const before = await readFile(projectFile);
+  const refused = await put(retyped);
+  assert.equal(refused.status, 409);
+  assert.equal((await refused.json()).error, "Booking · Status has records: its type cannot change.");
+  assert.deepEqual(await readFile(projectFile), before);
+
+  // Added back with the same type, the field shows its stored values again.
+  assert.equal((await put(project)).status, 200);
+  const [stored] = await (await fetch(`${url}/api/records/booking`, { headers: bearer })).json();
+  assert.equal(stored.values.status, "Pending");
+
+  // A retype made by hand in the file is not remembered at the next start: saves stay refused.
+  await close();
+  await writeFile(projectFile, JSON.stringify(retyped));
+  ({ url, close } = await start());
+  assert.equal((await put(retyped)).status, 409);
+});
+
 test("a saved v3 project round-trips", async (t) => {
   const { start, projectFile } = await workspace(t);
   const { url } = await start();
