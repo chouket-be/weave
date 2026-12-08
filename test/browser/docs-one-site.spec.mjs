@@ -8,6 +8,7 @@ const pages = [
   "/docs/components/ui.html",
   "/docs/components/index.html",
   "/docs/components/ui-locales.html",
+  "/docs/components/ui-data-blocks.html",
 ];
 
 for (const width of [1440, 390]) {
@@ -28,7 +29,7 @@ for (const width of [1440, 390]) {
   });
 }
 
-test("the sidebar lists the component guide, the showroom and the localized components", async ({ page }) => {
+test("the sidebar lists the component guide, the showroom, the localized components and the data blocks", async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto("/docs/components/ui.html");
   const design = page.locator(".ck-ui-document__sidebar").getByRole("list", { name: "Design system" });
@@ -39,6 +40,7 @@ test("the sidebar lists the component guide, the showroom and the localized comp
     "Component guide",
     "Showroom",
     "Components in other languages",
+    "List and entry blocks",
   ]);
   await expect(design.getByRole("link", { name: "Component guide" })).toHaveAttribute("aria-current", "location");
 });

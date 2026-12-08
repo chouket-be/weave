@@ -16,17 +16,22 @@ for (const [mode, width] of [
       "Client",
       "Date",
       "Status",
+      "Deposit",
     ]);
     await expect(region.getByText("Nothing here yet.")).toBeVisible();
 
     await region.getByRole("textbox", { name: "Client" }).fill("Camille Laurent");
     await region.getByLabel("Date").fill("2026-12-24");
     await region.getByRole("combobox", { name: "Status" }).selectOption("Confirmed");
+    const deposit = region.getByRole("spinbutton", { name: "Deposit" });
+    await expect(deposit).toHaveAttribute("step", "any");
+    await deposit.fill("12.50");
     await region.getByRole("button", { name: "Add booking" }).click();
     await expect(region.getByRole("status")).toHaveText("Booking added.");
     const row = table.getByRole("row", { name: /Camille Laurent/ });
     await expect(row).toContainText("2026-12-24");
     await expect(row).toContainText("Confirmed");
+    await expect(row).toContainText("12.50");
     await expect(region.getByRole("textbox", { name: "Client" })).toHaveValue("");
     expect(
       await page.evaluate(() => document.documentElement.scrollWidth),

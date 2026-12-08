@@ -189,7 +189,8 @@ function EntryBlock({
                   ) : (
                     <Input
                       name={key}
-                      type={field.type === "text" ? "text" : field.type}
+                      type={field.type}
+                      step={field.type === "number" ? "any" : undefined}
                       required={field.required}
                     />
                   )}
