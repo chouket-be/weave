@@ -1,6 +1,6 @@
 {
   "name": "@chouket/weave-tokens",
-  "version": "0.4.1",
+  "version": "0.5.0",
   "description": "Alpha — Weave design tokens: generated CSS custom properties, JavaScript values and types.",
   "keywords": [
     "weave",
