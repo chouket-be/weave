@@ -227,7 +227,7 @@ export function validate(value: unknown): Project {
         (component.type !== "form" ||
           !isRecord(component.field) ||
           typeof component.field.name !== "string" ||
-          !/^[a-z][a-zA-Z0-9_]*$/.test(component.field.name) ||
+          !identifier.test(component.field.name) ||
           ["name", "email", "message", "constructor"].includes(
             component.field.name,
           ) ||

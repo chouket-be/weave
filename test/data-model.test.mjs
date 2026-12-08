@@ -1,21 +1,42 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { validate } from "../packages/runtime/project.ts";
-import { readProject } from "../packages/runtime/files.mjs";
+import { validate, validatePublication } from "../packages/runtime/project.ts";
+import { readJson, readProject } from "../packages/runtime/files.mjs";
 
 const template = "templates/bookings/weave.json";
 const bookings = async () =>
   structuredClone(await readProject(template));
 
 test("a v3 project normalizes to v4 unchanged", async () => {
-  const v2 = await readProject("templates/contact-page/weave.json");
-  const v3 = { ...structuredClone(v2), version: 3 };
-  const project = validate(v3);
+  const v3 = {
+    ...(await readProject("templates/contact-page/weave.json")),
+    version: 3,
+  };
+  delete v3.data;
+  const project = validate(structuredClone(v3));
   assert.equal(project.version, 4);
   assert.deepEqual(project.data, {});
   assert.deepEqual(project.blocks, v3.blocks);
   assert.deepEqual(project.flows, v3.flows);
   assert.deepEqual(project.groups, v3.groups);
+});
+
+test("a raw v2 project normalizes to v4 with empty data and groups", async () => {
+  const v2 = await readJson("templates/contact-page/weave.json");
+  assert.equal(v2.version, 2);
+  assert.equal(v2.data, undefined);
+  assert.equal(v2.groups, undefined);
+  const project = validate(structuredClone(v2));
+  assert.equal(project.version, 4);
+  assert.deepEqual(project.data, {});
+  assert.deepEqual(project.groups, {});
+  assert.deepEqual(project.blocks, v2.blocks);
+  assert.deepEqual(project.flows, v2.flows);
+});
+
+test("publication ignores list and entry blocks", async () => {
+  const project = await bookings();
+  assert.equal(validatePublication(project), project);
 });
 
 test("the bookings template validates", async () => {
@@ -27,7 +48,7 @@ test("the bookings template validates", async () => {
 
 test("invalid data models are refused", async () => {
   const mutate = (change) => {
-    const project = structuredClone(JSON.parse(JSON.stringify(base)));
+    const project = structuredClone(base);
     change(project);
     return project;
   };
