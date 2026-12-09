@@ -1,6 +1,6 @@
 {
   "name": "@chouket/weave-ui",
-  "version": "0.5.1",
+  "version": "0.6.0",
   "description": "Alpha — Weave UI: accessible React components, the page renderer and self-contained styles.",
   "keywords": [
     "weave",
@@ -63,9 +63,9 @@
     "build": "node ../../scripts/build-package.mjs ui"
   },
   "dependencies": {
-    "@chouket/weave": "0.5.1",
-    "@chouket/weave-brand": "0.5.1",
-    "@chouket/weave-tokens": "0.5.1"
+    "@chouket/weave": "0.6.0",
+    "@chouket/weave-brand": "0.6.0",
+    "@chouket/weave-tokens": "0.6.0"
   },
   "peerDependencies": {
     "react": "^19.0.0",
