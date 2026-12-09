@@ -93,8 +93,41 @@
   gap: var(--ck-space-2);
 }
 
-.ck-ui .ck-ui-dialog__actions > button {
+.ck-ui .ck-ui-dialog__actions > :is(button, a) {
   min-inline-size: 0;
+}
+
+/* A link drawn as a button (a Confirm action with href). */
+.ck-ui a.ck-ui-button {
+  text-decoration: none;
+}
+
+/* What a confirmed change will do: tinted rows, a bold label over a muted explanation. */
+.ck-ui .ck-ui-confirm-list {
+  display: grid;
+  gap: var(--ck-space-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ck-ui .ck-ui-confirm-list__item {
+  display: grid;
+  gap: 2px;
+  padding: var(--ck-space-2) var(--ck-space-3);
+  border-radius: var(--ck-radius-sm);
+  background: var(--ck-surface-soft);
+  overflow-wrap: anywhere;
+}
+
+.ck-ui .ck-ui-confirm-list__item > strong {
+  color: var(--ck-text);
+  font-weight: 650;
+}
+
+.ck-ui .ck-ui-confirm-list__item > span {
+  color: var(--ck-text-muted);
+  font-size: var(--ck-font-size-sm);
 }
 
 .ck-ui .ck-ui-field {
@@ -125,6 +158,13 @@
   background: var(--ck-surface-raised);
   color: var(--ck-text);
   font: 400 var(--ck-font-size-sm)/1.5 var(--ck-font-sans);
+}
+
+/* A touch screen gets 16 px text in fields: Safari on iOS zooms the page into a smaller field and stays zoomed. */
+@media (pointer: coarse) {
+  .ck-ui .ck-ui-input {
+    font-size: max(16px, var(--ck-font-size-sm));
+  }
 }
 
 .ck-ui .ck-ui-input::placeholder {
@@ -458,6 +498,18 @@
   text-decoration: line-through;
   color: var(--ck-text-muted);
 }
+.ck-ui .ck-ui-row[data-state="paused"] :is(
+    .ck-ui-row__title,
+    .ck-ui-row__subtitle,
+    .ck-ui-row__meta,
+    .ck-ui-row__side,
+    .ck-ui-row__side strong
+  ) {
+  color: var(--ck-text-muted);
+}
+.ck-ui .ck-ui-row[data-state="paused"] .ck-ui-row__title {
+  font-weight: 500;
+}
 .ck-ui .ck-ui-row[data-state="outside"] {
   background: repeating-linear-gradient(
     -45deg,
@@ -719,6 +771,13 @@
 
 .ck-ui .ck-ui-field-error {
   color: var(--ck-status-danger);
+}
+
+/* A Field with its help or error under the control. */
+.ck-ui .ck-ui-field-group {
+  display: grid;
+  gap: var(--ck-space-1);
+  min-inline-size: 0;
 }
 
 .ck-ui .ck-ui-actions {
@@ -1033,6 +1092,12 @@
 .ck-ui .ck-ui-menu__mark[data-tone="accent"] {
   color: var(--ck-accent-ink);
 }
+.ck-ui .ck-ui-menu__mark[data-tone="success"] {
+  color: var(--ck-success);
+}
+.ck-ui .ck-ui-menu__mark[data-tone="muted"] {
+  color: var(--ck-text-muted);
+}
 
 @media (min-width: 900px) {
   .ck-ui .ck-ui-head > .ck-ui-head__text {
@@ -1061,8 +1126,19 @@
 
   .ck-ui
     :is([data-detail] .ck-ui-actions[data-divided], .ck-ui-actions[data-sticky])
-    .ck-ui-button {
+    :is(.ck-ui-button, .ck-btn) {
     flex: 1 1 auto;
+    min-block-size: 48px;
+  }
+
+  /* The bar runs under the page's inline padding, to the screen's edges. */
+  .ck-ui
+    :is(
+      [data-detail] .ck-ui-actions[data-divided],
+      .ck-ui-actions[data-sticky]
+    )[data-bleed] {
+    margin-inline: calc(-1 * var(--ck-ui-actions-bleed));
+    padding-inline: var(--ck-ui-actions-bleed);
   }
 
   .ck-ui .ck-ui-month {
@@ -1291,6 +1367,18 @@
   color: var(--ck-text);
   overflow-wrap: anywhere;
   cursor: pointer;
+}
+
+/* An option led by an avatar or an icon: the lead, then the label over its description. */
+.ck-ui .ck-ui-suggestion__option[data-lead] {
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  column-gap: var(--ck-space-2);
+}
+
+.ck-ui .ck-ui-suggestion__text {
+  display: grid;
+  min-inline-size: 0;
 }
 
 .ck-ui .ck-ui-suggestion__option:hover,
@@ -1580,6 +1668,21 @@
 
 .ck-ui .ck-ui-link:hover {
   text-decoration-thickness: 2px;
+}
+
+/* A button drawn as a link: same line, underline and focus ring as the link. */
+.ck-ui button.ck-ui-link {
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  text-align: start;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.ck-ui .ck-ui-link[data-tone="danger"] {
+  color: var(--ck-danger);
 }
 
 .ck-ui .ck-ui-inline {

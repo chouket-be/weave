@@ -32,7 +32,7 @@ const groups = {
       " ",
     ),
   feedback:
-    "Confirm Dialog Status StatusPill Notice NoticeAction Progress Pending EmptyState".split(
+    "Confirm ConfirmList ConfirmItem Dialog Status StatusPill Notice NoticeAction Progress Pending EmptyState".split(
       " ",
     ),
   records:
@@ -156,9 +156,7 @@ export function Reference({
         detailId={detailId}
         detailOpen={!!selected}
         backLabel={text.componentBack}
-        onBack={() => {
-          location.hash = categoryHref(group);
-        }}
+        backHref={categoryHref(group)}
         list={
           <Stack>
             <Stack compact>

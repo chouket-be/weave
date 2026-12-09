@@ -84,3 +84,39 @@ for (const [mode, width] of [
     await expect(region.getByText("Draft discarded.")).toBeHidden();
   });
 }
+
+for (const mode of ["light", "dark"]) {
+  test(`menu marks take the colour of their area in ${mode} mode`, async ({ page }) => {
+    await page.emulateMedia({ colorScheme: mode, reducedMotion: "reduce" });
+    await page.goto("/docs/components/ui-primitives.html");
+    await page.getByRole("button", { name: "Module actions" }).click();
+    const panel = page.locator("#sample-page-menu");
+    const colours = await panel.evaluate((menu) => {
+      const resolve = (value) => {
+        const probe = document.createElement("span");
+        probe.style.color = value;
+        menu.append(probe);
+        const colour = getComputedStyle(probe).color;
+        probe.remove();
+        return colour;
+      };
+      return {
+        marks: Object.fromEntries(
+          [...menu.querySelectorAll(".ck-ui-menu__mark")].map((mark) => [
+            mark.dataset.tone,
+            getComputedStyle(mark).color,
+          ]),
+        ),
+        success: resolve("var(--ck-success)"),
+        muted: resolve("var(--ck-text-muted)"),
+        petrol: resolve("var(--ck-petrol-ink)"),
+      };
+    });
+    expect(colours.marks).toEqual({
+      petrol: colours.petrol,
+      success: colours.success,
+      muted: colours.muted,
+    });
+    expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+  });
+}

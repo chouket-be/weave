@@ -14,6 +14,7 @@ Load tokens and fonts before the component and brand styles. The [showroom](/com
 | Status | `.ck-badge.ck-badge--outline` with a tone: `--accent` (needs someone), `--petrol` (in progress), `--success`, `--warning`, `--muted` (closed). Add `--dashed` for “not yet” and `--struck` for “no longer”, so the state never relies on colour alone. |
 | Progressive detail | Use `<details class="ck-disclosure"><summary>…</summary>…</details>` with a short list. |
 | Active navigation | Use `.ck-section-nav` with `aria-current="location"` on the current link. The showroom demonstrates an animated underline and a static reduced-motion state. |
+| Form fields | `.ck-input` (48 px high, rounder corners, the page's text size) suits a static page or a form without React. In a React application use `Field` and `Input`: 44 px high, squarer, 14 px text that becomes 16 px on a touch screen so Safari on iOS does not zoom. Keep one kind per form. |
 | Entrance | `.ck-reveal.is-in-view` animates entry. The showroom adds the class via intersection observation. The base card is always visible. |
 
 Use the existing `.ck-field`, `.ck-label` and input classes for forms. Match feedback to the operation and keep validation, success and error states readable without relying on color.

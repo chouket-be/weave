@@ -25,25 +25,72 @@ export function Button({
   );
 }
 
+type FieldProps = {
+  label: ReactNode;
+  /** The control: one `Input`, `Select`, `Textarea` or native control. */
+  children: ReactNode;
+  className?: string;
+  inline?: boolean;
+} & (
+  | { help?: undefined; error?: undefined; id?: string }
+  | {
+      /** A line of help under the control, which the control is described by. */
+      help?: ReactNode;
+      /** The error under the control: the control is described by it and marked invalid. */
+      error?: ReactNode;
+      /** The control's id. Its help and error take `${id}-help` and `${id}-error`. */
+      id: string;
+    }
+);
+
+/**
+ * A label around its control. With `help` or `error` (and the control's `id`), the lines go under the control and
+ * Field ties them to it with `aria-describedby`, and `aria-invalid` when there is an error.
+ */
 export function Field({
   label,
   children,
   className,
   inline = false,
-}: {
-  label: ReactNode;
-  children: ReactNode;
-  className?: string;
-  inline?: boolean;
-}) {
-  return (
+  help,
+  error,
+  id,
+}: FieldProps) {
+  const helpId = help ? id + "-help" : undefined;
+  const errorId = error ? id + "-error" : undefined;
+  const control =
+    id && React.isValidElement<Record<string, unknown>>(children)
+      ? React.cloneElement(children, {
+          id,
+          ...((helpId || errorId) && {
+            "aria-describedby": [
+              children.props["aria-describedby"],
+              helpId,
+              errorId,
+            ]
+              .filter(Boolean)
+              .join(" "),
+          }),
+          ...(errorId && { "aria-invalid": true }),
+        })
+      : children;
+  const field = (
     <label
       className={classes("ck-ui-field", className)}
       data-inline={inline || undefined}
     >
       <span>{label}</span>
-      {children}
+      {control}
     </label>
+  );
+  return helpId || errorId ? (
+    <div className="ck-ui-field-group">
+      {field}
+      {help && <FieldHelp id={helpId}>{help}</FieldHelp>}
+      {error && <FieldError id={errorId}>{error}</FieldError>}
+    </div>
+  ) : (
+    field
   );
 }
 
@@ -86,6 +133,40 @@ export function FieldHelp({ className, ...props }: ComponentProps<"p">) {
 
 export function FieldError({ className, ...props }: ComponentProps<"p">) {
   return <p className={classes("ck-ui-field-error", className)} {...props} />;
+}
+
+/**
+ * What a confirmed change will do, one row per effect, placed in a `Dialog` or `Confirm` before its actions. Name the
+ * list with `label` when the dialog's heading does not say what it holds.
+ */
+export function ConfirmList({
+  label,
+  children,
+}: {
+  label?: string;
+  children: ReactNode;
+}) {
+  return (
+    <ul className="ck-ui-confirm-list" aria-label={label}>
+      {children}
+    </ul>
+  );
+}
+
+/** One effect of a change: a short bold label (“Access”), then an optional muted explanation. */
+export function ConfirmItem({
+  label,
+  children,
+}: {
+  label: ReactNode;
+  children?: ReactNode;
+}) {
+  return (
+    <li className="ck-ui-confirm-list__item">
+      <strong>{label}</strong>
+      {children && <span>{children}</span>}
+    </li>
+  );
 }
 
 export function Checkbox({
@@ -358,8 +439,9 @@ export function Pending({ pending }: { pending: boolean }) {
  * How a row stands out from its neighbours:
  *   pending: not confirmed yet (dashed petrol border)   cancelled: no longer counts (title struck through)
  *   warning: something is missing (warning border)     outside: lives outside the application, not openable (hatched)
+ *   paused: exists but switched off for now (title, meta and side muted; give `stateLabel` so it reads without colour)
  */
-export type RowState = "pending" | "cancelled" | "warning" | "outside";
+export type RowState = "pending" | "cancelled" | "warning" | "outside" | "paused";
 
 /** What every list row takes, whatever element it is. */
 export type RowProps = {
@@ -373,13 +455,18 @@ export type RowProps = {
   /** What sits at the end of the row: a status, a time, an amount. */
   side?: ReactNode;
   state?: RowState;
+  /**
+   * The state in words, shown as a muted pill at the end of the row (“Paused”), so the state never relies on colour
+   * alone. Always give it with `state="paused"`.
+   */
+  stateLabel?: string;
   /** Keep subtitle and meta on one line each, cut with an ellipsis (an inbox). */
   clip?: boolean;
   /** Extra content under the meta, such as a status pill on a phone card. */
   children?: ReactNode;
 };
 
-function RowContent({ lead, title, subtitle, meta, side, children }: RowProps) {
+function RowContent({ lead, title, subtitle, meta, side, stateLabel, children }: RowProps) {
   return (
     <>
       {lead}
@@ -389,7 +476,12 @@ function RowContent({ lead, title, subtitle, meta, side, children }: RowProps) {
         {meta && <span className="ck-ui-row__meta">{meta}</span>}
         {children}
       </span>
-      {side && <span className="ck-ui-row__side">{side}</span>}
+      {(side || stateLabel) && (
+        <span className="ck-ui-row__side">
+          {stateLabel && <StatusPill tone="muted">{stateLabel}</StatusPill>}
+          {side}
+        </span>
+      )}
     </>
   );
 }
@@ -567,16 +659,23 @@ export function StatTile({
 /**
  * A row of buttons. By default it closes a dialog or a form: right-aligned, the main action last. `divided` gives a
  * record's actions: left-aligned under a rule, and on a phone a bar that stays above the tab bar while the record is
- * open (`data-detail`, D27). `sticky` gives a long form the same bar on a phone, its buttons sharing the width.
+ * open (`data-detail`, D27). `sticky` gives a long form the same bar on a phone, its buttons sharing the width. In
+ * that bar, `Button` and the foundation's `ck-btn` (alone or in a `form`) stretch alike and are 48 px high.
  */
 export function ActionBar({
   divided,
   sticky,
+  bleed,
   className,
   children,
 }: {
   divided?: boolean;
   sticky?: boolean;
+  /**
+   * The page's inline padding, as a CSS length (`"var(--app-gutter)"`, `"1rem"`). On a phone the bar then runs to
+   * the screen's edges, so content scrolling under it does not show on its sides.
+   */
+  bleed?: string;
   className?: string;
   children: ReactNode;
 }) {
@@ -585,6 +684,12 @@ export function ActionBar({
       className={className ? `ck-ui-actions ${className}` : "ck-ui-actions"}
       data-divided={divided ? "" : undefined}
       data-sticky={sticky ? "" : undefined}
+      data-bleed={bleed ? "" : undefined}
+      style={
+        bleed
+          ? ({ "--ck-ui-actions-bleed": bleed } as React.CSSProperties)
+          : undefined
+      }
     >
       {children}
     </div>
@@ -825,6 +930,9 @@ export function MenuNote({ children }: { children: ReactNode }) {
   return <p className="ck-ui-menu__note">{children}</p>;
 }
 
+/** The colour of a menu entry's mark: the area of the product it leads to. `muted` is the default. */
+export type MarkTone = "petrol" | "accent" | "success" | "muted";
+
 /** An entry that leads to a page, with an optional mark (an icon in a tinted square) before its label. */
 export function MenuLink({
   href,
@@ -836,7 +944,7 @@ export function MenuLink({
 }: {
   href: string;
   mark?: ReactNode;
-  tone?: string;
+  tone?: MarkTone;
   /** Marks the entry of the page being read. */
   current?: boolean;
   onClick?: () => void;
@@ -1038,11 +1146,25 @@ export function Text({
   );
 }
 
-export function Link({ className, ...props }: ComponentProps<"a">) {
+/**
+ * A text link. `tone="danger"` draws a destructive action that a button would make too heavy (“Remove this
+ * property”), placed after the main content and followed by a confirmation. A `<button>` takes the same look with
+ * `className="ck-ui-link"` and `data-tone="danger"`.
+ */
+export function Link({
+  className,
+  tone,
+  ...props
+}: ComponentProps<"a"> & { tone?: "danger" }) {
   return props.href === undefined ? (
-    <a className={classes("ck-ui-link", className)} {...props} />
+    <a className={classes("ck-ui-link", className)} data-tone={tone} {...props} />
   ) : (
-    <HostLink className={classes("ck-ui-link", className)} {...props} href={props.href} />
+    <HostLink
+      className={classes("ck-ui-link", className)}
+      data-tone={tone}
+      {...props}
+      href={props.href}
+    />
   );
 }
 

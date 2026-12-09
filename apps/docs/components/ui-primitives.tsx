@@ -4,10 +4,13 @@ import {
   Button,
   Checkbox,
   Confirm,
+  ConfirmItem,
+  ConfirmList,
   Dialog,
   EmptyState,
   Field,
   Input,
+  Link,
   Notice,
   Select,
   Status,
@@ -105,7 +108,9 @@ function SwitchSpecimens() {
 function Specimens() {
   const [view, setView] = useState<(typeof views)[number]>("Interface");
   const [reply, setReply] = useState("");
-  const [dialog, setDialog] = useState<"details" | "confirm" | null>(null);
+  const [dialog, setDialog] = useState<
+    "details" | "confirm" | "access" | "blocked" | null
+  >(null);
   return (
     <>
       <header>
@@ -137,17 +142,14 @@ function Specimens() {
           <Field label="Title">
             <Input defaultValue="Your request" required />
           </Field>
-          <Field label="Email address">
-            <Input
-              type="email"
-              placeholder="camille@example.invalid"
-              aria-invalid="true"
-              aria-describedby="email-error"
-            />
+          <Field
+            label="Email address"
+            id="reply-email"
+            help="We reply to this address."
+            error="Check the reply address."
+          >
+            <Input type="email" placeholder="camille@example.invalid" />
           </Field>
-          <Notice tone="danger" id="email-error">
-            Check the reply address.
-          </Notice>
           <Field label="Time slot">
             <Select defaultValue="morning">
               <option value="morning">Morning</option>
@@ -178,13 +180,28 @@ function Specimens() {
         </EmptyState>
       </section>
       <section>
-        <h2>Dialog and confirmation</h2>
+        <h2 id="dialog-heading">Dialog and confirmation</h2>
         <div className="actions">
           <Button onClick={() => setDialog("details")}>
             View draft
           </Button>
           <Button onClick={() => setDialog("confirm")}>Close draft</Button>
+          <Button onClick={() => setDialog("access")}>Remove access</Button>
+          <Button onClick={() => setDialog("blocked")}>Delete property</Button>
         </div>
+        <p className="danger-links">
+          <Link tone="danger" href="#dialog-heading">
+            Remove the time slot
+          </Link>
+          <button
+            type="button"
+            className="ck-ui-link"
+            data-tone="danger"
+            onClick={() => setDialog("confirm")}
+          >
+            Delete the draft
+          </button>
+        </p>
         <Dialog
           open={dialog === "details"}
           heading="Call-back draft"
@@ -211,6 +228,41 @@ function Specimens() {
               setReply("Draft saved.");
               setDialog(null);
             },
+          }}
+        />
+        <Confirm
+          open={dialog === "access"}
+          heading="Remove Camille Laurent's access?"
+          onDismiss={() => setDialog(null)}
+          cancelLabel="Keep access"
+          cancelTone="outline"
+          action={{
+            label: "Remove access",
+            tone: "danger",
+            onSelect: () => setDialog(null),
+          }}
+        >
+          <ConfirmList label="What changes">
+            <ConfirmItem label="Access">
+              Removed from the two modules they use
+            </ConfirmItem>
+            <ConfirmItem label="Their history">
+              Kept, without their name
+            </ConfirmItem>
+            <ConfirmItem label="Open requests reassigned to you" />
+          </ConfirmList>
+        </Confirm>
+        <Confirm
+          open={dialog === "blocked"}
+          heading="Delete the property?"
+          description="Two bookings still use it. Move them before deleting it."
+          onDismiss={() => setDialog(null)}
+          cancelLabel="Cancel"
+          cancelTone="outline"
+          action={{
+            label: "Open the bookings",
+            href: "#records-heading",
+            onSelect: () => setDialog(null),
           }}
         />
       </section>

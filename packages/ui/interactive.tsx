@@ -11,6 +11,7 @@ import React, {
   type ReactNode,
 } from "react";
 import { classes, groupLinks, type DocumentBrand, type DocumentLink, type Tone } from "./internal.ts";
+import { HostLink } from "./link-context.tsx";
 import {
   Button,
   DocumentHeader,
@@ -75,14 +76,53 @@ export function Dialog({
   );
 }
 
+/** A choice of `Confirm`: a button that runs `onSelect`, or with `href` a link that leads elsewhere first. */
 type ConfirmAction<Tone> = {
   label: string;
-  onSelect: () => void;
   tone?: Tone;
-};
+} & (
+  | { onSelect: () => void; href?: undefined }
+  | { href: string; onSelect?: () => void }
+);
+
+function ConfirmChoice<T extends string>({
+  choice,
+  tone,
+  pending,
+}: {
+  choice: ConfirmAction<T>;
+  tone?: T;
+  pending: boolean;
+}) {
+  if (choice.href === undefined)
+    return (
+      <Button
+        tone={tone as ComponentProps<typeof Button>["tone"]}
+        aria-disabled={pending}
+        onClick={pending ? undefined : choice.onSelect}
+      >
+        {choice.label}
+      </Button>
+    );
+  return (
+    <HostLink
+      className="ck-ui-button"
+      data-tone={tone}
+      href={choice.href}
+      aria-disabled={pending || undefined}
+      onClick={(event) => {
+        if (pending) event.preventDefault();
+        else choice.onSelect?.();
+      }}
+    >
+      {choice.label}
+    </HostLink>
+  );
+}
 
 export function Confirm({
   cancelLabel,
+  cancelTone = "ghost",
   action,
   alternative,
   pending = false,
@@ -90,6 +130,9 @@ export function Confirm({
   ...props
 }: Omit<DialogProps, "actions"> & {
   cancelLabel: string;
+  /** `outline` gives the cancel button a border, when the other actions are links or quiet. */
+  cancelTone?: "ghost" | "outline";
+  /** The main action: a button, or with `href` a link (“Open the related record first”). */
   action: ConfirmAction<"primary" | "danger">;
   alternative?: ConfirmAction<"secondary" | "danger">;
   pending?: boolean;
@@ -103,25 +146,21 @@ export function Confirm({
       onDismiss={dismiss}
       actions={
         <>
-          <Button tone="ghost" aria-disabled={pending} onClick={dismiss}>
+          <Button tone={cancelTone} aria-disabled={pending} onClick={dismiss}>
             {cancelLabel}
           </Button>
           {alternative && (
-            <Button
+            <ConfirmChoice
+              choice={alternative}
               tone={alternative.tone}
-              aria-disabled={pending}
-              onClick={pending ? undefined : alternative.onSelect}
-            >
-              {alternative.label}
-            </Button>
+              pending={pending}
+            />
           )}
-          <Button
+          <ConfirmChoice
+            choice={action}
             tone={action.tone ?? "primary"}
-            aria-disabled={pending}
-            onClick={pending ? undefined : action.onSelect}
-          >
-            {action.label}
-          </Button>
+            pending={pending}
+          />
         </>
       }
     />
@@ -269,6 +308,14 @@ export function Menu({
   );
 }
 
+/**
+ * A list and the record chosen in it: side by side on a computer, one at a time on a phone, with a control back to the
+ * list. `onBack` makes that control a button that closes the record on the spot. `backHref` makes it a link to the
+ * list's address instead, for a record opened through the URL: it works without JavaScript, opens in a new tab and
+ * keeps the browser's history. With `backHref` and no function, a server component can render SplitView, its
+ * `detailOpen` read from the URL. Focus moves to the record or back to the list whenever `detailOpen` changes on the
+ * client.
+ */
 export function SplitView({
   list,
   listLabel,
@@ -278,6 +325,7 @@ export function SplitView({
   detailOpen,
   backLabel,
   onBack,
+  backHref,
   className,
 }: {
   list: ReactNode;
@@ -287,9 +335,11 @@ export function SplitView({
   detailId?: string;
   detailOpen: boolean;
   backLabel: string;
-  onBack: () => void;
   className?: string;
-}) {
+} & (
+  | { onBack: () => void; backHref?: undefined }
+  | { backHref: string; onBack?: undefined }
+)) {
   const listPane = useRef<HTMLElement>(null);
   const detailPane = useRef<HTMLElement>(null);
   const lastListFocus = useRef<HTMLElement>(null);
@@ -338,9 +388,19 @@ export function SplitView({
         ref={detailPane}
         tabIndex={-1}
       >
-        <Button className="ck-ui-split__back" tone="ghost" onClick={onBack}>
-          {backLabel}
-        </Button>
+        {backHref === undefined ? (
+          <Button className="ck-ui-split__back" tone="ghost" onClick={onBack}>
+            {backLabel}
+          </Button>
+        ) : (
+          <HostLink
+            className="ck-ui-button ck-ui-split__back"
+            data-tone="ghost"
+            href={backHref}
+          >
+            {backLabel}
+          </HostLink>
+        )}
         {detail}
       </section>
     </div>
@@ -351,7 +411,20 @@ export type Suggestion = {
   id: string;
   label: string;
   description?: string;
+  /** What leads the option, such as a person's Avatar or an Icon. Decorative: the label names the option. */
+  lead?: ReactNode;
 };
+
+function SuggestionText({ label, description }: Suggestion) {
+  return (
+    <>
+      <span>{label}</span>
+      {description && (
+        <span className="ck-ui-suggestion__description">{description}</span>
+      )}
+    </>
+  );
+}
 
 export function SuggestionField<T extends Suggestion>({
   label,
@@ -499,14 +572,19 @@ export function SuggestionField<T extends Suggestion>({
                 role="option"
                 aria-selected={index === activeIndex}
                 className="ck-ui-suggestion__option"
+                data-lead={item.lead ? "" : undefined}
                 onMouseDown={(event) => event.preventDefault()}
                 onClick={() => select(item)}
               >
-                <span>{item.label}</span>
-                {item.description && (
-                  <span className="ck-ui-suggestion__description">
-                    {item.description}
-                  </span>
+                {item.lead ? (
+                  <>
+                    {item.lead}
+                    <span className="ck-ui-suggestion__text">
+                      <SuggestionText {...item} />
+                    </span>
+                  </>
+                ) : (
+                  <SuggestionText {...item} />
                 )}
               </li>
             ))}

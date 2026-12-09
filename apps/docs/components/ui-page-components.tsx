@@ -125,6 +125,22 @@ export function PageSpecimens() {
               >
                 Settings
               </MenuLink>
+              <MenuLink
+                href="#record-metrics"
+                mark={<Icon name="income" />}
+                tone="success"
+                onClick={close}
+              >
+                Revenue
+              </MenuLink>
+              <MenuLink
+                href="#records-heading"
+                mark={<Icon name="grid" />}
+                tone="muted"
+                onClick={close}
+              >
+                Team
+              </MenuLink>
               <form
                 onSubmit={(event) => {
                   event.preventDefault();
@@ -189,10 +205,10 @@ export function PageSpecimens() {
           />
           <Choice type="checkbox" name="options" title="Self check-in" />
         </ChoiceGroup>
-        <ActionBar divided sticky>
-          <Button tone="outline" type="reset">
+        <ActionBar divided sticky bleed="var(--ck-space-5)">
+          <button type="reset" className="ck-btn ck-btn--outline">
             Reset
-          </Button>
+          </button>
           <Button tone="primary" type="submit">
             Save
           </Button>

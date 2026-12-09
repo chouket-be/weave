@@ -84,3 +84,9 @@ body {
   margin: 0;
   padding: 0;
 }
+#specimens .danger-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ck-space-4);
+  margin: 0;
+}

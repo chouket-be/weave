@@ -4,12 +4,29 @@ import { type DocumentBrand, type Tone } from "./internal.ts";
 export declare function Button({ tone, type, className, ...props }: ComponentProps<"button"> & {
     tone?: "primary" | "secondary" | "outline" | "ghost" | "danger" | "danger-fill";
 }): React.JSX.Element;
-export declare function Field({ label, children, className, inline, }: {
+type FieldProps = {
     label: ReactNode;
+    /** The control: one `Input`, `Select`, `Textarea` or native control. */
     children: ReactNode;
     className?: string;
     inline?: boolean;
-}): React.JSX.Element;
+} & ({
+    help?: undefined;
+    error?: undefined;
+    id?: string;
+} | {
+    /** A line of help under the control, which the control is described by. */
+    help?: ReactNode;
+    /** The error under the control: the control is described by it and marked invalid. */
+    error?: ReactNode;
+    /** The control's id. Its help and error take `${id}-help` and `${id}-error`. */
+    id: string;
+});
+/**
+ * A label around its control. With `help` or `error` (and the control's `id`), the lines go under the control and
+ * Field ties them to it with `aria-describedby`, and `aria-invalid` when there is an error.
+ */
+export declare function Field({ label, children, className, inline, help, error, id, }: FieldProps): React.JSX.Element;
 export declare function Input({ className, ...props }: ComponentProps<"input">): React.JSX.Element;
 export declare function Select({ className, options, children, ...props }: ComponentProps<"select"> & {
     options?: readonly {
@@ -21,6 +38,19 @@ export declare function Textarea({ className, ...props }: ComponentProps<"textar
 export declare function Label({ className, ...props }: ComponentProps<"label">): React.JSX.Element;
 export declare function FieldHelp({ className, ...props }: ComponentProps<"p">): React.JSX.Element;
 export declare function FieldError({ className, ...props }: ComponentProps<"p">): React.JSX.Element;
+/**
+ * What a confirmed change will do, one row per effect, placed in a `Dialog` or `Confirm` before its actions. Name the
+ * list with `label` when the dialog's heading does not say what it holds.
+ */
+export declare function ConfirmList({ label, children, }: {
+    label?: string;
+    children: ReactNode;
+}): React.JSX.Element;
+/** One effect of a change: a short bold label (“Access”), then an optional muted explanation. */
+export declare function ConfirmItem({ label, children, }: {
+    label: ReactNode;
+    children?: ReactNode;
+}): React.JSX.Element;
 export declare function Checkbox({ label, className, ...props }: Omit<ComponentProps<"input">, "type"> & {
     label: ReactNode;
 }): React.JSX.Element;
@@ -107,8 +137,9 @@ export declare function Pending({ pending }: {
  * How a row stands out from its neighbours:
  *   pending: not confirmed yet (dashed petrol border)   cancelled: no longer counts (title struck through)
  *   warning: something is missing (warning border)     outside: lives outside the application, not openable (hatched)
+ *   paused: exists but switched off for now (title, meta and side muted; give `stateLabel` so it reads without colour)
  */
-export type RowState = "pending" | "cancelled" | "warning" | "outside";
+export type RowState = "pending" | "cancelled" | "warning" | "outside" | "paused";
 /** What every list row takes, whatever element it is. */
 export type RowProps = {
     /** What leads the row: an Avatar, a RowDot or a RowDate. */
@@ -121,6 +152,11 @@ export type RowProps = {
     /** What sits at the end of the row: a status, a time, an amount. */
     side?: ReactNode;
     state?: RowState;
+    /**
+     * The state in words, shown as a muted pill at the end of the row (“Paused”), so the state never relies on colour
+     * alone. Always give it with `state="paused"`.
+     */
+    stateLabel?: string;
     /** Keep subtitle and meta on one line each, cut with an ellipsis (an inbox). */
     clip?: boolean;
     /** Extra content under the meta, such as a status pill on a phone card. */
@@ -187,11 +223,17 @@ export declare function StatTile({ id, label, figure, warning, children, }: {
 /**
  * A row of buttons. By default it closes a dialog or a form: right-aligned, the main action last. `divided` gives a
  * record's actions: left-aligned under a rule, and on a phone a bar that stays above the tab bar while the record is
- * open (`data-detail`, D27). `sticky` gives a long form the same bar on a phone, its buttons sharing the width.
+ * open (`data-detail`, D27). `sticky` gives a long form the same bar on a phone, its buttons sharing the width. In
+ * that bar, `Button` and the foundation's `ck-btn` (alone or in a `form`) stretch alike and are 48 px high.
  */
-export declare function ActionBar({ divided, sticky, className, children, }: {
+export declare function ActionBar({ divided, sticky, bleed, className, children, }: {
     divided?: boolean;
     sticky?: boolean;
+    /**
+     * The page's inline padding, as a CSS length (`"var(--app-gutter)"`, `"1rem"`). On a phone the bar then runs to
+     * the screen's edges, so content scrolling under it does not show on its sides.
+     */
+    bleed?: string;
     className?: string;
     children: ReactNode;
 }): React.JSX.Element;
@@ -287,11 +329,13 @@ export declare function MenuTitle({ children }: {
 export declare function MenuNote({ children }: {
     children: ReactNode;
 }): React.JSX.Element;
+/** The colour of a menu entry's mark: the area of the product it leads to. `muted` is the default. */
+export type MarkTone = "petrol" | "accent" | "success" | "muted";
 /** An entry that leads to a page, with an optional mark (an icon in a tinted square) before its label. */
 export declare function MenuLink({ href, mark, tone, current, onClick, children, }: {
     href: string;
     mark?: ReactNode;
-    tone?: string;
+    tone?: MarkTone;
     /** Marks the entry of the page being read. */
     current?: boolean;
     onClick?: () => void;
@@ -348,7 +392,14 @@ export declare function Text({ as: Tag, tone, className, ...props }: ComponentPr
     as?: "p" | "span" | "code";
     tone?: "muted";
 }): React.JSX.Element;
-export declare function Link({ className, ...props }: ComponentProps<"a">): React.JSX.Element;
+/**
+ * A text link. `tone="danger"` draws a destructive action that a button would make too heavy (“Remove this
+ * property”), placed after the main content and followed by a confirmation. A `<button>` takes the same look with
+ * `className="ck-ui-link"` and `data-tone="danger"`.
+ */
+export declare function Link({ className, tone, ...props }: ComponentProps<"a"> & {
+    tone?: "danger";
+}): React.JSX.Element;
 export declare function Stack({ children, compact, }: {
     children: ReactNode;
     compact?: boolean;
@@ -406,13 +457,22 @@ type DialogProps = {
     actions?: ReactNode;
 };
 export declare function Dialog({ open, heading, description, onDismiss, children, actions, }: DialogProps): React.JSX.Element;
+/** A choice of `Confirm`: a button that runs `onSelect`, or with `href` a link that leads elsewhere first. */
 type ConfirmAction<Tone> = {
     label: string;
-    onSelect: () => void;
     tone?: Tone;
-};
-export declare function Confirm({ cancelLabel, action, alternative, pending, onDismiss, ...props }: Omit<DialogProps, "actions"> & {
+} & ({
+    onSelect: () => void;
+    href?: undefined;
+} | {
+    href: string;
+    onSelect?: () => void;
+});
+export declare function Confirm({ cancelLabel, cancelTone, action, alternative, pending, onDismiss, ...props }: Omit<DialogProps, "actions"> & {
     cancelLabel: string;
+    /** `outline` gives the cancel button a border, when the other actions are links or quiet. */
+    cancelTone?: "ghost" | "outline";
+    /** The main action: a button, or with `href` a link (“Open the related record first”). */
     action: ConfirmAction<"primary" | "danger">;
     alternative?: ConfirmAction<"secondary" | "danger">;
     pending?: boolean;
@@ -464,7 +524,15 @@ type MenuProps = {
  * outside and a new page close it.
  */
 export declare function Menu({ id, button, buttonLabel, className, navigationKey, align, wide, rise, above, children, }: MenuProps): React.JSX.Element;
-export declare function SplitView({ list, listLabel, detail, detailLabel, detailId, detailOpen, backLabel, onBack, className, }: {
+/**
+ * A list and the record chosen in it: side by side on a computer, one at a time on a phone, with a control back to the
+ * list. `onBack` makes that control a button that closes the record on the spot. `backHref` makes it a link to the
+ * list's address instead, for a record opened through the URL: it works without JavaScript, opens in a new tab and
+ * keeps the browser's history. With `backHref` and no function, a server component can render SplitView, its
+ * `detailOpen` read from the URL. Focus moves to the record or back to the list whenever `detailOpen` changes on the
+ * client.
+ */
+export declare function SplitView({ list, listLabel, detail, detailLabel, detailId, detailOpen, backLabel, onBack, backHref, className, }: {
     list: ReactNode;
     listLabel: string;
     detail: ReactNode;
@@ -472,13 +540,20 @@ export declare function SplitView({ list, listLabel, detail, detailLabel, detail
     detailId?: string;
     detailOpen: boolean;
     backLabel: string;
-    onBack: () => void;
     className?: string;
-}): React.JSX.Element;
+} & ({
+    onBack: () => void;
+    backHref?: undefined;
+} | {
+    backHref: string;
+    onBack?: undefined;
+})): React.JSX.Element;
 export type Suggestion = {
     id: string;
     label: string;
     description?: string;
+    /** What leads the option, such as a person's Avatar or an Icon. Decorative: the label names the option. */
+    lead?: ReactNode;
 };
 export declare function SuggestionField<T extends Suggestion>({ label, value, suggestions, onValueChange, onSelect, emptyMessage, id, disabled, name, placeholder, required, "aria-describedby": describedBy, "aria-invalid": invalid, }: {
     label: string;

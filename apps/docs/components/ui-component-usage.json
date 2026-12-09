@@ -1,6 +1,6 @@
 {
   "ActionBar": {
-    "en": "Group record or form actions. Place the main action last. Use sticky to keep them in reach on mobile."
+    "en": "Group record or form actions. Place the main action last. Use sticky to keep them in reach on mobile: Button and the foundation's ck-btn then share the width at 48 px high. Give bleed the page's inline padding so the bar runs to the screen's edges."
   },
   "Avatar": {
     "en": "Show a photo or initials next to a person’s name. Put the name in the row or record."
@@ -24,7 +24,13 @@
     "en": "Show code or commands with indentation preserved. Label blocks that need an accessible name."
   },
   "Confirm": {
-    "en": "Ask for confirmation before archiving, deleting or discarding edits. Keep the dialog open during the action and show any error inside it."
+    "en": "Ask for confirmation before archiving, deleting or discarding edits. Keep the dialog open during the action and show any error inside it. Give the main action an href when the person must go elsewhere first, and cancelTone=outline when the other actions are quiet."
+  },
+  "ConfirmItem": {
+    "en": "Name one effect of a confirmed change with a short bold label, and add a muted explanation as children when it helps."
+  },
+  "ConfirmList": {
+    "en": "List what a confirmed change will do, one ConfirmItem per effect, in a Dialog or Confirm before its actions."
   },
   "ContentList": {
     "en": "Present guidelines or steps. Set ordered when the sequence matters."
@@ -51,13 +57,13 @@
     "en": "Say in one muted line, inside a dashed frame, that a list, a first visit or a search has nothing to show. Give the line as heading or as children, and the action people need at that point as actions."
   },
   "Field": {
-    "en": "Associate a simple label with a nested control. Use a separate Label when the field needs associated help or an error. Use inline to place the label beside the field."
+    "en": "Associate a label with a nested control. Give help or error with the control's id: Field shows them under the control and wires aria-describedby, and aria-invalid for an error. Use inline to place the label beside the field."
   },
   "FieldError": {
-    "en": "Explain how to correct a value. Reference its id with aria-describedby and use aria-invalid on the field."
+    "en": "Explain how to correct a value. Prefer Field's error prop; used alone, reference its id with aria-describedby and use aria-invalid on the field."
   },
   "FieldHelp": {
-    "en": "Describe the expected format or the purpose of the data. Associate its id with the control using aria-describedby."
+    "en": "Describe the expected format or the purpose of the data. Prefer Field's help prop; used alone, associate its id with the control using aria-describedby."
   },
   "FileField": {
     "en": "Attach a file with a localizable field name and picker label. Read files through onChange or FormData. Native attributes include accept and multiple."
@@ -96,13 +102,13 @@
     "en": "Associate visible text with a separate control using htmlFor and id."
   },
   "Link": {
-    "en": "Open a destination, section or download through a native link."
+    "en": "Open a destination, section or download through a native link. Use tone=danger for a destructive action placed after the main content, where a danger button would be too heavy, and confirm it before it runs; give a <button> the same look with class ck-ui-link and data-tone=danger."
   },
   "LinkProvider": {
     "en": "Give every Weave link the link component of your router, so a client-routed application navigates without reloading. Mount it once, in a client component."
   },
   "ListRow": {
-    "en": "Open a record or page with its own URL. Set current when it matches the selection."
+    "en": "Open a record or page with its own URL. Set current when it matches the selection. For an item switched off for now, set state=paused with a stateLabel such as Paused, so the row reads as paused without relying on its muted colour."
   },
   "ListRowButton": {
     "en": "Select an item and show its record detail on the same screen. Set pressed on the selected row."
@@ -117,7 +123,7 @@
     "en": "Submit a form action from a menu. Put the button inside its form."
   },
   "MenuLink": {
-    "en": "Open another page from a menu. Wire the close callback for in-page navigation. Set current on the entry of the page being read."
+    "en": "Open another page from a menu. Wire the close callback for in-page navigation. Set current on the entry of the page being read. Give a mark the tone of the area it leads to: petrol, accent, success or muted (the default)."
   },
   "MenuNote": {
     "en": "Add contextual information in a menu, such as the account name."
@@ -162,7 +168,7 @@
     "en": "Choose a value from a native dropdown. Associate a visible label. Pass options to supply values and labels as data."
   },
   "SplitView": {
-    "en": "Show a list beside its record on desktop. On mobile, detailOpen controls which pane is shown and the back action restores focus to the list."
+    "en": "Show a list beside its record on desktop. On mobile, detailOpen controls which pane is shown and the back action restores focus to the list. When the URL opens the record, give backHref instead of onBack: the back control becomes a link, and a server component can render the view."
   },
   "Stack": {
     "en": "Stack items with consistent spacing. Use compact for list rows or a group of fields."
@@ -180,7 +186,7 @@
     "en": "Show a business status on a list row or record. Spell out the state in the badge."
   },
   "SuggestionField": {
-    "en": "Suggest search results below a text input. Supply available suggestions with stable IDs. Use the arrow keys to browse, Enter to choose and Escape to close the list."
+    "en": "Suggest search results below a text input. Supply available suggestions with stable IDs. Use the arrow keys to browse, Enter to choose and Escape to close the list. Give a suggestion a lead, such as an Avatar, to show it before the label."
   },
   "Switch": {
     "en": "Toggle a setting, permission or preference. Keep the label stable and set pending while saving."
