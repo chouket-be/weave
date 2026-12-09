@@ -308,6 +308,14 @@ export function Menu({
   );
 }
 
+/**
+ * A list and the record chosen in it: side by side on a computer, one at a time on a phone, with a control back to the
+ * list. `onBack` makes that control a button that closes the record on the spot. `backHref` makes it a link to the
+ * list's address instead, for a record opened through the URL: it works without JavaScript, opens in a new tab and
+ * keeps the browser's history. With `backHref` and no function, a server component can render SplitView, its
+ * `detailOpen` read from the URL. Focus moves to the record or back to the list whenever `detailOpen` changes on the
+ * client.
+ */
 export function SplitView({
   list,
   listLabel,
@@ -317,6 +325,7 @@ export function SplitView({
   detailOpen,
   backLabel,
   onBack,
+  backHref,
   className,
 }: {
   list: ReactNode;
@@ -326,9 +335,11 @@ export function SplitView({
   detailId?: string;
   detailOpen: boolean;
   backLabel: string;
-  onBack: () => void;
   className?: string;
-}) {
+} & (
+  | { onBack: () => void; backHref?: undefined }
+  | { backHref: string; onBack?: undefined }
+)) {
   const listPane = useRef<HTMLElement>(null);
   const detailPane = useRef<HTMLElement>(null);
   const lastListFocus = useRef<HTMLElement>(null);
@@ -377,9 +388,19 @@ export function SplitView({
         ref={detailPane}
         tabIndex={-1}
       >
-        <Button className="ck-ui-split__back" tone="ghost" onClick={onBack}>
-          {backLabel}
-        </Button>
+        {backHref === undefined ? (
+          <Button className="ck-ui-split__back" tone="ghost" onClick={onBack}>
+            {backLabel}
+          </Button>
+        ) : (
+          <HostLink
+            className="ck-ui-button ck-ui-split__back"
+            data-tone="ghost"
+            href={backHref}
+          >
+            {backLabel}
+          </HostLink>
+        )}
         {detail}
       </section>
     </div>

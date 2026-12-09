@@ -140,7 +140,7 @@ test("filter the reference and return to the same result at 320px", async ({
   await expect(list).toBeHidden();
   await page.keyboard.press("Tab");
   await expect(
-    detail.getByRole("button", { name: "Back to components" }),
+    detail.getByRole("link", { name: "Back to components" }),
   ).toBeFocused();
   await page.keyboard.press("Enter");
   await expect(row).toBeFocused();

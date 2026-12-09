@@ -168,7 +168,7 @@
     "en": "Choose a value from a native dropdown. Associate a visible label. Pass options to supply values and labels as data."
   },
   "SplitView": {
-    "en": "Show a list beside its record on desktop. On mobile, detailOpen controls which pane is shown and the back action restores focus to the list."
+    "en": "Show a list beside its record on desktop. On mobile, detailOpen controls which pane is shown and the back action restores focus to the list. When the URL opens the record, give backHref instead of onBack: the back control becomes a link, and a server component can render the view."
   },
   "Stack": {
     "en": "Stack items with consistent spacing. Use compact for list rows or a group of fields."

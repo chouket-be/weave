@@ -156,9 +156,7 @@ export function Reference({
         detailId={detailId}
         detailOpen={!!selected}
         backLabel={text.componentBack}
-        onBack={() => {
-          location.hash = categoryHref(group);
-        }}
+        backHref={categoryHref(group)}
         list={
           <Stack>
             <Stack compact>
