@@ -1073,8 +1073,19 @@
 
   .ck-ui
     :is([data-detail] .ck-ui-actions[data-divided], .ck-ui-actions[data-sticky])
-    .ck-ui-button {
+    :is(.ck-ui-button, .ck-btn) {
     flex: 1 1 auto;
+    min-block-size: 48px;
+  }
+
+  /* The bar runs under the page's inline padding, to the screen's edges. */
+  .ck-ui
+    :is(
+      [data-detail] .ck-ui-actions[data-divided],
+      .ck-ui-actions[data-sticky]
+    )[data-bleed] {
+    margin-inline: calc(-1 * var(--ck-ui-actions-bleed));
+    padding-inline: var(--ck-ui-actions-bleed);
   }
 
   .ck-ui .ck-ui-month {

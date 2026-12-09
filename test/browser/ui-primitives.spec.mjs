@@ -25,7 +25,7 @@ test("Studio primitives use native keyboard interactions and pass Axe in both mo
   await expect(page.getByRole("status")).toHaveText("Draft saved.");
   await expect(page.getByRole("button", { name: "Publish" })).toBeDisabled();
   for (const mode of ["light", "dark"]) {
-    await page.emulateMedia({ colorScheme: mode });
+    await page.emulateMedia({ colorScheme: mode, reducedMotion: "reduce" });
     const result = await new AxeBuilder({ page }).analyze();
     expect(result.violations).toEqual([]);
     await page.screenshot({

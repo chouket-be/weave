@@ -578,16 +578,23 @@ export function StatTile({
 /**
  * A row of buttons. By default it closes a dialog or a form: right-aligned, the main action last. `divided` gives a
  * record's actions: left-aligned under a rule, and on a phone a bar that stays above the tab bar while the record is
- * open (`data-detail`, D27). `sticky` gives a long form the same bar on a phone, its buttons sharing the width.
+ * open (`data-detail`, D27). `sticky` gives a long form the same bar on a phone, its buttons sharing the width. In
+ * that bar, `Button` and the foundation's `ck-btn` (alone or in a `form`) stretch alike and are 48 px high.
  */
 export function ActionBar({
   divided,
   sticky,
+  bleed,
   className,
   children,
 }: {
   divided?: boolean;
   sticky?: boolean;
+  /**
+   * The page's inline padding, as a CSS length (`"var(--app-gutter)"`, `"1rem"`). On a phone the bar then runs to
+   * the screen's edges, so content scrolling under it does not show on its sides.
+   */
+  bleed?: string;
   className?: string;
   children: ReactNode;
 }) {
@@ -596,6 +603,12 @@ export function ActionBar({
       className={className ? `ck-ui-actions ${className}` : "ck-ui-actions"}
       data-divided={divided ? "" : undefined}
       data-sticky={sticky ? "" : undefined}
+      data-bleed={bleed ? "" : undefined}
+      style={
+        bleed
+          ? ({ "--ck-ui-actions-bleed": bleed } as React.CSSProperties)
+          : undefined
+      }
     >
       {children}
     </div>

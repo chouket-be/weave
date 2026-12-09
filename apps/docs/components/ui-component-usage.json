@@ -1,6 +1,6 @@
 {
   "ActionBar": {
-    "en": "Group record or form actions. Place the main action last. Use sticky to keep them in reach on mobile."
+    "en": "Group record or form actions. Place the main action last. Use sticky to keep them in reach on mobile: Button and the foundation's ck-btn then share the width at 48 px high. Give bleed the page's inline padding so the bar runs to the screen's edges."
   },
   "Avatar": {
     "en": "Show a photo or initials next to a person’s name. Put the name in the row or record."
