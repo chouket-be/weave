@@ -1,5 +1,12 @@
 # @chouket/weave-server
 
+## 0.7.0
+
+### Patch Changes
+
+- Updated dependencies []:
+  - @chouket/weave@0.7.0
+
 ## 0.6.0
 
 ### Patch Changes

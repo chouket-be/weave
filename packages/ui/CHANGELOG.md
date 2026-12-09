@@ -1,5 +1,34 @@
 # @chouket/weave-ui
 
+## 0.7.0
+
+### Minor Changes
+
+- [#78](https://github.com/chouket-be/weave/pull/78) [`bcd86e9`](https://github.com/chouket-be/weave/commit/bcd86e9974597b65038c0f27da8e3ff9d2a91ac4) Thanks [@UnPtitBelge](https://github.com/UnPtitBelge)! - On a phone, the sticky `ActionBar` (`sticky`, or `divided` in a record) stretches the foundation's `ck-btn` buttons as well as `Button`, alone or in a `form`, and makes them 48 px high. The new `bleed` takes the page's inline padding as a CSS length and lets the bar run to the screen's edges.
+
+- [#78](https://github.com/chouket-be/weave/pull/78) [`094dce0`](https://github.com/chouket-be/weave/commit/094dce0e0fa8b43e451799e14b333c5d81031e56) Thanks [@UnPtitBelge](https://github.com/UnPtitBelge)! - `ConfirmList` and `ConfirmItem` list what a confirmed change will do, one tinted row per effect with a bold label and an optional muted explanation. `Confirm` takes an `href` on `action` or `alternative`, which renders that choice as a link drawn as a button, and `cancelTone="outline"` for a bordered cancel button.
+
+- [#78](https://github.com/chouket-be/weave/pull/78) [`a8d6845`](https://github.com/chouket-be/weave/commit/a8d68456a44a5fdcebd06425a7e78f8560606e12) Thanks [@UnPtitBelge](https://github.com/UnPtitBelge)! - `Link` takes `tone="danger"` for a destructive action drawn as a text link, and a `<button>` with `className="ck-ui-link"` (and `data-tone="danger"`) looks like a link. The danger colour is `--ck-danger`, AA on the page and raised surfaces in both themes.
+
+- [#78](https://github.com/chouket-be/weave/pull/78) [`589b760`](https://github.com/chouket-be/weave/commit/589b7605fda5e29ba3905a3420544391a5485986) Thanks [@UnPtitBelge](https://github.com/UnPtitBelge)! - Fields for phones and their help:
+
+  - On a touch screen (`pointer: coarse`), `Input`, `Select`, `Textarea` and `SuggestionField` use 16 px text, so Safari on iOS no longer zooms into them.
+  - `Field` takes `help` and `error` with the control's `id`. It shows them under the control and sets the control's `aria-describedby`, and `aria-invalid` for an error.
+  - A `Suggestion` takes a `lead`, such as an `Avatar`, shown before its label.
+
+- [#78](https://github.com/chouket-be/weave/pull/78) [`580cbd1`](https://github.com/chouket-be/weave/commit/580cbd19cdff7f422dcb79525bd94ad5fbf4c110) Thanks [@UnPtitBelge](https://github.com/UnPtitBelge)! - `MenuLink` marks take `tone="success"` (`--ck-success`) and `tone="muted"` (`--ck-text-muted`, the default) besides `petrol` and `accent`, so a menu can show each entry in its area's colour. `tone` is now typed `MarkTone`: a value other than these four, which drew nothing before, no longer type-checks.
+
+- [#78](https://github.com/chouket-be/weave/pull/78) [`66b3d1a`](https://github.com/chouket-be/weave/commit/66b3d1a2869ce0b1c49eb3b524dd25878aad984a) Thanks [@UnPtitBelge](https://github.com/UnPtitBelge)! - List rows take `state="paused"` for an item switched off for now: title, meta and side figures are muted. The new `stateLabel` shows the state in words as a muted pill at the end of the row, so it never relies on colour alone.
+
+- [#78](https://github.com/chouket-be/weave/pull/78) [`ba5f321`](https://github.com/chouket-be/weave/commit/ba5f3216044cc9a8f87552bf4c2cac7b79174f00) Thanks [@UnPtitBelge](https://github.com/UnPtitBelge)! - `SplitView` takes `backHref` as an alternative to `onBack`: the back control becomes a link with the same look, which works without JavaScript, opens in a new tab and keeps the browser's history. With `backHref` and no function prop, a server component can render `SplitView` with `detailOpen` read from the URL. Focus still moves when `detailOpen` changes on the client.
+
+### Patch Changes
+
+- Updated dependencies []:
+  - @chouket/weave-brand@0.7.0
+  - @chouket/weave@0.7.0
+  - @chouket/weave-tokens@0.7.0
+
 ## 0.6.0
 
 ### Patch Changes
