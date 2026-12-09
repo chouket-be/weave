@@ -102,7 +102,7 @@
     "en": "Give every Weave link the link component of your router, so a client-routed application navigates without reloading. Mount it once, in a client component."
   },
   "ListRow": {
-    "en": "Open a record or page with its own URL. Set current when it matches the selection."
+    "en": "Open a record or page with its own URL. Set current when it matches the selection. For an item switched off for now, set state=paused with a stateLabel such as Paused, so the row reads as paused without relying on its muted colour."
   },
   "ListRowButton": {
     "en": "Select an item and show its record detail on the same screen. Set pressed on the selected row."

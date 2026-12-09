@@ -358,8 +358,9 @@ export function Pending({ pending }: { pending: boolean }) {
  * How a row stands out from its neighbours:
  *   pending: not confirmed yet (dashed petrol border)   cancelled: no longer counts (title struck through)
  *   warning: something is missing (warning border)     outside: lives outside the application, not openable (hatched)
+ *   paused: exists but switched off for now (title, meta and side muted; give `stateLabel` so it reads without colour)
  */
-export type RowState = "pending" | "cancelled" | "warning" | "outside";
+export type RowState = "pending" | "cancelled" | "warning" | "outside" | "paused";
 
 /** What every list row takes, whatever element it is. */
 export type RowProps = {
@@ -373,13 +374,18 @@ export type RowProps = {
   /** What sits at the end of the row: a status, a time, an amount. */
   side?: ReactNode;
   state?: RowState;
+  /**
+   * The state in words, shown as a muted pill at the end of the row (“Paused”), so the state never relies on colour
+   * alone. Always give it with `state="paused"`.
+   */
+  stateLabel?: string;
   /** Keep subtitle and meta on one line each, cut with an ellipsis (an inbox). */
   clip?: boolean;
   /** Extra content under the meta, such as a status pill on a phone card. */
   children?: ReactNode;
 };
 
-function RowContent({ lead, title, subtitle, meta, side, children }: RowProps) {
+function RowContent({ lead, title, subtitle, meta, side, stateLabel, children }: RowProps) {
   return (
     <>
       {lead}
@@ -389,7 +395,12 @@ function RowContent({ lead, title, subtitle, meta, side, children }: RowProps) {
         {meta && <span className="ck-ui-row__meta">{meta}</span>}
         {children}
       </span>
-      {side && <span className="ck-ui-row__side">{side}</span>}
+      {(side || stateLabel) && (
+        <span className="ck-ui-row__side">
+          {stateLabel && <StatusPill tone="muted">{stateLabel}</StatusPill>}
+          {side}
+        </span>
+      )}
     </>
   );
 }

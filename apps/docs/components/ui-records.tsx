@@ -65,6 +65,26 @@ export function RecordSpecimens() {
             />
           </li>
         </ul>
+        <ul className="specimen-records" aria-label="Discounts">
+          <li>
+            <ListRow
+              href="#record-metrics"
+              title="Early booking"
+              meta="Stays booked 60 days ahead"
+              side={<strong>−10 %</strong>}
+            />
+          </li>
+          <li>
+            <ListRow
+              href="#record-metrics"
+              title="Long stay"
+              meta="Seven nights or more"
+              side={<strong>−15 %</strong>}
+              state="paused"
+              stateLabel="Paused"
+            />
+          </li>
+        </ul>
         <StatTiles>
           <StatTile id="record-metrics" label="Deposit received" figure="240 €" />
           <StatTile label="Balance due" figure="120 €" warning />
