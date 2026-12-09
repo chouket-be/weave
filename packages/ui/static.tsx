@@ -1038,11 +1038,25 @@ export function Text({
   );
 }
 
-export function Link({ className, ...props }: ComponentProps<"a">) {
+/**
+ * A text link. `tone="danger"` draws a destructive action that a button would make too heavy (“Remove this
+ * property”), placed after the main content and followed by a confirmation. A `<button>` takes the same look with
+ * `className="ck-ui-link"` and `data-tone="danger"`.
+ */
+export function Link({
+  className,
+  tone,
+  ...props
+}: ComponentProps<"a"> & { tone?: "danger" }) {
   return props.href === undefined ? (
-    <a className={classes("ck-ui-link", className)} {...props} />
+    <a className={classes("ck-ui-link", className)} data-tone={tone} {...props} />
   ) : (
-    <HostLink className={classes("ck-ui-link", className)} {...props} href={props.href} />
+    <HostLink
+      className={classes("ck-ui-link", className)}
+      data-tone={tone}
+      {...props}
+      href={props.href}
+    />
   );
 }
 

@@ -348,7 +348,14 @@ export declare function Text({ as: Tag, tone, className, ...props }: ComponentPr
     as?: "p" | "span" | "code";
     tone?: "muted";
 }): React.JSX.Element;
-export declare function Link({ className, ...props }: ComponentProps<"a">): React.JSX.Element;
+/**
+ * A text link. `tone="danger"` draws a destructive action that a button would make too heavy (“Remove this
+ * property”), placed after the main content and followed by a confirmation. A `<button>` takes the same look with
+ * `className="ck-ui-link"` and `data-tone="danger"`.
+ */
+export declare function Link({ className, tone, ...props }: ComponentProps<"a"> & {
+    tone?: "danger";
+}): React.JSX.Element;
 export declare function Stack({ children, compact, }: {
     children: ReactNode;
     compact?: boolean;

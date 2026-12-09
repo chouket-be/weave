@@ -1582,6 +1582,21 @@
   text-decoration-thickness: 2px;
 }
 
+/* A button drawn as a link: same line, underline and focus ring as the link. */
+.ck-ui button.ck-ui-link {
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  text-align: start;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.ck-ui .ck-ui-link[data-tone="danger"] {
+  color: var(--ck-danger);
+}
+
 .ck-ui .ck-ui-inline {
   display: flex;
   flex-wrap: wrap;

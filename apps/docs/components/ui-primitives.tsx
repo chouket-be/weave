@@ -8,6 +8,7 @@ import {
   EmptyState,
   Field,
   Input,
+  Link,
   Notice,
   Select,
   Status,
@@ -178,13 +179,26 @@ function Specimens() {
         </EmptyState>
       </section>
       <section>
-        <h2>Dialog and confirmation</h2>
+        <h2 id="dialog-heading">Dialog and confirmation</h2>
         <div className="actions">
           <Button onClick={() => setDialog("details")}>
             View draft
           </Button>
           <Button onClick={() => setDialog("confirm")}>Close draft</Button>
         </div>
+        <p className="danger-links">
+          <Link tone="danger" href="#dialog-heading">
+            Remove the time slot
+          </Link>
+          <button
+            type="button"
+            className="ck-ui-link"
+            data-tone="danger"
+            onClick={() => setDialog("confirm")}
+          >
+            Delete the draft
+          </button>
+        </p>
         <Dialog
           open={dialog === "details"}
           heading="Call-back draft"

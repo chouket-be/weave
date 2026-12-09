@@ -96,7 +96,7 @@
     "en": "Associate visible text with a separate control using htmlFor and id."
   },
   "Link": {
-    "en": "Open a destination, section or download through a native link."
+    "en": "Open a destination, section or download through a native link. Use tone=danger for a destructive action placed after the main content, where a danger button would be too heavy, and confirm it before it runs; give a <button> the same look with class ck-ui-link and data-tone=danger."
   },
   "LinkProvider": {
     "en": "Give every Weave link the link component of your router, so a client-routed application navigates without reloading. Mount it once, in a client component."
