@@ -13,13 +13,18 @@ jobs:
   version:
     if: github.repository == 'chouket-be/weave' && github.event_name == 'push'
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     permissions:
       contents: write
       pull-requests: write
     outputs:
       publish: ${{ steps.unpublished.outputs.publish }}
     steps:
+      # The "Version packages" pull request is opened through the API with GITHUB_TOKEN,
+      # so the checkout does not need the persisted credential either.
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 26
@@ -41,6 +46,7 @@ jobs:
     needs: version
     if: needs.version.outputs.publish == 'true'
     runs-on: ubuntu-latest
+    timeout-minutes: 60
     environment: npm-release
     permissions:
       contents: write
@@ -65,6 +71,7 @@ jobs:
       - run: npm ci
       # The "Version packages" pull request is opened with the default token, so CI did not run on
       # it: run every check again before publishing.
+      - run: npm audit --audit-level=moderate
       - run: npm run check
       - run: npx playwright install chromium
       - run: npm run pack:check
@@ -84,6 +91,7 @@ jobs:
       always() && github.repository == 'chouket-be/weave' && github.ref == 'refs/heads/main' &&
       (needs.publish.result == 'success' || github.event_name == 'workflow_dispatch')
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     permissions:
       contents: read
     steps:

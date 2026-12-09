@@ -25,10 +25,14 @@ export const sessionIdle = 12 * 60 * 60 * 1000;
 export const sessionLifetime = 7 * 24 * 60 * 60 * 1000;
 /** Wrong sign-in attempts per remote address allowed in a window before the server answers 429. */
 const signInFailureLimit = 10;
-/** The window of refused sign-in attempts, in milliseconds. */
+/** Wrong bearer tokens per remote address allowed in the same window (bearer is checked on every route). */
+const bearerFailureLimit = 100;
+/** The window of refused credential attempts, in milliseconds. */
 const signInFailureWindow = 10 * 60 * 1000;
 /** A wrong token always costs this long, so attempts cannot be told apart by timing. */
 const signInFailureDelay = 250;
+/** Past this many tracked addresses, expired entries are swept on the next failure. */
+const failureMapLimit = 10000;
 /** @type {Record<string, string>} */
 const contentTypes = {
   ".html": "text/html; charset=utf-8",
@@ -105,8 +109,28 @@ export async function startServer({
   const sessions = new Map();
   /** @param {string} id */
   const sessionKey = (id) => sha256(id).toString("hex");
-  /** Wrong sign-ins by remote address: `{ count, reset }`. */
+  /** Failed credential checks by remote address: `{ count, reset }`. */
   const signInFailures = new Map();
+  /** The remote address as the throttle keys it: IPv4-mapped IPv6 normalized to IPv4. @param {import("node:http").IncomingMessage} request */
+  const addressOf = (request) => (request.socket.remoteAddress ?? "").replace(/^::ffff:/i, "");
+  /**
+   * Counts one failed credential check for the request's address, answers 429 past `limit`,
+   * and always waits the same delay, so a wrong token cannot be told apart by timing.
+   * @param {import("node:http").IncomingMessage} request
+   * @param {number} limit
+   */
+  const noteFailure = async (request, limit) => {
+    const address = addressOf(request);
+    const time = now();
+    if (signInFailures.size > failureMapLimit)
+      for (const [key, entry] of signInFailures) if (time >= entry.reset) signInFailures.delete(key);
+    let entry = signInFailures.get(address);
+    if (!entry || time >= entry.reset) entry = { count: 0, reset: time + signInFailureWindow };
+    entry.count += 1;
+    signInFailures.set(address, entry);
+    if (entry.count > limit) throw new HttpError(429, "Too many attempts.");
+    await new Promise((done) => setTimeout(done, signInFailureDelay));
+  };
 
   const store = openStore(dataFile);
   try {
@@ -275,23 +299,20 @@ export async function startServer({
       const body = await readJson(request);
       const candidate = body && typeof body === "object" && "token" in body ? body.token : undefined;
       if (typeof candidate !== "string" || !isToken(candidate)) {
-        const address = request.socket.remoteAddress ?? "";
-        const time = now();
-        let entry = signInFailures.get(address);
-        if (!entry || time >= entry.reset) entry = { count: 0, reset: time + signInFailureWindow };
-        entry.count += 1;
-        signInFailures.set(address, entry);
-        if (entry.count > signInFailureLimit) throw new HttpError(429, "Too many sign-in attempts.");
-        await new Promise((done) => setTimeout(done, signInFailureDelay));
+        await noteFailure(request, signInFailureLimit);
         throw new HttpError(401, "Wrong token.");
       }
-      signInFailures.delete(request.socket.remoteAddress ?? "");
+      signInFailures.delete(addressOf(request));
       const id = randomBytes(32).toString("base64url");
       const time = now();
       sessions.set(sessionKey(id), { created: time, used: time });
       response.setHeader("Set-Cookie", `${cookie(id, request, trustProxy)}; Max-Age=${sessionLifetime / 1000}`);
       return sendJson(request, response, 204);
     }
+    // A wrong bearer token is counted and delayed like a wrong sign-in token: the token is
+    // the same secret on every route, so guessing it anywhere must cost the same.
+    const bearer = /^Bearer (.+)$/i.exec(request.headers.authorization ?? "");
+    if (bearer && !isToken(bearer[1])) await noteFailure(request, bearerFailureLimit);
     if (!authenticated(request)) throw new HttpError(401, "Sign in first.");
 
     if (path === "/api/session" && method === "DELETE") {

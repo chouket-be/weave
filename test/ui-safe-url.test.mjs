@@ -26,6 +26,20 @@ test("safeUrl refuses unsafe schemes", () => {
     "data:text/html,<b>hello</b>",
     "vbscript:msgbox(1)",
     "file:///etc/passwd",
+    // Browsers strip leading control characters and spaces and remove tab/LF/CR anywhere
+    // in a URL before reading the scheme: these are javascript:/data: URLs in disguise.
+    " javascript:alert(1)",
+    "\tjavascript:alert(1)",
+    "\u0001javascript:alert(1)",
+    "java\tscript:alert(1)",
+    "java\nscript:alert(1)",
+    "java\rscript:alert(1)",
+    "javascript\n:alert(1)",
+    "da\tta:text/html,<b>hello</b>",
   ];
   for (const href of refused) assert.equal(safeUrl(href), undefined, href);
+});
+
+test("safeUrl keeps allowed schemes even with surrounding whitespace", () => {
+  assert.equal(safeUrl("  https://example.com/a  "), "  https://example.com/a  ");
 });

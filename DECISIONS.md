@@ -375,3 +375,19 @@ References: D30, D31
 - **Every response carries framing headers.** `X-Frame-Options: DENY`, `Cross-Origin-Opener-Policy: same-origin` and `Cross-Origin-Resource-Policy: same-origin` join `nosniff` and `Referrer-Policy`, because a `<meta>` policy cannot set `frame-ancestors`.
 - **Links render safe targets only.** `HostLink` drops the `href` of a target that is not relative or `http:`, `https:`, `mailto:` or `tel:`, so a project-driven link cannot become `javascript:`.
 - **The deployed documentation sends security headers.** The site root ships a `_headers` file (CSP with `script-src 'self'` and `frame-ancestors 'none'`, `nosniff`, `Referrer-Policy`, `X-Frame-Options`, `Permissions-Policy`); the theme script moved to an external `theme.js` and assets are never inlined, so the policy needs no inline script.
+
+## D33 · Security hardening pass 2 · accepted 2026-12-09
+
+Status: accepted
+Scope: `packages/ui/`, `packages/server/`, `.github/`, `apps/docs/`, `.gitignore`, `SECURITY.md`, `test/`
+Reason: The second red/blue pass confirmed the pass-1 fixes (D32) and found bypasses and gaps: control characters in link schemes, unthrottled bearer guessing, unbounded throttle state, missing SQLite sidecars in `.gitignore`, missing job timeouts in the release workflow.
+References: D32
+
+- **`safeUrl` reads the scheme on the normalized target.** Browsers strip leading control characters and spaces and remove tab/LF/CR anywhere in a URL, so `"java\tscript:…"` is a `javascript:` URL; the check now runs after that normalization and refuses it. `HostLink` is unchanged: an unsafe target renders without an `href`.
+- **Wrong bearer tokens are throttled like wrong sign-in tokens.** The same token guards every `/api/*` route, so a failed `Authorization: Bearer` is counted per remote address (429 after 100 in 10 minutes, against 10 for `POST /api/session`) and always takes the same 250 ms delay. Addresses are keyed with IPv4-mapped IPv6 normalized, and the failure map sweeps expired entries past 10 000 addresses.
+- **`.gitignore` covers the SQLite sidecars and wrangler local secrets**: `*.sqlite-wal`, `*.sqlite-shm`, `*.sqlite-journal`, `*.db`, `.dev.vars`, `.dev.vars.*`.
+- **Every release job has a timeout** (10/60/20 minutes) and the `version` job also checks out with `persist-credentials: false` — the "Version packages" pull request is opened through the API, not with the checkout's credential. `npm audit --audit-level=moderate` runs in the `publish` job, since the bot-opened "Version packages" pull request skips the checks workflow.
+- **The deployed documentation sends `Strict-Transport-Security`** (one year, no `includeSubDomains`, since other subdomains are not ours to pin) alongside the pass-1 headers.
+- **`SECURITY.md`** points vulnerability reports to GitHub private vulnerability reporting; `.github/CODEOWNERS` routes the workflows, the server, the site headers and this file to the owner. `npm audit --audit-level=moderate` is the chosen bar (moderate and above fail CI).
+
+Owner-side items the repository cannot express (secret scanning and push protection on GitHub, branch protection on `main`, required reviewers on the `npm-release` environment, and a history purge of the removed Studio/Site code, the old plans and the session-link trailers in commit messages) are listed in the audit report, not here.

@@ -8,6 +8,12 @@ dist-site/
 artifacts/
 core
 *.sqlite
+*.sqlite-wal
+*.sqlite-shm
+*.sqlite-journal
+*.db
+.dev.vars
+.dev.vars.*
 !packages/tokens/dist/
 test-results/
 playwright-report/
