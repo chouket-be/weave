@@ -206,13 +206,13 @@ function FieldControl({
         </Select>
       </Field>
     );
-    return failed ? (
+    if (field.type !== "link") return control;
+    // A link select keeps the same wrapper whether its choices load or fail, so it is never remounted.
+    return (
       <div className="weave-field">
         {control}
-        <FieldHelp id={help}>{labels.recordsUnavailable}</FieldHelp>
+        {failed && <FieldHelp id={help}>{labels.recordsUnavailable}</FieldHelp>}
       </div>
-    ) : (
-      control
     );
   }
   return (

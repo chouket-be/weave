@@ -370,6 +370,13 @@ export function validate(value: unknown): Project {
       !Array.isArray(screen.blocks)
     )
       throw Error("Invalid screen: " + id);
+    // The route `{ screen, record }` cannot say which of two browses a record belongs to.
+    if (
+      screen.blocks.filter(
+        (block: Placement) => isRecord(block) && block.type === "browse",
+      ).length > 1
+    )
+      throw Error("Invalid screen: " + id + " · one browse per screen");
     for (const block of screen.blocks) validatePlacement(project, block, ids);
   }
   const expanded = renderedBlocks(project);
@@ -515,12 +522,14 @@ function listOptions(object: DataObject, options: ListOptions): boolean {
     (sort === undefined ||
       (isRecord(sort) &&
         typeof sort.field === "string" &&
-        (sort.field === "created" || Object.hasOwn(object.fields, sort.field)) &&
+        (sort.field === "created" ||
+          (Object.hasOwn(object.fields, sort.field) &&
+            object.fields[sort.field].type !== "link")) &&
         (sort.direction === "asc" || sort.direction === "desc")))
   );
 }
 
-/** Whether a screen holds a browse block over `object`, directly or in a composition. */
+/** Whether a screen holds a browse block over `object` (browses cannot be composed). */
 function screenBrowses(project: Project, screen: string, object: string) {
   const target = Object.hasOwn(project.screens, screen)
     ? project.screens[screen]
@@ -529,19 +538,10 @@ function screenBrowses(project: Project, screen: string, object: string) {
   return (
     isRecord(target) &&
     Array.isArray(target.blocks) &&
-    target.blocks.some((placement: Placement) => {
-      if (!isRecord(placement)) return false;
-      const blocks =
-        placement.type !== "group"
-          ? [placement]
-          : typeof placement.group === "string" &&
-              Object.hasOwn(project.groups, placement.group)
-            ? project.groups[placement.group].blocks
-            : [];
-      return blocks.some(
-        (block) => block.type === "browse" && block.object === object,
-      );
-    })
+    target.blocks.some(
+      (block: Placement) =>
+        isRecord(block) && block.type === "browse" && block.object === object,
+    )
   );
 }
 

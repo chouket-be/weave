@@ -15,7 +15,8 @@ New:
 Breaking, for projects, hosts of `Page` and users of the engine:
 
 - `project.blocks` is gone. Read and write `project.screens[id].blocks`. A version 5 input loses a stray top-level `blocks`.
-- `composeBlocks(project, screen, ids, label)` and `detachGroup(project, screen, placement)` take a screen identifier after `project`; `detachGroup` finds the placement by its identifier.
+- `composeBlocks(project, screen, ids, label)` and `detachGroup(project, screen, placement, label)` take a screen identifier after `project`; `detachGroup` finds the placement by its identifier.
+- Every existing `list` block now loads 50 records at a time behind a "Show more" button, newest first: the default sort is `created` descending, where before it showed every record oldest first. To keep the old order, a project sets `sort: { field: "created", direction: "asc" }` on the block.
 - `RecordsAdapter` is now `{ list(object, query?) -> { records, total }, get -> record | null, create, update, remove, counts }`. `list` returns the records and the number of matches before paging.
 - `PageLabels` has new required keys (`screens`, `noScreen`, `emptyScreen`, `all`, `search`, `more`, `chooseRecord`, `recordMissing`, `created`, `edit`, `save`, `cancel`, `delete`, `confirmDelete`, `back`). A host that passes its own `labels` must add them.
 - `GET /api/records/:object` returns at most 100 records by default (`limit` up to 500, with `offset`) and gives the total in the `X-Total-Count` header; the body is still an array. A repeated query parameter is refused with 400, and unknown parameters are ignored.

@@ -459,6 +459,20 @@ test("a linked record that no longer exists says so", async ({ page }) => {
   await expect(app.getByLabel("Contact", { exact: true })).toHaveCount(0);
 });
 
+test("a link field whose records cannot be listed says so and keeps its select", async ({ page }) => {
+  await page.goto("/docs/components/ui-data-blocks.html");
+  const app = lostApp(page);
+  await app.getByRole("table", { name: "Lost contact requests" }).getByRole("link", { name: "Repair the gate" }).click();
+  await app.getByRole("button", { name: "Edit" }).click();
+  const contact = app.getByRole("combobox", { name: "Contact" });
+  // Focused while its choices load: the failure must not replace the select.
+  await contact.focus();
+  await expect(app.getByText("These records are not available.")).toBeVisible();
+  await expect(contact).toBeFocused();
+  await expect(contact).toHaveAccessibleDescription("These records are not available.");
+  await expect(contact).toHaveValue("contact-404");
+});
+
 test("a refused save keeps the input", async ({ page }) => {
   await page.goto("/docs/components/ui-data-blocks.html");
   const app = lostApp(page);

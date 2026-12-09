@@ -30,7 +30,7 @@ export const designPages = [
     href: docsPath("/components/ui-locales.html"),
     label: "Components in other languages",
   },
-  { href: docsPath("/components/ui-data-blocks.html"), label: "List and entry blocks" },
+  { href: docsPath("/components/ui-data-blocks.html"), label: "Record blocks" },
 ].map((page) => ({ ...page, group: "Design system" }));
 
 /** The navigation of the documentation, with the link of `current` (an address) marked. */

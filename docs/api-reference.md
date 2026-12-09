@@ -38,7 +38,7 @@ Columns and fields are listed once each, at least one, and must exist in the obj
 | --- | --- |
 | `list` | `object`, `columns`, and the list options below. A `link` column shows the title of the record it points to. |
 | `entry` | `object`, `fields`, `button`, `confirmation`. With `link`, a link field of the object that takes the chosen record of the enclosing browse; that field is not in `fields`. |
-| `browse` | `object`, `columns`, the list options below, and `detail`: the blocks shown for the chosen record, of the types `record`, `related`, `entry` and `text`. A browse cannot be inside a composition. |
+| `browse` | `object`, `columns`, the list options below, and `detail`: the blocks shown for the chosen record, of the types `record`, `related`, `entry` and `text`. A browse cannot be inside a composition, and a screen holds at most one browse: the address `{ screen, record }` names one record per screen. |
 | `record` | `object`, `fields`. Without `via`, `object` is the browsed object and the block shows the chosen record. With `via`, a link field of the chosen record, `object` is its target and the block shows the record it points to, read only. |
 | `related` | `object`, `link` (a link field of that object that targets the chosen record's object), `columns`, and `display`: `table` or `stack`. The block shows the records of `object` that point to the chosen record. |
 
@@ -48,7 +48,7 @@ The list options of `list` and `browse`:
 | --- | --- |
 | `filter` | The key of a `choice` field: buttons that narrow the list to one option, with the number of records. |
 | `search` | `true` adds a search field over the text fields. |
-| `sort` | `{ field, direction }`, with `field` a field key or `created` and `direction` `asc` or `desc`. Without it, records come newest first (`created`, descending). |
+| `sort` | `{ field, direction }`, with `field` a field key other than a `link` field, or `created`, and `direction` `asc` or `desc`. Without it, records come newest first (`created`, descending). |
 | `opens` | The identifier of a screen that holds a browse over the same object: a row opens its record there. |
 
 Functions of the engine read these properties:
@@ -56,7 +56,7 @@ Functions of the engine read these properties:
 - `recordTitle`: the title of a record.
 - `browseScreen`: the first screen that holds a browse over an object.
 - `screenPlacements`: the placements of one screen, in render order.
-- `composeBlocks(project, screen, ids, label)` and `detachGroup(project, screen, placement)`: take the screen they work on.
+- `composeBlocks(project, screen, ids, label)` and `detachGroup(project, screen, placement, label)`: take the screen they work on.
 
 The model has two rules about links. An object that a link field targets cannot be removed. Turning a field into or out of `link`, or changing the target of a link, while its object has records is a type change and is refused.
 

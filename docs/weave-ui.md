@@ -53,7 +53,7 @@ export function ProjectPreview({ project, submit }: PreviewProps) {
 A project shows one screen at a time. With two screens or more, `Page` shows them as tabs, the current one marked as the current page. Without a route, the page keeps its own and starts on the first screen. To keep the screen and the chosen record in the address, the host passes two properties:
 
 - `route`: the screen shown and the chosen record, `{ screen, record? }`.
-- `onNavigate`: called with the next route when a screen tab, a list row or a link to a record is chosen. The host updates `route`.
+- `onNavigate`: called with the next route when a screen tab, a list row or a link to a record is chosen. The host updates `route`. A host that passes `route` should pass `onNavigate` too, or the page follows the address: after a record is deleted, it loads the address of the list.
 
 Tabs and rows are links, so they open in a new tab. Their address is `?screen=<id>&record=<id>` unless the host passes `routeHref`, a function that turns a route into the address it reads. A project without screens and an empty screen each show a sentence from `labels`.
 

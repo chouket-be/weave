@@ -65,7 +65,7 @@ test("the sidebar lists the component guide, the showroom, the localized compone
     "Component guide",
     "Showroom",
     "Components in other languages",
-    "List and entry blocks",
+    "Record blocks",
   ]);
   await expect(design.getByRole("link", { name: "Component guide" })).toHaveAttribute("aria-current", "location");
 });

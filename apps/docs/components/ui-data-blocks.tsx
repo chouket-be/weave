@@ -349,7 +349,8 @@ function unsteadyRecords(): RecordsAdapter {
 }
 
 // The requests screen alone, with a request whose contact no longer exists: seeded past the adapter's checks, as
-// records written before a link was checked could be. Saving it is refused until another contact is chosen.
+// records written before a link was checked could be. Saving it is refused until another contact is chosen. This
+// server cannot list contacts either: it refuses after a moment, so the contact field says its records are unavailable.
 const lostProject: Project = {
   ...requestsProject,
   name: "Lost contact",
@@ -379,17 +380,23 @@ export function DataBlockSpecimens() {
   );
   const addressedRecords = useMemo(() => memoryRecords(addressed, { contact: contacts }), []);
   const unsteadyAdapter = useMemo(unsteadyRecords, []);
-  const lostRecords = useMemo(
-    () =>
-      memoryRecords(lostProject, {
-        request: [{ subject: "Repair the gate", contact: "contact-404", source: "Form", status: "New" }],
-      }),
-    [],
-  );
+  const lostRecords = useMemo((): RecordsAdapter => {
+    const records = memoryRecords(lostProject, {
+      request: [{ subject: "Repair the gate", contact: "contact-404", source: "Form", status: "New" }],
+    });
+    return {
+      ...records,
+      list: async (object, query) => {
+        if (object !== "contact") return records.list(object, query);
+        await new Promise((resolve) => setTimeout(resolve, 300));
+        throw new Error("The contacts are not available.");
+      },
+    };
+  }, []);
   return (
     <>
       <PageHead
-        title="List and entry blocks"
+        title="Record blocks"
         lead="Page renders the screens and the list, entry, browse, record and related blocks of a project against a records adapter. These specimens use the bookings and requests templates and an adapter that keeps its records in memory."
         editorial
       />
@@ -431,7 +438,7 @@ export function DataBlockSpecimens() {
         <h2 id="lost-heading">Requests with a lost contact</h2>
         <p>
           This request links to a contact that no longer exists: its contact says so, and saving it is refused until
-          another contact is chosen.
+          another contact is chosen. This server cannot list contacts either, so the contact field says so when editing.
         </p>
         <Page project={lostProject} submit={submit} records={lostRecords} />
       </section>

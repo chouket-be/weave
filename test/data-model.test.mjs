@@ -685,6 +685,26 @@ test("a browse block cannot be composed", async () => {
   assert.throws(() => validate(project), /Grouped browse/);
 });
 
+test("a screen holds one browse block", async () => {
+  const project = await requests();
+  const [browse] = project.screens.requests.blocks;
+  const second = structuredClone(browse);
+  second.id = "requests-again";
+  second.title = "Requests again";
+  second.detail = [];
+  project.screens.requests.blocks.push(second);
+  assert.throws(
+    () => validate(project),
+    /^Error: Invalid screen: requests · one browse per screen$/,
+  );
+});
+
+test("a link field cannot sort a list", async () => {
+  const project = await requests();
+  project.screens.requests.blocks[0].sort = { field: "contact", direction: "asc" };
+  assert.throws(() => validate(project), /^Error: Invalid list options: /);
+});
+
 test("an entry link is not one of its fields", async () => {
   const project = await requests();
   project.screens.requests.blocks[0].detail[3].fields.push("request");
