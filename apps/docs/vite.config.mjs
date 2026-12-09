@@ -24,6 +24,8 @@ export default defineConfig({
   build: {
     outDir: "../../dist-site/docs",
     emptyOutDir: true,
+    // Never inline assets as data: URIs: the site's CSP keeps script-src 'self'.
+    assetsInlineLimit: 0,
     rollupOptions: {
       input: Object.fromEntries(
         [

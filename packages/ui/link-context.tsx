@@ -1,6 +1,7 @@
 "use client";
 
 import { createContext, useContext, type ComponentProps, type ComponentType, type ReactNode } from "react";
+import { safeUrl } from "./safe-url.ts";
 
 export type HostLinkProps = Omit<ComponentProps<"a">, "href"> & { href: string };
 
@@ -17,8 +18,14 @@ export function LinkProvider({ component, children }: { component: HostLinkCompo
   return <HostLinkContext.Provider value={component}>{children}</HostLinkContext.Provider>;
 }
 
-/** A link rendered with the host's link component, or with `<a>` when no `LinkProvider` is above it. */
+/**
+ * A link rendered with the host's link component, or with `<a>` when no `LinkProvider` is above it.
+ * An unsafe target (such as `javascript:`) renders without an `href`, so it does not navigate.
+ */
 export function HostLink(props: HostLinkProps) {
   const Component = useContext(HostLinkContext);
-  return Component ? <Component {...props} /> : <a {...props} />;
+  const { href, ...rest } = props;
+  const safe = safeUrl(href);
+  if (safe === undefined) return <a {...rest} />;
+  return Component ? <Component {...rest} href={safe} /> : <a {...rest} href={safe} />;
 }

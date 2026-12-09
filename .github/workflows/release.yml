@@ -49,6 +49,9 @@ jobs:
       - name: Refuse forks and renamed repositories
         run: test "$GITHUB_REPOSITORY" = "chouket-be/weave"
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # This job never pushes; the persisted token would only sit in the checkout.
+          persist-credentials: false
       # No registry-url and no NODE_AUTH_TOKEN: npm authenticates with the OIDC token of this job.
       # No cache either, so a poisoned cache cannot reach the published archives.
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0

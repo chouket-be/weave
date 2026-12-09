@@ -60,6 +60,10 @@ try {
   await server.close();
 }
 
+// The theme script the HTML entries load before the first paint (`/docs/theme.js`); Vite leaves
+// classic script sources alone, so the file is copied next to the built pages.
+await cp(new URL("../apps/docs/theme.js", import.meta.url), join(outDir, "theme.js"));
+
 // The Weave signatures shown and linked by the Weave UI guide.
 await cp(
   new URL("../packages/brand/weave/", import.meta.url),

@@ -555,5 +555,8 @@ export declare function LinkProvider({ component, children }: {
     component: HostLinkComponent;
     children: ReactNode;
 }): import("react").JSX.Element;
-/** A link rendered with the host's link component, or with `<a>` when no `LinkProvider` is above it. */
+/**
+ * A link rendered with the host's link component, or with `<a>` when no `LinkProvider` is above it.
+ * An unsafe target (such as `javascript:`) renders without an `href`, so it does not navigate.
+ */
 export declare function HostLink(props: HostLinkProps): import("react").JSX.Element;

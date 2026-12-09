@@ -23,6 +23,12 @@ const sessionCookie = "weave_session";
 export const sessionIdle = 12 * 60 * 60 * 1000;
 /** A session ends this long after sign-in, even when it stays in use (milliseconds). */
 export const sessionLifetime = 7 * 24 * 60 * 60 * 1000;
+/** Wrong sign-in attempts per remote address allowed in a window before the server answers 429. */
+const signInFailureLimit = 10;
+/** The window of refused sign-in attempts, in milliseconds. */
+const signInFailureWindow = 10 * 60 * 1000;
+/** A wrong token always costs this long, so attempts cannot be told apart by timing. */
+const signInFailureDelay = 250;
 /** @type {Record<string, string>} */
 const contentTypes = {
   ".html": "text/html; charset=utf-8",
@@ -59,6 +65,7 @@ const sha256 = (text) => createHash("sha256").update(text).digest();
  * @property {number} [port] Port to listen on; `0` picks a free port.
  * @property {string} [clientDir] Folder of the browser client; the package's built client (`dist/client`) by default.
  * @property {() => number} [now] The clock, in milliseconds; `Date.now` by default. Tests move it forward.
+ * @property {boolean} [trustProxy] Trust the HTTPS edge's `X-Forwarded-Proto` header to mark the session cookie `Secure`; `false` by default, so a client header never sets it.
  */
 
 /**
@@ -80,6 +87,7 @@ export async function startServer({
   port = 0,
   clientDir = builtClient(),
   now = Date.now,
+  trustProxy = false,
 }) {
   if (typeof token !== "string" || token.length < minimumToken) {
     throw Error(`The token (WEAVE_TOKEN) must be at least ${minimumToken} characters long.`);
@@ -97,6 +105,8 @@ export async function startServer({
   const sessions = new Map();
   /** @param {string} id */
   const sessionKey = (id) => sha256(id).toString("hex");
+  /** Wrong sign-ins by remote address: `{ count, reset }`. */
+  const signInFailures = new Map();
 
   const store = openStore(dataFile);
   try {
@@ -264,18 +274,29 @@ export async function startServer({
     if (method === "POST" && path === "/api/session") {
       const body = await readJson(request);
       const candidate = body && typeof body === "object" && "token" in body ? body.token : undefined;
-      if (typeof candidate !== "string" || !isToken(candidate)) throw new HttpError(401, "Wrong token.");
+      if (typeof candidate !== "string" || !isToken(candidate)) {
+        const address = request.socket.remoteAddress ?? "";
+        const time = now();
+        let entry = signInFailures.get(address);
+        if (!entry || time >= entry.reset) entry = { count: 0, reset: time + signInFailureWindow };
+        entry.count += 1;
+        signInFailures.set(address, entry);
+        if (entry.count > signInFailureLimit) throw new HttpError(429, "Too many sign-in attempts.");
+        await new Promise((done) => setTimeout(done, signInFailureDelay));
+        throw new HttpError(401, "Wrong token.");
+      }
+      signInFailures.delete(request.socket.remoteAddress ?? "");
       const id = randomBytes(32).toString("base64url");
       const time = now();
       sessions.set(sessionKey(id), { created: time, used: time });
-      response.setHeader("Set-Cookie", `${cookie(id, request)}; Max-Age=${sessionLifetime / 1000}`);
+      response.setHeader("Set-Cookie", `${cookie(id, request, trustProxy)}; Max-Age=${sessionLifetime / 1000}`);
       return sendJson(request, response, 204);
     }
     if (!authenticated(request)) throw new HttpError(401, "Sign in first.");
 
     if (path === "/api/session" && method === "DELETE") {
       for (const id of sessionIds(request)) sessions.delete(sessionKey(id));
-      response.setHeader("Set-Cookie", cookie("", request) + "; Max-Age=0");
+      response.setHeader("Set-Cookie", cookie("", request, trustProxy) + "; Max-Age=0");
       return sendJson(request, response, 204);
     }
     if (path === "/api/project" && method === "GET") {
@@ -320,6 +341,10 @@ export async function startServer({
   const server = createServer((request, response) => {
     response.setHeader("X-Content-Type-Options", "nosniff");
     response.setHeader("Referrer-Policy", "no-referrer");
+    // A <meta> policy cannot set frame-ancestors, so framing is refused here.
+    response.setHeader("X-Frame-Options", "DENY");
+    response.setHeader("Cross-Origin-Opener-Policy", "same-origin");
+    response.setHeader("Cross-Origin-Resource-Policy", "same-origin");
     const target = request.url ?? "";
     const path = target.split("?", 1)[0];
     const isApi = path === "/api" || path.startsWith("/api/");
@@ -391,9 +416,15 @@ function sessionIds(request) {
   return ids;
 }
 
-/** The session cookie; `Secure` when the request reached the HTTPS edge. @param {string} value @param {import("node:http").IncomingMessage} request */
-function cookie(value, request) {
-  const forwarded = String(request.headers["x-forwarded-proto"] ?? "").split(",", 1)[0].trim().toLowerCase();
+/**
+ * The session cookie; `Secure` when a trusted HTTPS edge reported the request over HTTPS.
+ * Without `trustProxy`, the client-suppliable `X-Forwarded-Proto` header is ignored.
+ * @param {string} value
+ * @param {import("node:http").IncomingMessage} request
+ * @param {boolean} trustProxy
+ */
+function cookie(value, request, trustProxy) {
+  const forwarded = trustProxy ? String(request.headers["x-forwarded-proto"] ?? "").split(",", 1)[0].trim().toLowerCase() : "";
   return `${sessionCookie}=${value}; HttpOnly; SameSite=Strict; Path=/${forwarded === "https" ? "; Secure" : ""}`;
 }
 
