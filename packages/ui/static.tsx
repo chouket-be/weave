@@ -135,6 +135,40 @@ export function FieldError({ className, ...props }: ComponentProps<"p">) {
   return <p className={classes("ck-ui-field-error", className)} {...props} />;
 }
 
+/**
+ * What a confirmed change will do, one row per effect, placed in a `Dialog` or `Confirm` before its actions. Name the
+ * list with `label` when the dialog's heading does not say what it holds.
+ */
+export function ConfirmList({
+  label,
+  children,
+}: {
+  label?: string;
+  children: ReactNode;
+}) {
+  return (
+    <ul className="ck-ui-confirm-list" aria-label={label}>
+      {children}
+    </ul>
+  );
+}
+
+/** One effect of a change: a short bold label (“Access”), then an optional muted explanation. */
+export function ConfirmItem({
+  label,
+  children,
+}: {
+  label: ReactNode;
+  children?: ReactNode;
+}) {
+  return (
+    <li className="ck-ui-confirm-list__item">
+      <strong>{label}</strong>
+      {children && <span>{children}</span>}
+    </li>
+  );
+}
+
 export function Checkbox({
   label,
   className,

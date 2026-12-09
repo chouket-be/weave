@@ -93,8 +93,41 @@
   gap: var(--ck-space-2);
 }
 
-.ck-ui .ck-ui-dialog__actions > button {
+.ck-ui .ck-ui-dialog__actions > :is(button, a) {
   min-inline-size: 0;
+}
+
+/* A link drawn as a button (a Confirm action with href). */
+.ck-ui a.ck-ui-button {
+  text-decoration: none;
+}
+
+/* What a confirmed change will do: tinted rows, a bold label over a muted explanation. */
+.ck-ui .ck-ui-confirm-list {
+  display: grid;
+  gap: var(--ck-space-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ck-ui .ck-ui-confirm-list__item {
+  display: grid;
+  gap: 2px;
+  padding: var(--ck-space-2) var(--ck-space-3);
+  border-radius: var(--ck-radius-sm);
+  background: var(--ck-surface-soft);
+  overflow-wrap: anywhere;
+}
+
+.ck-ui .ck-ui-confirm-list__item > strong {
+  color: var(--ck-text);
+  font-weight: 650;
+}
+
+.ck-ui .ck-ui-confirm-list__item > span {
+  color: var(--ck-text-muted);
+  font-size: var(--ck-font-size-sm);
 }
 
 .ck-ui .ck-ui-field {

@@ -38,6 +38,19 @@ export declare function Textarea({ className, ...props }: ComponentProps<"textar
 export declare function Label({ className, ...props }: ComponentProps<"label">): React.JSX.Element;
 export declare function FieldHelp({ className, ...props }: ComponentProps<"p">): React.JSX.Element;
 export declare function FieldError({ className, ...props }: ComponentProps<"p">): React.JSX.Element;
+/**
+ * What a confirmed change will do, one row per effect, placed in a `Dialog` or `Confirm` before its actions. Name the
+ * list with `label` when the dialog's heading does not say what it holds.
+ */
+export declare function ConfirmList({ label, children, }: {
+    label?: string;
+    children: ReactNode;
+}): React.JSX.Element;
+/** One effect of a change: a short bold label (“Access”), then an optional muted explanation. */
+export declare function ConfirmItem({ label, children, }: {
+    label: ReactNode;
+    children?: ReactNode;
+}): React.JSX.Element;
 export declare function Checkbox({ label, className, ...props }: Omit<ComponentProps<"input">, "type"> & {
     label: ReactNode;
 }): React.JSX.Element;
@@ -442,13 +455,22 @@ type DialogProps = {
     actions?: ReactNode;
 };
 export declare function Dialog({ open, heading, description, onDismiss, children, actions, }: DialogProps): React.JSX.Element;
+/** A choice of `Confirm`: a button that runs `onSelect`, or with `href` a link that leads elsewhere first. */
 type ConfirmAction<Tone> = {
     label: string;
-    onSelect: () => void;
     tone?: Tone;
-};
-export declare function Confirm({ cancelLabel, action, alternative, pending, onDismiss, ...props }: Omit<DialogProps, "actions"> & {
+} & ({
+    onSelect: () => void;
+    href?: undefined;
+} | {
+    href: string;
+    onSelect?: () => void;
+});
+export declare function Confirm({ cancelLabel, cancelTone, action, alternative, pending, onDismiss, ...props }: Omit<DialogProps, "actions"> & {
     cancelLabel: string;
+    /** `outline` gives the cancel button a border, when the other actions are links or quiet. */
+    cancelTone?: "ghost" | "outline";
+    /** The main action: a button, or with `href` a link (“Open the related record first”). */
     action: ConfirmAction<"primary" | "danger">;
     alternative?: ConfirmAction<"secondary" | "danger">;
     pending?: boolean;

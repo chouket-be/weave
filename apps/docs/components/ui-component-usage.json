@@ -24,7 +24,13 @@
     "en": "Show code or commands with indentation preserved. Label blocks that need an accessible name."
   },
   "Confirm": {
-    "en": "Ask for confirmation before archiving, deleting or discarding edits. Keep the dialog open during the action and show any error inside it."
+    "en": "Ask for confirmation before archiving, deleting or discarding edits. Keep the dialog open during the action and show any error inside it. Give the main action an href when the person must go elsewhere first, and cancelTone=outline when the other actions are quiet."
+  },
+  "ConfirmItem": {
+    "en": "Name one effect of a confirmed change with a short bold label, and add a muted explanation as children when it helps."
+  },
+  "ConfirmList": {
+    "en": "List what a confirmed change will do, one ConfirmItem per effect, in a Dialog or Confirm before its actions."
   },
   "ContentList": {
     "en": "Present guidelines or steps. Set ordered when the sequence matters."

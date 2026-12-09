@@ -4,6 +4,8 @@ import {
   Button,
   Checkbox,
   Confirm,
+  ConfirmItem,
+  ConfirmList,
   Dialog,
   EmptyState,
   Field,
@@ -106,7 +108,9 @@ function SwitchSpecimens() {
 function Specimens() {
   const [view, setView] = useState<(typeof views)[number]>("Interface");
   const [reply, setReply] = useState("");
-  const [dialog, setDialog] = useState<"details" | "confirm" | null>(null);
+  const [dialog, setDialog] = useState<
+    "details" | "confirm" | "access" | "blocked" | null
+  >(null);
   return (
     <>
       <header>
@@ -182,6 +186,8 @@ function Specimens() {
             View draft
           </Button>
           <Button onClick={() => setDialog("confirm")}>Close draft</Button>
+          <Button onClick={() => setDialog("access")}>Remove access</Button>
+          <Button onClick={() => setDialog("blocked")}>Delete property</Button>
         </div>
         <p className="danger-links">
           <Link tone="danger" href="#dialog-heading">
@@ -222,6 +228,41 @@ function Specimens() {
               setReply("Draft saved.");
               setDialog(null);
             },
+          }}
+        />
+        <Confirm
+          open={dialog === "access"}
+          heading="Remove Camille Laurent's access?"
+          onDismiss={() => setDialog(null)}
+          cancelLabel="Keep access"
+          cancelTone="outline"
+          action={{
+            label: "Remove access",
+            tone: "danger",
+            onSelect: () => setDialog(null),
+          }}
+        >
+          <ConfirmList label="What changes">
+            <ConfirmItem label="Access">
+              Removed from the two modules they use
+            </ConfirmItem>
+            <ConfirmItem label="Their history">
+              Kept, without their name
+            </ConfirmItem>
+            <ConfirmItem label="Open requests reassigned to you" />
+          </ConfirmList>
+        </Confirm>
+        <Confirm
+          open={dialog === "blocked"}
+          heading="Delete the property?"
+          description="Two bookings still use it. Move them before deleting it."
+          onDismiss={() => setDialog(null)}
+          cancelLabel="Cancel"
+          cancelTone="outline"
+          action={{
+            label: "Open the bookings",
+            href: "#records-heading",
+            onSelect: () => setDialog(null),
           }}
         />
       </section>

@@ -11,6 +11,7 @@ import React, {
   type ReactNode,
 } from "react";
 import { classes, groupLinks, type DocumentBrand, type DocumentLink, type Tone } from "./internal.ts";
+import { HostLink } from "./link-context.tsx";
 import {
   Button,
   DocumentHeader,
@@ -75,14 +76,53 @@ export function Dialog({
   );
 }
 
+/** A choice of `Confirm`: a button that runs `onSelect`, or with `href` a link that leads elsewhere first. */
 type ConfirmAction<Tone> = {
   label: string;
-  onSelect: () => void;
   tone?: Tone;
-};
+} & (
+  | { onSelect: () => void; href?: undefined }
+  | { href: string; onSelect?: () => void }
+);
+
+function ConfirmChoice<T extends string>({
+  choice,
+  tone,
+  pending,
+}: {
+  choice: ConfirmAction<T>;
+  tone?: T;
+  pending: boolean;
+}) {
+  if (choice.href === undefined)
+    return (
+      <Button
+        tone={tone as ComponentProps<typeof Button>["tone"]}
+        aria-disabled={pending}
+        onClick={pending ? undefined : choice.onSelect}
+      >
+        {choice.label}
+      </Button>
+    );
+  return (
+    <HostLink
+      className="ck-ui-button"
+      data-tone={tone}
+      href={choice.href}
+      aria-disabled={pending || undefined}
+      onClick={(event) => {
+        if (pending) event.preventDefault();
+        else choice.onSelect?.();
+      }}
+    >
+      {choice.label}
+    </HostLink>
+  );
+}
 
 export function Confirm({
   cancelLabel,
+  cancelTone = "ghost",
   action,
   alternative,
   pending = false,
@@ -90,6 +130,9 @@ export function Confirm({
   ...props
 }: Omit<DialogProps, "actions"> & {
   cancelLabel: string;
+  /** `outline` gives the cancel button a border, when the other actions are links or quiet. */
+  cancelTone?: "ghost" | "outline";
+  /** The main action: a button, or with `href` a link (“Open the related record first”). */
   action: ConfirmAction<"primary" | "danger">;
   alternative?: ConfirmAction<"secondary" | "danger">;
   pending?: boolean;
@@ -103,25 +146,21 @@ export function Confirm({
       onDismiss={dismiss}
       actions={
         <>
-          <Button tone="ghost" aria-disabled={pending} onClick={dismiss}>
+          <Button tone={cancelTone} aria-disabled={pending} onClick={dismiss}>
             {cancelLabel}
           </Button>
           {alternative && (
-            <Button
+            <ConfirmChoice
+              choice={alternative}
               tone={alternative.tone}
-              aria-disabled={pending}
-              onClick={pending ? undefined : alternative.onSelect}
-            >
-              {alternative.label}
-            </Button>
+              pending={pending}
+            />
           )}
-          <Button
+          <ConfirmChoice
+            choice={action}
             tone={action.tone ?? "primary"}
-            aria-disabled={pending}
-            onClick={pending ? undefined : action.onSelect}
-          >
-            {action.label}
-          </Button>
+            pending={pending}
+          />
         </>
       }
     />
