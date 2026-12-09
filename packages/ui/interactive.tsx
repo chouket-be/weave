@@ -351,7 +351,20 @@ export type Suggestion = {
   id: string;
   label: string;
   description?: string;
+  /** What leads the option, such as a person's Avatar or an Icon. Decorative: the label names the option. */
+  lead?: ReactNode;
 };
+
+function SuggestionText({ label, description }: Suggestion) {
+  return (
+    <>
+      <span>{label}</span>
+      {description && (
+        <span className="ck-ui-suggestion__description">{description}</span>
+      )}
+    </>
+  );
+}
 
 export function SuggestionField<T extends Suggestion>({
   label,
@@ -499,14 +512,19 @@ export function SuggestionField<T extends Suggestion>({
                 role="option"
                 aria-selected={index === activeIndex}
                 className="ck-ui-suggestion__option"
+                data-lead={item.lead ? "" : undefined}
                 onMouseDown={(event) => event.preventDefault()}
                 onClick={() => select(item)}
               >
-                <span>{item.label}</span>
-                {item.description && (
-                  <span className="ck-ui-suggestion__description">
-                    {item.description}
-                  </span>
+                {item.lead ? (
+                  <>
+                    {item.lead}
+                    <span className="ck-ui-suggestion__text">
+                      <SuggestionText {...item} />
+                    </span>
+                  </>
+                ) : (
+                  <SuggestionText {...item} />
                 )}
               </li>
             ))}

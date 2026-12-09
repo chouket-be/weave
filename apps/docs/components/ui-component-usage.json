@@ -51,13 +51,13 @@
     "en": "Say in one muted line, inside a dashed frame, that a list, a first visit or a search has nothing to show. Give the line as heading or as children, and the action people need at that point as actions."
   },
   "Field": {
-    "en": "Associate a simple label with a nested control. Use a separate Label when the field needs associated help or an error. Use inline to place the label beside the field."
+    "en": "Associate a label with a nested control. Give help or error with the control's id: Field shows them under the control and wires aria-describedby, and aria-invalid for an error. Use inline to place the label beside the field."
   },
   "FieldError": {
-    "en": "Explain how to correct a value. Reference its id with aria-describedby and use aria-invalid on the field."
+    "en": "Explain how to correct a value. Prefer Field's error prop; used alone, reference its id with aria-describedby and use aria-invalid on the field."
   },
   "FieldHelp": {
-    "en": "Describe the expected format or the purpose of the data. Associate its id with the control using aria-describedby."
+    "en": "Describe the expected format or the purpose of the data. Prefer Field's help prop; used alone, associate its id with the control using aria-describedby."
   },
   "FileField": {
     "en": "Attach a file with a localizable field name and picker label. Read files through onChange or FormData. Native attributes include accept and multiple."
@@ -180,7 +180,7 @@
     "en": "Show a business status on a list row or record. Spell out the state in the badge."
   },
   "SuggestionField": {
-    "en": "Suggest search results below a text input. Supply available suggestions with stable IDs. Use the arrow keys to browse, Enter to choose and Escape to close the list."
+    "en": "Suggest search results below a text input. Supply available suggestions with stable IDs. Use the arrow keys to browse, Enter to choose and Escape to close the list. Give a suggestion a lead, such as an Avatar, to show it before the label."
   },
   "Switch": {
     "en": "Toggle a setting, permission or preference. Keep the label stable and set pending while saving."

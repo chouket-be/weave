@@ -127,6 +127,13 @@
   font: 400 var(--ck-font-size-sm)/1.5 var(--ck-font-sans);
 }
 
+/* A touch screen gets 16 px text in fields: Safari on iOS zooms the page into a smaller field and stays zoomed. */
+@media (pointer: coarse) {
+  .ck-ui .ck-ui-input {
+    font-size: max(16px, var(--ck-font-size-sm));
+  }
+}
+
 .ck-ui .ck-ui-input::placeholder {
   color: var(--ck-text-muted);
 }
@@ -733,6 +740,13 @@
   color: var(--ck-status-danger);
 }
 
+/* A Field with its help or error under the control. */
+.ck-ui .ck-ui-field-group {
+  display: grid;
+  gap: var(--ck-space-1);
+  min-inline-size: 0;
+}
+
 .ck-ui .ck-ui-actions {
   display: flex;
   flex-wrap: wrap;
@@ -1314,6 +1328,18 @@
   color: var(--ck-text);
   overflow-wrap: anywhere;
   cursor: pointer;
+}
+
+/* An option led by an avatar or an icon: the lead, then the label over its description. */
+.ck-ui .ck-ui-suggestion__option[data-lead] {
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  column-gap: var(--ck-space-2);
+}
+
+.ck-ui .ck-ui-suggestion__text {
+  display: grid;
+  min-inline-size: 0;
 }
 
 .ck-ui .ck-ui-suggestion__option:hover,

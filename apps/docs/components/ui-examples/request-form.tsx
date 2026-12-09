@@ -1,11 +1,13 @@
 import React, { useState } from "react";
 import {
   ActionBar,
+  Avatar,
   Button,
   Field,
   FileField,
   Form,
   FormGrid,
+  initialsOf,
   Input,
   SuggestionField,
 } from "@chouket/weave-ui/components";
@@ -15,6 +17,7 @@ const labels = {
     contact: "Related contact",
     noResults: "No contacts found.",
     date: "Follow-up date",
+    dateHelp: "Leave it empty for no reminder.",
     attachments: "Attachments",
     choose: "Choose files",
     reset: "Reset form",
@@ -25,7 +28,10 @@ const contacts = [
   { id: "lou", label: "Lou Martin", description: "lou@example.invalid" },
   { id: "noor", label: "Noor Simon", description: "noor@example.invalid" },
   { id: "sam", label: "Sam Nolan", description: "sam@example.invalid" },
-];
+].map((contact) => ({
+  ...contact,
+  lead: <Avatar initials={initialsOf(contact.label)} />,
+}));
 
 export function RequestForm({
   language = "en",
@@ -65,7 +71,7 @@ export function RequestForm({
           }}
         />
         <Input type="hidden" name="contact" value={contact} />
-        <Field label={text.date}>
+        <Field label={text.date} id="followup" help={text.dateHelp}>
           <Input name="followup" type="date" />
         </Field>
         <FileField

@@ -4,12 +4,29 @@ import { type DocumentBrand, type Tone } from "./internal.ts";
 export declare function Button({ tone, type, className, ...props }: ComponentProps<"button"> & {
     tone?: "primary" | "secondary" | "outline" | "ghost" | "danger" | "danger-fill";
 }): React.JSX.Element;
-export declare function Field({ label, children, className, inline, }: {
+type FieldProps = {
     label: ReactNode;
+    /** The control: one `Input`, `Select`, `Textarea` or native control. */
     children: ReactNode;
     className?: string;
     inline?: boolean;
-}): React.JSX.Element;
+} & ({
+    help?: undefined;
+    error?: undefined;
+    id?: string;
+} | {
+    /** A line of help under the control, which the control is described by. */
+    help?: ReactNode;
+    /** The error under the control: the control is described by it and marked invalid. */
+    error?: ReactNode;
+    /** The control's id. Its help and error take `${id}-help` and `${id}-error`. */
+    id: string;
+});
+/**
+ * A label around its control. With `help` or `error` (and the control's `id`), the lines go under the control and
+ * Field ties them to it with `aria-describedby`, and `aria-invalid` when there is an error.
+ */
+export declare function Field({ label, children, className, inline, help, error, id, }: FieldProps): React.JSX.Element;
 export declare function Input({ className, ...props }: ComponentProps<"input">): React.JSX.Element;
 export declare function Select({ className, options, children, ...props }: ComponentProps<"select"> & {
     options?: readonly {
@@ -498,6 +515,8 @@ export type Suggestion = {
     id: string;
     label: string;
     description?: string;
+    /** What leads the option, such as a person's Avatar or an Icon. Decorative: the label names the option. */
+    lead?: ReactNode;
 };
 export declare function SuggestionField<T extends Suggestion>({ label, value, suggestions, onValueChange, onSelect, emptyMessage, id, disabled, name, placeholder, required, "aria-describedby": describedBy, "aria-invalid": invalid, }: {
     label: string;

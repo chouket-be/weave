@@ -25,25 +25,72 @@ export function Button({
   );
 }
 
+type FieldProps = {
+  label: ReactNode;
+  /** The control: one `Input`, `Select`, `Textarea` or native control. */
+  children: ReactNode;
+  className?: string;
+  inline?: boolean;
+} & (
+  | { help?: undefined; error?: undefined; id?: string }
+  | {
+      /** A line of help under the control, which the control is described by. */
+      help?: ReactNode;
+      /** The error under the control: the control is described by it and marked invalid. */
+      error?: ReactNode;
+      /** The control's id. Its help and error take `${id}-help` and `${id}-error`. */
+      id: string;
+    }
+);
+
+/**
+ * A label around its control. With `help` or `error` (and the control's `id`), the lines go under the control and
+ * Field ties them to it with `aria-describedby`, and `aria-invalid` when there is an error.
+ */
 export function Field({
   label,
   children,
   className,
   inline = false,
-}: {
-  label: ReactNode;
-  children: ReactNode;
-  className?: string;
-  inline?: boolean;
-}) {
-  return (
+  help,
+  error,
+  id,
+}: FieldProps) {
+  const helpId = help ? id + "-help" : undefined;
+  const errorId = error ? id + "-error" : undefined;
+  const control =
+    id && React.isValidElement<Record<string, unknown>>(children)
+      ? React.cloneElement(children, {
+          id,
+          ...((helpId || errorId) && {
+            "aria-describedby": [
+              children.props["aria-describedby"],
+              helpId,
+              errorId,
+            ]
+              .filter(Boolean)
+              .join(" "),
+          }),
+          ...(errorId && { "aria-invalid": true }),
+        })
+      : children;
+  const field = (
     <label
       className={classes("ck-ui-field", className)}
       data-inline={inline || undefined}
     >
       <span>{label}</span>
-      {children}
+      {control}
     </label>
+  );
+  return helpId || errorId ? (
+    <div className="ck-ui-field-group">
+      {field}
+      {help && <FieldHelp id={helpId}>{help}</FieldHelp>}
+      {error && <FieldError id={errorId}>{error}</FieldError>}
+    </div>
+  ) : (
+    field
   );
 }
 

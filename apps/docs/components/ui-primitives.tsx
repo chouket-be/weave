@@ -138,17 +138,14 @@ function Specimens() {
           <Field label="Title">
             <Input defaultValue="Your request" required />
           </Field>
-          <Field label="Email address">
-            <Input
-              type="email"
-              placeholder="camille@example.invalid"
-              aria-invalid="true"
-              aria-describedby="email-error"
-            />
+          <Field
+            label="Email address"
+            id="reply-email"
+            help="We reply to this address."
+            error="Check the reply address."
+          >
+            <Input type="email" placeholder="camille@example.invalid" />
           </Field>
-          <Notice tone="danger" id="email-error">
-            Check the reply address.
-          </Notice>
           <Field label="Time slot">
             <Select defaultValue="morning">
               <option value="morning">Morning</option>
