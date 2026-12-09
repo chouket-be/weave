@@ -1,0 +1,7 @@
+# Security-sensitive paths require the owner's review once branch protection enforces it.
+* @UnPtitBelge
+
+/.github/workflows/ @UnPtitBelge
+/packages/server/ @UnPtitBelge
+/apps/docs/public-root/ @UnPtitBelge
+SECURITY.md @UnPtitBelge

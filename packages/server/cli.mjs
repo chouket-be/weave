@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 // weave-server --project <weave.json> [--data <file>] [--host <address>] [--port <n>]
 // The token comes from WEAVE_TOKEN, never from the command line (it would show in the process list).
+// WEAVE_TRUST_PROXY=1 trusts the HTTPS edge's X-Forwarded-Proto to mark the session cookie Secure.
 import { resolve } from "node:path";
 import { parseArgs } from "node:util";
 import { startServer } from "./server.mjs";
@@ -26,6 +27,7 @@ try {
     token: process.env.WEAVE_TOKEN ?? "",
     host: values.host,
     port,
+    trustProxy: /^(1|true|yes)$/i.test(process.env.WEAVE_TRUST_PROXY ?? ""),
   });
   console.log(`Weave server: ${server.url}`);
   const stop = () => {

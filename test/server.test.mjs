@@ -34,7 +34,8 @@ async function workspace(t, template = "bookings") {
   await writeFile(join(dir, "package.json"), '{ "secret": "outside the client folder" }\n');
   const running = [];
   t.after(async () => {
-    for (const server of running) await server.close();
+    // Copy: closing a server removes it from `running`, which would skip the next one.
+    for (const server of [...running]) await server.close();
     await rm(dir, { recursive: true, force: true });
   });
   const start = async (options = {}) => {
@@ -144,7 +145,8 @@ test("every API route refuses without credentials", async (t) => {
 
 test("a token signs in and the session reaches the API", async (t) => {
   const { start } = await workspace(t);
-  const { url } = await start();
+  // A trusted edge: this server marks the cookie Secure on X-Forwarded-Proto: https.
+  const { url } = await start({ trustProxy: true });
 
   const wrong = await fetch(`${url}/api/session`, {
     method: "POST",
@@ -166,9 +168,14 @@ test("a token signs in and the session reaches the API", async (t) => {
   assert.equal(project.status, 200);
   assert.equal((await project.json()).name, "Bookings");
 
+  // A trusted edge's X-Forwarded-Proto marks the cookie Secure.
   const secure = await signIn(url, { "X-Forwarded-Proto": "https" });
   assert.ok(secure.cookie.split(";").map((part) => part.trim()).includes("Secure"));
   assert.notEqual(secure.session, session);
+  // Without trustProxy, a client-supplied X-Forwarded-Proto changes nothing.
+  const { url: untrustedUrl } = await start();
+  const untrusted = await signIn(untrustedUrl, { "X-Forwarded-Proto": "https" });
+  assert.ok(!untrusted.cookie.split(";").map((part) => part.trim()).includes("Secure"));
 
   const byBearer = await fetch(`${url}/api/project`, { headers: bearer });
   assert.equal(byBearer.status, 200);
@@ -182,6 +189,53 @@ test("a token signs in and the session reaches the API", async (t) => {
   assert.equal(after.status, 401);
   const other = await fetch(`${url}/api/project`, { headers: { Cookie: secure.session } });
   assert.equal(other.status, 200, "signing out ends only that session");
+});
+
+test("wrong sign-ins are throttled and every response carries framing headers", async (t) => {
+  const { start } = await workspace(t);
+  const { url } = await start();
+  for (let attempt = 1; attempt <= 10; attempt++) {
+    const response = await fetch(`${url}/api/session`, {
+      method: "POST",
+      headers: json,
+      body: JSON.stringify({ token: randomBytes(30).toString("base64url") }),
+    });
+    assert.equal(response.status, 401, `attempt ${attempt}`);
+  }
+  const refused = await fetch(`${url}/api/session`, {
+    method: "POST",
+    headers: json,
+    body: JSON.stringify({ token: randomBytes(30).toString("base64url") }),
+  });
+  assert.equal(refused.status, 429);
+  // The right token still signs in: the throttle slows guessing, it does not lock out.
+  const { cookie } = await signIn(url);
+  assert.match(cookie, /^weave_session=/);
+
+  for (const path of ["/", "/api/project"]) {
+    const response = await fetch(url + path);
+    assert.equal(response.headers.get("x-frame-options"), "DENY", path);
+    assert.equal(response.headers.get("cross-origin-opener-policy"), "same-origin", path);
+    assert.equal(response.headers.get("cross-origin-resource-policy"), "same-origin", path);
+  }
+  // The client pages carry a CSP header (the <meta> policy cannot set frame-ancestors); API answers do not need one.
+  const page = await fetch(url + "/");
+  assert.match(page.headers.get("content-security-policy") ?? "", /frame-ancestors 'none'/);
+  const api = await fetch(url + "/api/project");
+  assert.equal(api.headers.get("content-security-policy"), null);
+});
+
+test("wrong bearer tokens are throttled like wrong sign-in tokens", async (t) => {
+  const { start } = await workspace(t);
+  const { url } = await start();
+  const wrong = { Authorization: `Bearer ${randomBytes(30).toString("base64url")}` };
+  // The failure is counted before its delay, so concurrent attempts all register at once.
+  const responses = await Promise.all(Array.from({ length: 101 }, () => fetch(`${url}/api/project`, { headers: wrong })));
+  const statuses = responses.map((response) => response.status);
+  assert.equal(statuses.filter((status) => status === 429).length, 1, "exactly the 101st attempt is refused");
+  assert.equal(statuses.filter((status) => status === 401).length, 100);
+  const right = await fetch(`${url}/api/project`, { headers: bearer });
+  assert.equal(right.status, 200, "the right token is never locked out");
 });
 
 const minute = 60 * 1000;

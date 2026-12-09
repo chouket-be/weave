@@ -3,8 +3,17 @@ dist/
 dist-site/
 .site/
 .env
+.env.*
+!.env.example
 artifacts/
 core
+*.sqlite
+*.sqlite-wal
+*.sqlite-shm
+*.sqlite-journal
+*.db
+.dev.vars
+.dev.vars.*
 !packages/tokens/dist/
 test-results/
 playwright-report/
@@ -12,3 +21,5 @@ playwright-report/
 
 # Plans and specs live outside this repository.
 docs/superpowers/
+design-review/
+.superpowers/

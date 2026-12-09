@@ -18,9 +18,11 @@ WEAVE_TOKEN="a secret of at least 32 characters" npx @chouket/weave-server --pro
 | `--host <address>` | `127.0.0.1`. |
 | `--port <n>` | `4310`. |
 
-Set `WEAVE_TOKEN` (at least 32 characters); the server refuses to start without it. Open the printed address and sign in with the token. **Sign out** ends a session. Otherwise a session ends after 12 hours without a request, 7 days after sign-in even when it stays in use, or when the server restarts, since sessions are kept in memory. The session cookie lasts 7 days, so closing the browser does not sign out. A `<meta>` tag in the client page sets a strict policy: `default-src 'self'`, `style-src 'self' 'unsafe-inline'`, `connect-src 'self'`, `object-src 'none'` and `base-uri 'none'`.
+Set `WEAVE_TOKEN` (at least 32 characters); the server refuses to start without it. Set `WEAVE_TRUST_PROXY=1` when an HTTPS edge in front of the server overwrites `X-Forwarded-Proto`: the session cookie is then marked `Secure` for the requests the edge reports as HTTPS. Without it, the header from any client is ignored. Open the printed address and sign in with the token.
 
-The server listens on `127.0.0.1` unless told otherwise. Put an HTTPS edge in front of it before exposing it beyond the machine; it marks the session cookie `Secure` when that edge sends `X-Forwarded-Proto: https`.
+A wrong sign-in or a wrong bearer token always costs the same short delay. Past 10 wrong sign-ins or 100 wrong bearer tokens from one address in 10 minutes, the server answers 429 until the window passes; the right token always works. **Sign out** ends a session. Otherwise a session ends after 12 hours without a request, 7 days after sign-in even when it stays in use, or when the server restarts, since sessions are kept in memory. The session cookie lasts 7 days, so closing the browser does not sign out. A `<meta>` tag in the client page sets a strict policy: `default-src 'self'`, `style-src 'self' 'unsafe-inline'`, `connect-src 'self'`, `object-src 'none'` and `base-uri 'none'`.
+
+The server listens on `127.0.0.1` unless told otherwise. Put an HTTPS edge in front of it before exposing it beyond the machine, and set `WEAVE_TRUST_PROXY=1` so that edge's `X-Forwarded-Proto: https` marks the session cookie `Secure`.
 
 The server runs no project code: list, browse, record, related and entry blocks read and write records, but form blocks (flows and actions) do not run, so a form ends on its failure feedback.
 

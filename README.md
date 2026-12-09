@@ -8,7 +8,7 @@ Weave is Chouket's framework for building simple business applications and pages
 - **Weave brand** (`@chouket/weave-brand`): the Chouket and Weave logos and app icons.
 - **Weave server** (`@chouket/weave-server`): runs one project with its records, kept in SQLite, behind a token.
 
-Weave is in **alpha**: versions are `0.x`, and a minor version may break the API. The documentation is at <https://weave.chouket.be/docs/>.
+Weave is in **alpha**: versions are `0.x`, and a minor version may break the API. The documentation is at <https://weave.chouket.be/docs/>. To report a vulnerability, see [SECURITY.md](SECURITY.md).
 
 ## Install
 

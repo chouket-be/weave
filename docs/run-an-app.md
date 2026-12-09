@@ -61,7 +61,9 @@ The server listens on `127.0.0.1`, so only the machine itself reaches it. To ser
 WEAVE_TOKEN="a secret of at least 32 characters" npx @chouket/weave-server --project weave.json --host 10.0.0.12
 ```
 
-The server does not speak HTTPS. Before exposing it beyond a network you trust, put an HTTPS edge (a reverse proxy) in front of it. That edge is the host's job. When it sends `X-Forwarded-Proto: https`, the server marks the session cookie `Secure`.
+The server does not speak HTTPS. Before exposing it beyond a network you trust, put an HTTPS edge (a reverse proxy) in front of it; that edge is the host's job. The server never reads the forwarded-proto header from a client: set `WEAVE_TRUST_PROXY=1` (or pass `trustProxy: true`) once the edge overwrites it, and a request the edge reports as HTTPS then gets a session cookie marked `Secure`.
+
+A wrong sign-in or a wrong bearer token always costs the same short delay. Past 10 wrong sign-ins or 100 wrong bearer tokens from one address in 10 minutes, the server answers 429 until the window passes; the right token always works.
 
 ## Change the model
 
