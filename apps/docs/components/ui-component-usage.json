@@ -65,6 +65,9 @@
   "FilterBar": {
     "en": "Filter a list with links to module views and optional counts. Set current on the active filter. The bar scrolls horizontally on mobile."
   },
+  "FilterChips": {
+    "en": "Narrow a list in the same screen with toggle buttons and optional counts. Put the value that shows everything first. The parent supplies the value and handles onChange; use FilterBar when each filter has its own URL."
+  },
   "Form": {
     "en": "Group fields and actions in a native form with shared spacing. Use FormGrid for columns of fields."
   },
@@ -183,7 +186,7 @@
     "en": "Toggle a setting, permission or preference. Keep the label stable and set pending while saving."
   },
   "Tabs": {
-    "en": "Navigate between views that have their own URLs. The active link uses aria-current."
+    "en": "Navigate between views that have their own URLs. The active link uses aria-current. Give a view onClick to route a plain click in the host; the link keeps its URL for a new tab."
   },
   "Text": {
     "en": "Show a paragraph, inline text or a short code fragment. Use muted for secondary information."

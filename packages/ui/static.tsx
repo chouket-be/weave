@@ -1,6 +1,7 @@
 import React, {
   type ComponentProps,
   type InputHTMLAttributes,
+  type MouseEvent,
   type ReactNode,
 } from "react";
 import { classes, type DocumentBrand, type Tone } from "./internal.ts";
@@ -280,7 +281,13 @@ export function Tabs({
   className,
 }: {
   label: string;
-  views: readonly { href: string; label: string; current?: boolean }[];
+  /** `onClick` lets the host route a plain click itself; the link keeps its address for a new tab. */
+  views: readonly {
+    href: string;
+    label: string;
+    current?: boolean;
+    onClick?: (event: MouseEvent<HTMLAnchorElement>) => void;
+  }[];
   className?: string;
 }) {
   return (
@@ -288,7 +295,11 @@ export function Tabs({
       <ul>
         {views.map((view) => (
           <li key={view.href}>
-            <HostLink href={view.href} aria-current={view.current ? "page" : undefined}>
+            <HostLink
+              href={view.href}
+              aria-current={view.current ? "page" : undefined}
+              onClick={view.onClick}
+            >
               {view.label}
             </HostLink>
           </li>
@@ -892,6 +903,51 @@ export function FilterBar({
         ))}
       </ul>
     </nav>
+  );
+}
+
+export type FilterChip = { value: string; label: string; count?: number };
+
+/**
+ * Narrow a list in place: one toggle button per value, the chosen one pressed. Unlike FilterBar, the choice is
+ * state of the screen, not an address. Put the value that shows everything first.
+ */
+export function FilterChips({
+  label,
+  chips,
+  value,
+  onChange,
+  className,
+}: {
+  label: string;
+  chips: readonly FilterChip[];
+  value: string;
+  onChange: (value: string) => void;
+  className?: string;
+}) {
+  return (
+    <div role="group" aria-label={label} className={classes("ck-ui-filters", className)}>
+      <ul className="ck-ui-filters__list">
+        {chips.map((chip) => (
+          <li key={chip.value}>
+            <button
+              type="button"
+              className="ck-ui-filters__link"
+              aria-pressed={chip.value === value}
+              onClick={() => onChange(chip.value)}
+            >
+              {chip.label}
+              {chip.count !== undefined && (
+                <>
+                  {" "}
+                  <span className="ck-ui-filters__count">{chip.count}</span>
+                </>
+              )}
+            </button>
+          </li>
+        ))}
+      </ul>
+    </div>
   );
 }
 

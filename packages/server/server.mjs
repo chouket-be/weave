@@ -153,11 +153,105 @@ export async function startServer({
     return next;
   }
 
-  /** @param {string} object */
+  /** The project and the definition of one of its objects. @param {string} object */
   async function dataObject(object) {
     const project = await readProject(projectFile);
     if (!Object.hasOwn(project.data, object)) throw new HttpError(404, `Unknown object: ${object}.`);
-    return project.data[object];
+    return { project, definition: project.data[object] };
+  }
+
+  /**
+   * Validated values whose links each name an existing record of their target object.
+   * @param {import("@chouket/weave").DataObject} definition
+   * @param {unknown} values
+   */
+  function checkedRecord(definition, values) {
+    let clean;
+    try {
+      clean = validateRecord(definition, values);
+    } catch (error) {
+      throw new HttpError(400, message(error));
+    }
+    for (const [key, field] of Object.entries(definition.fields)) {
+      if (field.type !== "link" || !Object.hasOwn(clean, key)) continue;
+      if (field.object === undefined || !store.get(field.object, String(clean[key])))
+        throw new HttpError(400, `${field.label}: no such record`);
+    }
+    return clean;
+  }
+
+  /**
+   * The record routes under `/api/records/:object` and `/api/records/:object/:id`.
+   * @param {import("node:http").IncomingMessage} request
+   * @param {import("node:http").ServerResponse} response
+   * @param {string} object
+   * @param {string | undefined} id
+   */
+  async function recordRoute(request, response, object, id) {
+    const method = request.method;
+    if (id === undefined && method === "GET") {
+      const { definition } = await dataObject(object);
+      const { records, total } = store.query(object, recordQuery(definition, searchParams(request)));
+      response.setHeader("X-Total-Count", String(total));
+      return sendJson(request, response, 200, records);
+    }
+    if (id === undefined && method === "POST") {
+      const values = await readJson(request);
+      const record = await exclusive(async () => {
+        const { definition } = await dataObject(object);
+        return store.create(object, checkedRecord(definition, values));
+      });
+      return sendJson(request, response, 201, record);
+    }
+    if (id === "counts" && method === "GET") {
+      const { definition } = await dataObject(object);
+      const params = searchParams(request);
+      const query = recordQuery(definition, params);
+      const key = params.get("field") ?? "";
+      const field = Object.hasOwn(definition.fields, key) ? definition.fields[key] : undefined;
+      if (!field || field.type !== "choice") throw new HttpError(400, `Not a choice field: ${key}.`);
+      const counts = store.countBy(object, key, query);
+      const options = field.options ?? [];
+      return sendJson(
+        request,
+        response,
+        200,
+        Object.fromEntries(options.map((option) => [option, Object.hasOwn(counts, option) ? counts[option] : 0])),
+      );
+    }
+    if (id === undefined) throw new HttpError(404, "Not found.");
+    const noRecord = () => new HttpError(404, "No such record.");
+    if (method === "GET") {
+      await dataObject(object);
+      const record = store.get(object, id);
+      if (!record) throw noRecord();
+      return sendJson(request, response, 200, record);
+    }
+    if (method === "PUT") {
+      const values = await readJson(request);
+      const record = await exclusive(async () => {
+        const { definition } = await dataObject(object);
+        if (!store.get(object, id)) throw noRecord();
+        return store.update(object, id, checkedRecord(definition, values));
+      });
+      if (!record) throw noRecord();
+      return sendJson(request, response, 200, record);
+    }
+    if (method === "DELETE") {
+      await exclusive(async () => {
+        const { project, definition } = await dataObject(object);
+        if (!store.get(object, id)) throw noRecord();
+        const linked = store.linking(linkSources(project, object), id);
+        if (linked > 0)
+          throw new HttpError(
+            409,
+            `${definition.label} is linked from ${linked} ${linked === 1 ? "record" : "records"}: it cannot be deleted.`,
+          );
+        store.remove(object, id);
+      });
+      return sendJson(request, response, 204);
+    }
+    throw new HttpError(404, "Not found.");
   }
 
   /**
@@ -191,30 +285,16 @@ export async function startServer({
       const body = await readJson(request);
       return sendJson(request, response, 200, await exclusive(() => saveChecked(body)));
     }
-    const records = /^\/api\/records\/([^/]+)$/.exec(path);
-    if (records && (method === "GET" || method === "POST")) {
-      let object;
+    const records = /^\/api\/records\/([^/]+)(?:\/([^/]+))?$/.exec(path);
+    if (records) {
+      let object, id;
       try {
         object = decodeURIComponent(records[1]);
+        id = records[2] === undefined ? undefined : decodeURIComponent(records[2]);
       } catch {
         throw new HttpError(404, "Not found.");
       }
-      if (method === "GET") {
-        await dataObject(object);
-        return sendJson(request, response, 200, store.list(object));
-      }
-      const values = await readJson(request);
-      const record = await exclusive(async () => {
-        const definition = await dataObject(object);
-        let clean;
-        try {
-          clean = validateRecord(definition, values);
-        } catch (error) {
-          throw new HttpError(400, message(error));
-        }
-        return store.create(object, clean);
-      });
-      return sendJson(request, response, 201, record);
+      return recordRoute(request, response, object, id);
     }
     throw new HttpError(404, "Not found.");
   }
@@ -315,6 +395,83 @@ function sessionIds(request) {
 function cookie(value, request) {
   const forwarded = String(request.headers["x-forwarded-proto"] ?? "").split(",", 1)[0].trim().toLowerCase();
   return `${sessionCookie}=${value}; HttpOnly; SameSite=Strict; Path=/${forwarded === "https" ? "; Secure" : ""}`;
+}
+
+/** The query string of a request. @param {import("node:http").IncomingMessage} request */
+function searchParams(request) {
+  const target = request.url ?? "";
+  const mark = target.indexOf("?");
+  return new URLSearchParams(mark < 0 ? "" : target.slice(mark + 1));
+}
+
+const defaultLimit = 100;
+const maximumLimit = 500;
+
+/**
+ * The store query a record list asks for: `where.<field>=<value>`, `q=<text>` (searched in the
+ * object's text fields), `sort=<field>` or `sort=-<field>` (`created`: the creation time),
+ * `limit=<n>` (100 by default, at most 500) and `offset=<n>`. Field keys reach the store only once
+ * found among the object's declared fields; other parameters are left to the caller.
+ * @param {import("@chouket/weave").DataObject} definition
+ * @param {URLSearchParams} params
+ * @returns {import("./store.mjs").Query}
+ */
+function recordQuery({ fields }, params) {
+  /** @param {string} key */
+  const declared = (key) => Object.hasOwn(fields, key);
+  /** @type {Record<string, string | number>} */
+  const where = {};
+  /** @type {import("./store.mjs").Query} */
+  const query = {
+    where,
+    textFields: Object.keys(fields).filter((key) => fields[key].type === "text"),
+    limit: defaultLimit,
+  };
+  const seen = new Set();
+  for (const [name, text] of params) {
+    if (seen.has(name)) throw new HttpError(400, `${name} is given more than once.`);
+    seen.add(name);
+    if (name.startsWith("where.")) {
+      const key = name.slice("where.".length);
+      if (!declared(key)) throw new HttpError(400, `Unknown field: ${key}.`);
+      if (fields[key].type !== "number") where[key] = text;
+      else {
+        const number = Number(text);
+        if (!text.trim() || !Number.isFinite(number)) throw new HttpError(400, `${fields[key].label}: must be a number.`);
+        where[key] = number;
+      }
+    } else if (name === "q") query.q = text;
+    else if (name === "sort") {
+      const descending = text.startsWith("-");
+      const key = descending ? text.slice(1) : text;
+      if (key !== "created" && !declared(key)) throw new HttpError(400, `Unknown field: ${key}.`);
+      query.sort = { field: key, direction: descending ? "desc" : "asc" };
+    } else if (name === "limit") query.limit = Math.min(wholeNumber(name, text), maximumLimit);
+    else if (name === "offset") query.offset = wholeNumber(name, text);
+  }
+  return query;
+}
+
+/** A whole number of at least 0 given as decimal digits. @param {string} name @param {string} text */
+function wholeNumber(name, text) {
+  const number = Number(text);
+  if (!/^[0-9]+$/.test(text) || !Number.isSafeInteger(number))
+    throw new HttpError(400, `${name} must be a whole number of at least 0.`);
+  return number;
+}
+
+/**
+ * Every link field that points to an object, as `{ object, field }`.
+ * @param {import("@chouket/weave").Project} project
+ * @param {string} target
+ */
+function linkSources(project, target) {
+  /** @type {{ object: string; field: string }[]} */
+  const sources = [];
+  for (const [object, { fields }] of Object.entries(project.data))
+    for (const [field, definition] of Object.entries(fields))
+      if (definition.type === "link" && definition.object === target) sources.push({ object, field });
+  return sources;
 }
 
 /**

@@ -1,9 +1,10 @@
 // The browser client of the Weave server: signs in with the token, then renders the project
-// with its records. It talks only to the server that served it (strict self-only CSP).
+// with its records. It talks only to the server that served it (strict self-only CSP). The
+// address holds the screen and the record shown, as `?screen=<id>&record=<id>`.
 import React, { StrictMode, useCallback, useEffect, useMemo, useState } from "react";
 import { createRoot } from "react-dom/client";
 import type { Project } from "@chouket/weave";
-import { Page, type RecordsAdapter } from "@chouket/weave-ui";
+import { Page, type RecordQuery, type RecordsAdapter, type Route, type StoredRecord } from "@chouket/weave-ui";
 import { ActionBar, Button, Card, Field, Form, Input, Notice, PageHead, Stack } from "@chouket/weave-ui/components";
 import "@chouket/weave-ui/foundation.css";
 import "@chouket/weave-ui/styles.css";
@@ -56,6 +57,28 @@ const json = (body: unknown): RequestInit => ({
   headers: { "Content-Type": "application/json" },
   body: JSON.stringify(body),
 });
+
+/**
+ * The route an address asks for: its screen when the project has it, else the first screen, without a record;
+ * nothing when the project has no screen.
+ */
+function addressRoute(project: Project, search: string): Route | undefined {
+  const params = new URLSearchParams(search);
+  const screen = params.get("screen");
+  if (screen !== null && Object.hasOwn(project.screens, screen)) {
+    const record = params.get("record");
+    return record ? { screen, record } : { screen };
+  }
+  const first = Object.keys(project.screens)[0];
+  return first === undefined ? undefined : { screen: first };
+}
+
+/** The address of a route, as `Page` writes it on its links. */
+function routeAddress(route: Route) {
+  const params = new URLSearchParams({ screen: route.screen });
+  if (route.record !== undefined) params.set("record", route.record);
+  return "?" + params.toString();
+}
 
 function SignIn({ error, onSignedIn }: { error?: string; onSignedIn: () => void }) {
   const [sending, setSending] = useState(false);
@@ -115,8 +138,10 @@ function App() {
 
   // A refused session during use sends the visitor back to sign-in.
   const records = useMemo<RecordsAdapter>(() => {
-    async function call(path: string, init?: RequestInit) {
+    // `missing` lets a 404 through, for a record that does not exist.
+    async function call(path: string, init?: RequestInit, missing = false) {
       const response = await request(path, init);
+      if (missing && response.status === 404) return response;
       if (response.status === 401) {
         setState({ status: "signed-out", error: labels.signedOut });
         throw new Error(labels.signedOut);
@@ -124,16 +149,62 @@ function App() {
       if (!response.ok) throw new Error(await refusal(response));
       return response;
     }
-    const path = (object: string) => "/api/records/" + encodeURIComponent(object);
+    const path = (object: string, id?: string) =>
+      "/api/records/" + encodeURIComponent(object) + (id === undefined ? "" : "/" + encodeURIComponent(id));
+    // The query string of a list or counts request, as the server reads it.
+    const search = (query: RecordQuery = {}, extra: Record<string, string> = {}) => {
+      const params = new URLSearchParams(extra);
+      for (const [key, value] of Object.entries(query.where ?? {})) params.set("where." + key, value);
+      if (query.q) params.set("q", query.q);
+      if (query.sort) params.set("sort", query.sort);
+      if (query.limit !== undefined) params.set("limit", String(query.limit));
+      if (query.offset !== undefined) params.set("offset", String(query.offset));
+      const text = params.toString();
+      return text ? "?" + text : "";
+    };
+    const send = (method: string, values: Record<string, string>): RequestInit => ({ ...json(values), method });
     return {
-      list: async (object) => (await (await call(path(object))).json()) as Awaited<ReturnType<RecordsAdapter["list"]>>,
-      create: async (object, values) => void (await call(path(object), json(values))),
+      list: async (object, query) => {
+        const response = await call(path(object) + search(query));
+        const records = (await response.json()) as StoredRecord[];
+        // Without the header, the records returned are all there is.
+        const header = response.headers.get("X-Total-Count");
+        const total = header === null ? NaN : Number(header);
+        return { records, total: Number.isFinite(total) ? total : records.length };
+      },
+      get: async (object, id) => {
+        const response = await call(path(object, id), undefined, true);
+        return response.status === 404 ? null : ((await response.json()) as StoredRecord);
+      },
+      create: async (object, values) => (await (await call(path(object), json(values))).json()) as StoredRecord,
+      update: async (object, id, values) =>
+        (await (await call(path(object, id), send("PUT", values))).json()) as StoredRecord,
+      remove: async (object, id) => void (await call(path(object, id), { method: "DELETE" })),
+      counts: async (object, field, query) =>
+        (await (await call(path(object, "counts") + search({ q: query?.q, where: query?.where }, { field }))).json()) as Record<
+          string,
+          number
+        >,
     };
   }, []);
 
   useEffect(() => {
     if (state.status === "ready") document.title = state.project.name;
   }, [state]);
+
+  // The address is the route: a navigation adds a history entry, back and forward restore it.
+  const [search, setSearch] = useState(() => window.location.search);
+  useEffect(() => {
+    const restore = () => setSearch(window.location.search);
+    window.addEventListener("popstate", restore);
+    return () => window.removeEventListener("popstate", restore);
+  }, []);
+  const navigate = useCallback((next: Route) => {
+    const address = routeAddress(next);
+    if (address !== window.location.search) window.history.pushState(null, "", address);
+    setSearch(window.location.search);
+  }, []);
+  const route = state.status === "ready" ? addressRoute(state.project, search) : undefined;
 
   // Signing out ends the session on the server; until it answers, the page stays as it is.
   const [leaving, setLeaving] = useState<{ sending: boolean; error?: string }>({ sending: false });
@@ -169,7 +240,14 @@ function App() {
           </ActionBar>
           <div role="alert">{leaving.error && <Notice tone="danger">{leaving.error}</Notice>}</div>
           <PageHead title={state.project.name} />
-          <Page project={state.project} submit={submit} records={records} />
+          <Page
+            project={state.project}
+            submit={submit}
+            records={records}
+            route={route}
+            onNavigate={navigate}
+            routeHref={routeAddress}
+          />
         </Stack>
       )}
     </main>

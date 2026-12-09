@@ -22,7 +22,7 @@ test("invalid references and incompatible connections report the owner", () => {
   broken.flows.send.connections.success = "action";
   assert.throws(() => validate(broken), /send/);
   broken.flows = starter.flows;
-  broken.blocks[1].flow = "missing";
+  broken.screens.main.blocks[1].flow = "missing";
   assert.throws(() => validate(broken), /contact/);
 });
 
@@ -72,7 +72,7 @@ test("a v1 project retains shared flows and detached variants after migration an
   const source = 'export const label = "Message";';
   const custom = join(dir, "custom.ts");
   await writeFile(custom, source);
-  const form = starter.blocks[1];
+  const form = starter.screens.main.blocks[1];
   const legacy = {
     ...starter,
     version: 1,
@@ -91,15 +91,15 @@ test("a v1 project retains shared flows and detached variants after migration an
     },
     blocks: [
       { ...form, id: "detached", flow: "variant" },
-      ...starter.blocks,
+      ...starter.screens.main.blocks,
       { ...form, id: "linked" },
     ],
   };
   await writeFile(file, JSON.stringify(legacy));
   const project = await readProject(file);
   assert.equal(JSON.parse(await readFile(file, "utf8")).version, 1);
-  assert.equal(project.version, 4);
-  assert.deepEqual(project.blocks, legacy.blocks);
+  assert.equal(project.version, 5);
+  assert.deepEqual(project.screens.main.blocks, legacy.blocks);
   assert.deepEqual(project.flows.variant.feedback, {
     confirmation: "Merci",
     error: "Variant failure",
@@ -113,11 +113,16 @@ test("a v1 project retains shared flows and detached variants after migration an
   delete project.flows.variant.connections.success;
   await saveProject(file, project);
   assert.deepEqual(await readProject(file), project);
-  assert.equal(JSON.parse(await readFile(file, "utf8")).version, 4);
+  assert.equal(JSON.parse(await readFile(file, "utf8")).version, 5);
   await assert.rejects(
     saveProject(file, {
       ...project,
-      blocks: [project.blocks[0], project.blocks[0]],
+      screens: {
+        main: {
+          ...project.screens.main,
+          blocks: [project.screens.main.blocks[0], project.screens.main.blocks[0]],
+        },
+      },
     }),
   );
   assert.deepEqual(await readProject(file), project);
@@ -144,15 +149,16 @@ test("v2 blocks compose in order, and detaching forks their interaction", async 
   );
   assert.equal(source.version, 2);
   const project = validate(source);
-  assert.deepEqual(project.blocks, source.blocks);
+  assert.deepEqual(project.screens.main.blocks, source.blocks);
 
   const first = composeBlocks(
     project,
+    "main",
     new Set(["intro", "callback"]),
     "Callback block",
   );
   const second = { ...first, id: "second" };
-  project.blocks.push(second);
+  project.screens.main.blocks.push(second);
   const before = renderedBlocks(project);
   assert.deepEqual(
     before.map((block) => block.type),
@@ -162,7 +168,7 @@ test("v2 blocks compose in order, and detaching forks their interaction", async 
   assert.equal(before[1].flow, before[3].flow);
 
   project.flows.callback.layout = { action: { x: 54, y: -16 } };
-  detachGroup(project, second, "Evening callback");
+  detachGroup(project, "main", second, "Evening callback");
   const variant = project.groups[second.group];
   variant.blocks[0].title = "In the evening";
   const variantFlow = variant.blocks[1].flow;
@@ -184,10 +190,32 @@ test("v2 blocks compose in order, and detaching forks their interaction", async 
   assert.deepEqual(await readProject(file), project);
 });
 
+test("detaching finds its placement by id", async () => {
+  const project = await readProject("templates/callback-request/weave.json");
+  const placement = composeBlocks(
+    project,
+    "main",
+    new Set(["intro", "callback"]),
+    "Callback block",
+  );
+  const original = placement.group;
+  const copy = structuredClone(placement);
+  detachGroup(project, "main", copy, "Evening callback");
+  // The placement on the screen is the one detached, not the copy passed in.
+  assert.notEqual(placement.group, original);
+  assert.equal(project.groups[placement.group].label, "Evening callback");
+  assert.equal(placement.title, "Evening callback");
+  assert.throws(
+    () => detachGroup(project, "main", { ...copy, id: "elsewhere" }, "Other"),
+    /Unknown placement on screen main/,
+  );
+});
+
 test("Site overrides apply only to exposed member properties", async () => {
   const project = await readProject("templates/callback-request/weave.json");
   const first = composeBlocks(
     project,
+    "main",
     new Set(["intro", "callback"]),
     "Callback block",
   );

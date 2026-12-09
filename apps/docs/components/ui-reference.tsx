@@ -28,7 +28,7 @@ const groups = {
       " ",
     ),
   navigation:
-    "Tabs ViewSwitcher FilterBar MonthNav ModuleViews PageHead HeadActionContent Menu MenuTitle MenuNote MenuLink MenuButton Link LinkProvider HostLink".split(
+    "Tabs ViewSwitcher FilterBar FilterChips MonthNav ModuleViews PageHead HeadActionContent Menu MenuTitle MenuNote MenuLink MenuButton Link LinkProvider HostLink".split(
       " ",
     ),
   feedback:
