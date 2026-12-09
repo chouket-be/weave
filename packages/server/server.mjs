@@ -369,6 +369,12 @@ export async function startServer({
     const target = request.url ?? "";
     const path = target.split("?", 1)[0];
     const isApi = path === "/api" || path.startsWith("/api/");
+    // Defense in depth beside the client page's <meta> policy: a header can also set frame-ancestors.
+    if (!isApi)
+      response.setHeader(
+        "Content-Security-Policy",
+        "default-src 'self'; style-src 'self' 'unsafe-inline'; connect-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'",
+      );
     const handled = !target.startsWith("/")
       ? Promise.reject(new HttpError(400, "Bad request."))
       : isApi

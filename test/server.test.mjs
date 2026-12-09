@@ -218,6 +218,24 @@ test("wrong sign-ins are throttled and every response carries framing headers", 
     assert.equal(response.headers.get("cross-origin-opener-policy"), "same-origin", path);
     assert.equal(response.headers.get("cross-origin-resource-policy"), "same-origin", path);
   }
+  // The client pages carry a CSP header (the <meta> policy cannot set frame-ancestors); API answers do not need one.
+  const page = await fetch(url + "/");
+  assert.match(page.headers.get("content-security-policy") ?? "", /frame-ancestors 'none'/);
+  const api = await fetch(url + "/api/project");
+  assert.equal(api.headers.get("content-security-policy"), null);
+});
+
+test("wrong bearer tokens are throttled like wrong sign-in tokens", async (t) => {
+  const { start } = await workspace(t);
+  const { url } = await start();
+  const wrong = { Authorization: `Bearer ${randomBytes(30).toString("base64url")}` };
+  // The failure is counted before its delay, so concurrent attempts all register at once.
+  const responses = await Promise.all(Array.from({ length: 101 }, () => fetch(`${url}/api/project`, { headers: wrong })));
+  const statuses = responses.map((response) => response.status);
+  assert.equal(statuses.filter((status) => status === 429).length, 1, "exactly the 101st attempt is refused");
+  assert.equal(statuses.filter((status) => status === 401).length, 100);
+  const right = await fetch(`${url}/api/project`, { headers: bearer });
+  assert.equal(right.status, 200, "the right token is never locked out");
 });
 
 const minute = 60 * 1000;

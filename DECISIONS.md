@@ -391,3 +391,17 @@ References: D32
 - **`SECURITY.md`** points vulnerability reports to GitHub private vulnerability reporting; `.github/CODEOWNERS` routes the workflows, the server, the site headers and this file to the owner. `npm audit --audit-level=moderate` is the chosen bar (moderate and above fail CI).
 
 Owner-side items the repository cannot express (secret scanning and push protection on GitHub, branch protection on `main`, required reviewers on the `npm-release` environment, and a history purge of the removed Studio/Site code, the old plans and the session-link trailers in commit messages) are listed in the audit report, not here.
+
+## D34 · Security pass 3 polish · accepted 2026-12-09
+
+Status: accepted
+Scope: `packages/server/`, `docs/`, `README.md`, `CONTRIBUTING.md`, `test/`
+Reason: The third red/blue pass verified every earlier fix (safeUrl against a 615-case browser-oracle battery, the bearer throttle live, headers, workflows, `_headers`, ignore files) and found no new exploitable issue; it left documentation and test polish.
+References: D32, D33
+
+- **Client responses carry a `Content-Security-Policy` header** mirroring the client page's `<meta>` policy plus `frame-ancestors 'none'`, which a meta tag cannot set; API responses stay header-free JSON.
+- **The credential throttle is documented** where sign-in is documented (`packages/server/README.md`, `docs/run-an-app.md`): same delay for every wrong credential, 429 past 10 wrong sign-ins or 100 wrong bearer tokens per address in 10 minutes, the right token always works.
+- **The bearer throttle has a test** (101 concurrent wrong bearers: exactly one 429, then the right token gets 200), and the framing/CSP headers are asserted in tests.
+- **`SECURITY.md` is linked from `README.md` and `CONTRIBUTING.md`.**
+
+Owner-side items remain as listed in the audit report: enable secret scanning, push protection and private vulnerability reporting on GitHub, branch protection with code-owner review on `main`, required reviewers on the `npm-release` environment, Dependabot security updates, the `weave-studio` term collision blocking `check:public`/`release-preflight`, and a history purge (removed Studio/Site code, old `docs/superpowers` blobs, `Claude-Session` trailers) which needs explicit coordination before any public history rewrite.
