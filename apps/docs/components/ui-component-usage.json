@@ -123,7 +123,7 @@
     "en": "Submit a form action from a menu. Put the button inside its form."
   },
   "MenuLink": {
-    "en": "Open another page from a menu. Wire the close callback for in-page navigation. Set current on the entry of the page being read."
+    "en": "Open another page from a menu. Wire the close callback for in-page navigation. Set current on the entry of the page being read. Give a mark the tone of the area it leads to: petrol, accent, success or muted (the default)."
   },
   "MenuNote": {
     "en": "Add contextual information in a menu, such as the account name."

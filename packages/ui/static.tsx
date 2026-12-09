@@ -930,6 +930,9 @@ export function MenuNote({ children }: { children: ReactNode }) {
   return <p className="ck-ui-menu__note">{children}</p>;
 }
 
+/** The colour of a menu entry's mark: the area of the product it leads to. `muted` is the default. */
+export type MarkTone = "petrol" | "accent" | "success" | "muted";
+
 /** An entry that leads to a page, with an optional mark (an icon in a tinted square) before its label. */
 export function MenuLink({
   href,
@@ -941,7 +944,7 @@ export function MenuLink({
 }: {
   href: string;
   mark?: ReactNode;
-  tone?: string;
+  tone?: MarkTone;
   /** Marks the entry of the page being read. */
   current?: boolean;
   onClick?: () => void;

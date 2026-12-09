@@ -1092,6 +1092,12 @@
 .ck-ui .ck-ui-menu__mark[data-tone="accent"] {
   color: var(--ck-accent-ink);
 }
+.ck-ui .ck-ui-menu__mark[data-tone="success"] {
+  color: var(--ck-success);
+}
+.ck-ui .ck-ui-menu__mark[data-tone="muted"] {
+  color: var(--ck-text-muted);
+}
 
 @media (min-width: 900px) {
   .ck-ui .ck-ui-head > .ck-ui-head__text {

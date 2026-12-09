@@ -125,6 +125,22 @@ export function PageSpecimens() {
               >
                 Settings
               </MenuLink>
+              <MenuLink
+                href="#record-metrics"
+                mark={<Icon name="income" />}
+                tone="success"
+                onClick={close}
+              >
+                Revenue
+              </MenuLink>
+              <MenuLink
+                href="#records-heading"
+                mark={<Icon name="grid" />}
+                tone="muted"
+                onClick={close}
+              >
+                Team
+              </MenuLink>
               <form
                 onSubmit={(event) => {
                   event.preventDefault();
